@@ -1,6 +1,6 @@
 # angular-algorithm
 
-**AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through a Bubble Sort visualization. Every lesson has a worked example, an explanation, a TypeScript implementation and an interview tip.
+**AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and an interview tip.
 
 ## Run locally
 
@@ -21,6 +21,8 @@ For static hosting, serve the contents of the browser directory and configure an
 
 Press `/` to focus global search and Escape to clear it. Search accepts titles, summaries, topics and abbreviations such as BFS. Sort or filter the results and use **Random lesson** to pick from that set. Click the bookmark on a card to save it. **Mark complete** at the bottom of a lesson updates the progress page. Clicking **Completed** undoes that action.
 
+The library opens with Bubble Sort. Select the algorithm name in the demo to switch examples, or open any lesson to see its walkthrough. Press **Play demo** to start. Pause, step backward or forward, drag the timeline, change playback speed, or reset to the first step. The timeline also supports arrow keys, Home and End. Each walkthrough uses a fixed example. Use **Open playground** on a lesson to edit the code and run your own inputs.
+
 Bookmarks, completion, theme and view mode live in browser local storage under `algo-atlas.study.v1`. Clearing site data removes them. If storage is blocked, the session still works in memory.
 
 ## Project map
@@ -35,7 +37,7 @@ The standalone, zoneless application uses strict template checks, signal inputs 
 | `lesson/` | Reading view, code copy, next lesson and completion action |
 | `study/` | Injectable state service that owns saved IDs, preferences and persistence |
 | `shared/` | Controls used by more than one feature |
-| `visualizers/` | Algorithm-specific state traces, tests and playback components |
+| `visualizers/` | Topic-specific step generators, shared playback controls, diagrams and tests |
 
 The library, bookmarks, progress and topic routes share a browsing component. A lesson route validates the ID and resolves that topic’s content before rendering. Keep state transitions in the owning class, derive display state with computed signals, and use pure functions for deterministic algorithm logic. Prefer composing small components over adding a base component.
 
@@ -43,8 +45,8 @@ The library, bookmarks, progress and topic routes share a browsing component. A 
 
 1. Add metadata to `src/app/catalog/lessons/<topic>.ts`. Pick a unique kebab-case ID. Saved progress and deep links use that ID. Array order controls the next lesson.
 2. Add the same key to `<topic>.details.ts`. Each details object uses a mapped type to check coverage. Include assumptions, a concrete example and a complete TypeScript snippet. Specify average bounds explicitly when appropriate.
-3. For a new topic, register its icon, metadata and dynamic import in `catalog/catalog.ts`. Topic navigation and counts derive from this registry. Choose its diagram and palette in `library/diagram.*`.
-4. For interactive lessons, generate immutable frames in a pure function. Test the algorithm separately from playback. Follow `visualizers/bubble-sort/` for controls and timer cleanup. The current interactive walkthrough covers Bubble Sort. Other lesson cards use static topic illustrations.
+3. For a new topic, register its icon, metadata and dynamic imports for lesson content and demos in `catalog/catalog.ts`. Topic navigation and counts derive from this registry. Choose its diagram and palette in `library/diagram.*`.
+4. Add the ID to `visualizers/traces/<topic>.ts`. Write a pure function that records an initial example, intermediate steps and the final result. Use `frame`, `row`, `bars`, `grid` and `graph` from `visualizers/trace.ts` to snapshot state as the algorithm runs. Add a test for the intermediate decisions and the result. The demo player loads only the selected topic and handles playback for both the library and the lesson.
 5. Exercise the example with normal and edge inputs and run `npm run verify`. The automated snippet check verifies types only.
 
 See [DESIGN.md](DESIGN.md) for styling, accessibility and responsive conventions.

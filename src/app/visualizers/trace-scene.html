@@ -1,0 +1,55 @@
+@for (view of views(); track $index) {
+  @if (view.kind === 'graph') {
+    <app-trace-graph [graph]="view" [compact]="compactGraph()" />
+  } @else {
+    <div role="img" [attr.aria-label]="view.description" [style.--columns]="view.columns">
+      @if (view.kind === 'bars') {
+        @if (view.label !== 'Values') {
+          <div class="label">{{ view.label }}</div>
+        }
+        <div class="bars relative mx-auto" [class.compact]="views().length > 1">
+          @if (view.span) {
+            <div class="swap" [style.left.%]="view.start" [style.width.%]="view.span">
+              <svg width="100%" height="100%" viewBox="0 0 100 24" preserveAspectRatio="none">
+                <path
+                  d="M0 24 C0 -4 100 -4 100 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+            </div>
+          }
+          @for (bar of view.series; track bar.key; let i = $index) {
+            <div
+              class="bar"
+              [class.active]="bar.active"
+              [class.done]="bar.done"
+              [class.gap]="bar.gap"
+              [style.left.%]="(i * 100) / view.columns"
+            >
+              <i [style.height.%]="bar.height"></i>
+              <span>{{ bar.gap ? '–' : bar.value }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="label">{{ view.label }}</div>
+        @if (view.columns > 0) {
+          <div
+            class="cells mx-auto"
+            [class.matrix]="view.kind === 'grid'"
+            [class.sudoku]="view.cells.length === 81"
+          >
+            @for (cell of view.cells; track $index) {
+              <span [class.active]="cell.active" [class.done]="cell.done">{{ cell.value }}</span>
+            }
+          </div>
+        } @else {
+          <div class="empty mx-auto">Empty</div>
+        }
+      }
+    </div>
+  }
+}

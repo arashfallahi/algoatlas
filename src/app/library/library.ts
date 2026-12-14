@@ -11,7 +11,7 @@ import {
 import { entries, findTopic, topics } from '../catalog/catalog';
 import { difficulties, type Difficulty } from '../catalog/lesson';
 import { StudyState } from '../study/study-state';
-import { BubbleDemo } from '../visualizers/bubble-sort/bubble-demo';
+import { AlgorithmDemo } from '../visualizers/algorithm-demo';
 import { LessonCard } from './lesson-card';
 import { browse, orders, type Order } from './browse';
 
@@ -19,7 +19,7 @@ import { browse, orders, type Order } from './browse';
   selector: 'app-library',
   imports: [
     RouterLink,
-    BubbleDemo,
+    AlgorithmDemo,
     LessonCard,
     LucideChevronDown,
     LucideDynamicIcon,

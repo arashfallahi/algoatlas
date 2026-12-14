@@ -1,0 +1,36 @@
+@let scene = drawing();
+<svg
+  [attr.viewBox]="compact() ? '0 60 440 95' : '0 0 440 215'"
+  role="img"
+  [attr.aria-label]="scene.description"
+>
+  @for (edge of scene.edges; track $index) {
+    <g class="edge" [class.active]="edge.active">
+      <line [attr.x1]="edge.x1" [attr.y1]="edge.y1" [attr.x2]="edge.x2" [attr.y2]="edge.y2" />
+      @if (graph().directed) {
+        <path
+          d="M0 0 -13 -7 -13 7 Z"
+          [attr.transform]="'translate(' + edge.x2 + ' ' + edge.y2 + ') rotate(' + edge.angle + ')'"
+        />
+      }
+      @if (edge.weight !== undefined) {
+        <circle [attr.cx]="edge.x" [attr.cy]="edge.y" r="17" />
+        <text [attr.x]="edge.x" [attr.y]="edge.y">{{ edge.weight }}</text>
+      }
+    </g>
+  }
+  @for (node of scene.nodes; track $index) {
+    <g
+      class="node"
+      [class.active]="node.active"
+      [class.done]="node.done"
+      [attr.transform]="'translate(' + node.x + ' ' + node.y + ')'"
+    >
+      <circle r="21" />
+      @if (node.active) {
+        <circle class="ring" r="26" />
+      }
+      <text>{{ node.value }}</text>
+    </g>
+  }
+</svg>

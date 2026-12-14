@@ -1,0 +1,104 @@
+<section class="demo" [attr.aria-label]="'Interactive ' + entry().title">
+  <div class="copy min-w-0">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <h2 class="eyebrow flex items-center gap-2">
+        <svg lucideActivity size="16"></svg> Interactive demo
+      </h2>
+      @if (!lesson()) {
+        <a [routerLink]="['/lessons', entry().id]" class="view inline-flex items-center gap-1">
+          View lesson <svg lucideArrowRight size="15"></svg>
+        </a>
+      }
+    </div>
+    @if (!lesson()) {
+      <div class="picker relative flex gap-2 items-center w-fit">
+        <h3>{{ entry().title }}</h3>
+        <svg lucideChevronDown size="20"></svg>
+        <select
+          aria-label="Choose demo"
+          #algorithm
+          [value]="selection()"
+          (change)="selection.set(algorithm.value)"
+        >
+          @for (topic of topics; track topic.id) {
+            <optgroup [label]="topic.name">
+              @for (item of topic.lessons; track item.id) {
+                <option [value]="item.id">{{ item.title }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </div>
+    }
+    @if (demo.hasValue()) {
+      @let frames = demo.value();
+      <p aria-live="polite" aria-atomic="true">{{ frames[cursor()].message }}</p>
+      <div class="timeline flex items-center gap-3">
+        <input
+          type="range"
+          min="0"
+          [max]="frames.length - 1"
+          [value]="cursor()"
+          [style.--progress]="(cursor() / (frames.length - 1)) * 100 + '%'"
+          #scrub
+          aria-label="Demo step"
+          [attr.aria-valuetext]="'Step ' + (cursor() + 1) + ' of ' + frames.length"
+          (input)="move(scrub.valueAsNumber)"
+        />
+        <span>{{ cursor() + 1 }} / {{ frames.length }}</span>
+      </div>
+      <div class="controls flex items-center gap-1">
+        <button class="btn primary" (click)="play()">
+          @if (playing()) {
+            <svg lucidePause size="15" fill="currentColor"></svg> Pause
+          } @else {
+            <svg lucidePlay size="15" fill="currentColor"></svg>
+            {{ done() ? 'Replay' : cursor() === 0 ? 'Play demo' : 'Resume' }}
+          }
+        </button>
+        <button
+          class="icon-btn"
+          aria-label="Previous step"
+          title="Previous step"
+          (click)="move(cursor() - 1)"
+          [disabled]="cursor() === 0"
+        >
+          <svg lucideStepBack size="18"></svg>
+        </button>
+        <button
+          class="icon-btn"
+          aria-label="Next step"
+          title="Next step"
+          (click)="move(cursor() + 1)"
+          [disabled]="done()"
+        >
+          <svg lucideStepForward size="18"></svg>
+        </button>
+        <button class="icon-btn" aria-label="Reset demo" title="Reset demo" (click)="move(0)">
+          <svg lucideRotateCcw size="17"></svg>
+        </button>
+        <label class="speed relative ml-auto inline-flex items-center gap-1">
+          {{ speed() }}× <svg lucideChevronDown size="13"></svg>
+          <select
+            aria-label="Playback speed"
+            [value]="speed()"
+            #rate
+            (change)="speed.set(+rate.value)"
+          >
+            @for (s of [0.5, 1, 1.5, 2]; track s) {
+              <option [value]="s">{{ s }}×</option>
+            }
+          </select>
+        </label>
+      </div>
+    } @else if (demo.error()) {
+      <p role="alert">This demo couldn’t load.</p>
+      <button class="btn primary" (click)="demo.reload()">Try again</button>
+    } @else {
+      <p role="status">Loading demo…</p>
+    }
+  </div>
+  @if (demo.hasValue()) {
+    <app-trace-scene [frames]="demo.value()" [cursor]="cursor()" />
+  }
+</section>

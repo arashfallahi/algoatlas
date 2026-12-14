@@ -4,6 +4,15 @@
   --type-code: 'JetBrains Mono', monospace;
   --canvas: #f8f9fc;
   --editor: #191930;
+  // Demo diagrams keep the same dark surface and contrast in both themes.
+  --demo-field:
+    radial-gradient(ellipse at 75% 100%, #4b3694 0%, transparent 52%),
+    linear-gradient(110deg, #17162f 10%, #222047 60%, #2d225d);
+  --demo-active: #83ffe2;
+  --demo-done: #3fc6b8;
+  --demo-ink: #171633;
+  --demo-line: #b7adff;
+  --demo-violet: linear-gradient(#ac9cff, #6543ec);
   --surface: #fff;
   --soft: #f2f4f9;
   --line: #e4e6ee;

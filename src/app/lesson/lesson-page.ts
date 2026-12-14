@@ -13,14 +13,14 @@ import { findLesson } from '../catalog/catalog';
 import { GrowthChart } from '../playground/growth-chart';
 import { StudyState } from '../study/study-state';
 import { Bookmark } from '../shared/bookmark';
-import { BubbleDemo } from '../visualizers/bubble-sort/bubble-demo';
+import { AlgorithmDemo } from '../visualizers/algorithm-demo';
 
 @Component({
   selector: 'app-lesson-page',
   imports: [
     RouterLink,
     Bookmark,
-    BubbleDemo,
+    AlgorithmDemo,
     GrowthChart,
     LucideArrowLeft,
     LucideArrowRight,

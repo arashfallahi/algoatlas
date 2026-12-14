@@ -43,9 +43,7 @@
       </p>
     </div>
   </details>
-  @if (item.id === 'bubble-sort') {
-    <app-bubble-demo class="mb-6" [lesson]="true" />
-  }
+  <app-algorithm-demo class="mb-6" [lesson]="item" />
   <section class="panel">
     <h2>How it works</h2>
     <p class="mt-3">{{ details().intuition }}</p>
