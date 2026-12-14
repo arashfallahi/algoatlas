@@ -1,0 +1,116 @@
+<a href="#content" class="sr-only focus:not-sr-only absolute z-50 bg-paper p-2">Skip to lessons</a>
+<ng-template #navigation>
+  <a class="brand flex items-center gap-2.5" routerLink="/" (click)="drawer.close()">
+    <img width="34" height="34" src="mark.svg" alt="" />AlgoAtlas
+  </a>
+  <nav aria-label="Main" class="flex flex-col gap-1">
+    @for (link of links; track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          fragment: 'ignored',
+          matrixParams: 'ignored',
+        }"
+        (click)="drawer.close()"
+      >
+        <svg [lucideIcon]="link.icon" size="19"></svg>{{ link.name }}
+        @if (link.path === '/bookmarks' && study.bookmarks().size) {
+          <span class="count">{{ study.bookmarks().size }}</span>
+        }
+      </a>
+    }
+  </nav>
+  <div class="topic-label eyebrow">Topics</div>
+  <nav aria-label="Topics">
+    @for (topic of topics; track topic.id) {
+      <a
+        [routerLink]="['/topics', topic.id]"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        (click)="drawer.close()"
+      >
+        <svg [lucideIcon]="topic.icon" size="18" strokeWidth="1.8"></svg>
+        {{ topic.name }} <span class="count">{{ topic.lessons.length }}</span>
+      </a>
+    }
+  </nav>
+</ng-template>
+<aside class="rail"><ng-container *ngTemplateOutlet="navigation" /></aside>
+<dialog #drawer class="drawer" aria-label="Navigation">
+  <button
+    class="icon-btn absolute right-3 top-3"
+    aria-label="Close navigation"
+    (click)="drawer.close()"
+  >
+    <svg lucideX size="18"></svg>
+  </button>
+  <ng-container *ngTemplateOutlet="navigation" />
+</dialog>
+<header class="flex items-center">
+  <button
+    class="icon-btn desktop"
+    aria-label="Toggle sidebar"
+    [attr.aria-expanded]="!collapsed()"
+    (click)="collapsed.set(!collapsed())"
+  >
+    <svg lucidePanelLeft size="20"></svg>
+  </button>
+  <button class="icon-btn mobile" aria-label="Open navigation" (click)="drawer.showModal()">
+    <svg lucideMenu size="22"></svg>
+  </button>
+  <div class="search flex items-center gap-2.5">
+    <svg lucideSearch size="18"></svg>
+    <input
+      #search
+      aria-keyshortcuts="/"
+      aria-label="Search algorithms"
+      placeholder="Search algorithms..."
+      class="min-w-0 flex-1"
+      [value]="query()"
+      (input)="find(search.value)"
+      (keydown.escape)="find('')"
+    />
+    @if (query()) {
+      <button
+        class="icon-btn"
+        type="button"
+        aria-label="Clear search"
+        (click)="find(''); search.focus()"
+      >
+        <svg lucideX size="16"></svg>
+      </button>
+    } @else {
+      <kbd>/</kbd>
+    }
+  </div>
+  <a routerLink="/progress" class="tracker flex items-center gap-2.5 ml-auto">
+    <span class="ring" [style.--progress]="study.percent() + '%'"></span>
+    <span
+      ><strong>{{ study.completed().size }}</strong> / {{ count }} completed</span
+    >
+  </a>
+  <span class="separator"></span>
+  <button
+    class="icon-btn theme"
+    [attr.aria-label]="study.dark() ? 'Use light theme' : 'Use dark theme'"
+    (click)="study.dark.set(!study.dark())"
+  >
+    @if (study.dark()) {
+      <svg lucideSun size="20"></svg>
+    } @else {
+      <svg lucideMoon size="20"></svg>
+    }
+  </button>
+</header>
+<main id="content" tabindex="-1">
+  @if (study.temporary()) {
+    <p role="status" class="mb-4 text-muted">
+      Storage is unavailable. Progress will last until you reload.
+    </p>
+  }
+  <router-outlet />
+</main>

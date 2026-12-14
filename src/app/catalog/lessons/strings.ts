@@ -1,0 +1,68 @@
+import type { Lesson } from '../lesson';
+
+export const strings = [
+  {
+    id: 'palindrome',
+    title: 'Palindrome Check',
+    difficulty: 'Easy',
+    summary: 'Compare characters from both ends to check whether a string reads the same backward.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+  {
+    id: 'anagram-check',
+    title: 'Anagram Check',
+    difficulty: 'Easy',
+    summary: 'Compare character frequencies to decide whether two strings are rearrangements.',
+    time: 'O(n) average',
+    space: 'O(k)',
+  },
+  {
+    id: 'longest-unique-substring',
+    title: 'Longest Unique Substring',
+    difficulty: 'Medium',
+    summary: 'Use a moving window to find the longest substring with no repeated characters.',
+    time: 'O(n) average',
+    space: 'O(k)',
+  },
+  {
+    id: 'longest-common-prefix',
+    title: 'Longest Common Prefix',
+    difficulty: 'Easy',
+    summary: 'Read a column of characters at a time until the strings stop agreeing.',
+    time: 'O(n × m)',
+    space: 'O(1)',
+  },
+  {
+    id: 'group-anagrams',
+    title: 'Group Anagrams',
+    difficulty: 'Medium',
+    summary: 'Build a shared signature for each group of words that use the same letters.',
+    time: 'O(n × m) average',
+    space: 'O(n)',
+  },
+  {
+    id: 'expand-around-center',
+    title: 'Longest Palindromic Substring',
+    difficulty: 'Medium',
+    summary: 'Expand from each possible center to find the longest contiguous palindrome.',
+    time: 'O(n²)',
+    space: 'O(1)',
+  },
+  {
+    id: 'kmp',
+    title: 'Knuth–Morris–Pratt',
+    difficulty: 'Hard',
+    summary: 'Reuse matched prefixes to find a pattern without moving backward through the text.',
+    time: 'O(n + m)',
+    space: 'O(m)',
+  },
+  {
+    id: 'rabin-karp',
+    title: 'Rabin–Karp',
+    difficulty: 'Medium',
+    summary: 'Slide a rolling hash over the text to find likely matches for a pattern.',
+    time: 'O(n × m)',
+    space: 'O(1)',
+  },
+] as const satisfies readonly Lesson[];

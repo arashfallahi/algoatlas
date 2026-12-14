@@ -1,0 +1,128 @@
+<div class="heading flex justify-between items-center gap-2">
+  <h1>{{ title() }}</h1>
+  @if (results().length) {
+    <button class="btn random" aria-label="Random lesson" (click)="randomLesson()">
+      <svg lucideShuffle size="16"></svg><span>Random lesson</span>
+    </button>
+  }
+</div>
+@if (view() === 'library' && !q()) {
+  <app-bubble-demo />
+}
+@if (view() === 'progress') {
+  <section class="panel p-6">
+    <h2 class="mb-5">Topic progress · {{ study.percent() }}%</h2>
+    <div class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+      @for (row of breakdown(); track row.topic.id) {
+        <a [routerLink]="['/topics', row.topic.id]" class="hover:text-brand">
+          <div class="flex items-center gap-2 text-sm">
+            <svg [lucideIcon]="row.topic.icon" size="16"></svg> {{ row.topic.name }}
+            <span class="ml-auto text-xs text-muted"
+              >{{ row.count }} / {{ row.topic.lessons.length }}</span
+            >
+          </div>
+          <div class="mt-2 h-1.5 rounded-full bg-line">
+            <div
+              class="h-full rounded-full bg-brand"
+              [style.width.%]="(100 * row.count) / row.topic.lessons.length"
+            ></div>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}
+<div class="toolbar flex items-center gap-3 flex-wrap">
+  <h2 class="flex mr-auto gap-2.5 items-center" aria-live="polite">
+    {{
+      view() === 'progress'
+        ? 'Completed'
+        : view() === 'bookmarks'
+          ? 'Saved lessons'
+          : q()
+            ? 'Matches'
+            : view() === 'topic'
+              ? 'Algorithms'
+              : 'All algorithms'
+    }}
+    <span class="counter">{{ results().length }}</span>
+  </h2>
+  @if (scope().length) {
+    <div class="actions flex gap-2.5 items-center">
+      <label class="btn relative">
+        <svg lucideSlidersHorizontal size="15"></svg>{{ level() || 'Difficulty'
+        }}<svg lucideChevronDown size="14"></svg>
+        <select
+          aria-label="Difficulty"
+          (change)="level.set(levels[difficulty.selectedIndex - 1] ?? '')"
+          #difficulty
+          [value]="level()"
+        >
+          <option value="">All difficulties</option>
+          @for (d of levels; track d) {
+            <option [value]="d">{{ d }}</option>
+          }
+        </select>
+      </label>
+      <label class="btn relative">
+        {{ order() }}<svg lucideChevronDown size="14"></svg>
+        <select
+          aria-label="Sort order"
+          (change)="order.set(orders[sort.selectedIndex])"
+          #sort
+          [value]="order()"
+        >
+          @for (o of orders; track o) {
+            <option [value]="o">{{ o }}</option>
+          }
+        </select>
+      </label>
+      <div class="switch flex" role="group" aria-label="View">
+        <button
+          class="icon-btn"
+          aria-label="Grid view"
+          [attr.aria-pressed]="!study.list()"
+          (click)="study.list.set(false)"
+        >
+          <svg lucideLayoutGrid size="17"></svg>
+        </button>
+        <button
+          class="icon-btn"
+          aria-label="List view"
+          [attr.aria-pressed]="study.list()"
+          (click)="study.list.set(true)"
+        >
+          <svg lucideList size="18"></svg>
+        </button>
+      </div>
+    </div>
+  }
+</div>
+<div class="results" [class.compact]="study.list()">
+  @for (entry of visible(); track entry.id) {
+    <app-lesson-card [entry]="entry" [compact]="study.list()" />
+  } @empty {
+    <div class="panel col-span-full p-10 text-center">
+      @if (level() || q()) {
+        <h3>No matching algorithms</h3>
+        <button class="btn mt-4" (click)="level.set('')" [routerLink]="[]">Clear filters</button>
+      } @else {
+        <p>
+          {{
+            view() === 'bookmarks'
+              ? 'Use the bookmark button on a lesson to save it here.'
+              : 'Mark a lesson complete to see it here.'
+          }}
+        </p>
+        <a class="btn mt-4" routerLink="/">Browse the library</a>
+      }
+    </div>
+  }
+</div>
+@if (limit() < results().length) {
+  <div class="text-center mt-7">
+    <button class="btn" (click)="limit.set(limit() + 12)">
+      Show more <svg lucideChevronDown size="16"></svg>
+    </button>
+  </div>
+}

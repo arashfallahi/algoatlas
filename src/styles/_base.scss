@@ -1,0 +1,70 @@
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+@layer base {
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    font: 100%/1.5 var(--type-body);
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: calc(var(--header) + 1rem);
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  svg {
+    flex: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 680;
+    line-height: 1.24;
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    font-size: clamp(1.6rem, 3vw, 2rem);
+  }
+  h2 {
+    font-size: 1.3rem;
+  }
+  h3 {
+    font-size: 1.1rem;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--type-code);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

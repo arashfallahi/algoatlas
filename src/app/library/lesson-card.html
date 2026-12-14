@@ -1,0 +1,26 @@
+@let item = entry();
+<article class="panel" [class.compact]="compact()">
+  @if (!compact()) {
+    <app-diagram [entry]="item" />
+  }
+  <app-bookmark [lesson]="item" />
+  <div class="info">
+    <div class="flex items-center gap-2 justify-between">
+      <h3>
+        <a [routerLink]="['/lessons', item.id]">{{ item.title }}</a>
+      </h3>
+      <span class="level" [attr.data-level]="item.difficulty">{{ item.difficulty }}</span>
+    </div>
+    <div class="meta flex items-center flex-wrap gap-x-3 gap-y-1">
+      <span><svg [lucideIcon]="item.topic.icon" size="15"></svg>{{ item.topic.name }}</span>
+      <span class="time"
+        ><svg lucideClock size="14"></svg><code>{{ item.time }}</code></span
+      >
+      @if (study.completed().has(item.id)) {
+        <span class="complete" title="Completed"
+          ><svg lucideCircleCheck size="17"></svg><span class="sr-only">Completed</span></span
+        >
+      }
+    </div>
+  </div>
+</article>

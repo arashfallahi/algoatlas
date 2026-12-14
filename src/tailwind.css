@@ -1,0 +1,12 @@
+@import 'tailwindcss' source('./app');
+
+@theme inline {
+  --font-sans: var(--type-body);
+  --font-mono: var(--type-code);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-paper: var(--surface);
+  --color-line: var(--line);
+  --radius-panel: var(--panel-radius);
+}

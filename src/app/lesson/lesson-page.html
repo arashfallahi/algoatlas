@@ -1,0 +1,84 @@
+@let item = entry();
+@let complete = study.completed().has(item.id);
+<article>
+  <a
+    [routerLink]="['/topics', item.topic.id]"
+    class="flex items-center gap-2 text-sm text-muted hover:text-brand w-fit"
+    ><svg lucideArrowLeft size="16"></svg>{{ item.topic.name }}</a
+  >
+  <div class="mt-5 flex items-center gap-3 flex-wrap">
+    <h1>{{ item.title }}</h1>
+    <span class="level" [attr.data-level]="item.difficulty">{{ item.difficulty }}</span>
+    <app-bookmark class="ml-auto" [lesson]="item" />
+  </div>
+  <p class="mt-3">{{ item.summary }}</p>
+  <dl class="flex flex-wrap gap-x-8 gap-y-3 mt-6 mb-3">
+    <div>
+      <dt>Time</dt>
+      <dd>{{ item.time }}</dd>
+    </div>
+    <div>
+      <dt>Extra space</dt>
+      <dd>{{ item.space }}</dd>
+    </div>
+  </dl>
+  <details class="mb-6">
+    <summary class="text-sm text-brand font-medium">How to read Big O</summary>
+    <div class="mt-3 text-sm">
+      <p>
+        Big O describes how a resource grows with the input size. For an array of n items, doubling
+        n roughly doubles a linear scan, O(n). Binary search, O(log n), needs only one more
+        comparison because it halves the remaining search area each time.
+      </p>
+      <p class="mt-2">
+        Time counts operations. Extra space counts working memory, including recursive calls. Bounds
+        describe the worst case unless qualified. For graphs, V counts vertices and E counts edges.
+      </p>
+    </div>
+  </details>
+  @if (item.id === 'bubble-sort') {
+    <app-bubble-demo class="mb-6" [lesson]="true" />
+  }
+  <section class="panel">
+    <h2>How it works</h2>
+    <ol>
+      @for (step of details().steps; track $index) {
+        <li>{{ step }}</li>
+      }
+    </ol>
+    <h3>Worked example</h3>
+    <p>{{ details().example }}</p>
+  </section>
+  <section class="implementation">
+    <div class="flex items-center justify-between gap-2">
+      <h2>TypeScript</h2>
+      <button class="flex gap-2 items-center text-sm" (click)="copy()" aria-live="polite">
+        <svg lucideCopy size="15"></svg>{{ copyLabel() }}
+      </button>
+    </div>
+    <pre tabindex="0" aria-label="TypeScript implementation"><code>{{details().code}}</code></pre>
+  </section>
+  <aside>
+    <h3 class="flex gap-2 items-center"><svg lucideLightbulb size="19"></svg>Interview tip</h3>
+    <p>{{ details().tip }}</p>
+  </aside>
+  <footer class="flex flex-wrap gap-5 justify-between items-center my-7">
+    <button
+      class="btn"
+      [class.primary]="!complete"
+      [attr.aria-pressed]="complete"
+      (click)="study.toggle('completed', item.id)"
+    >
+      <svg lucideCheck size="17"></svg>{{ complete ? 'Completed' : 'Mark complete' }}
+    </button>
+    @if (next(); as following) {
+      <a
+        [routerLink]="['/lessons', following.id]"
+        class="flex gap-2 text-brand font-medium text-sm items-center"
+        >Next · {{ following.title }} <svg lucideArrowRight size="17"></svg
+      ></a>
+    } @else {
+      <a routerLink="/" class="text-brand font-medium text-sm">Back to library</a>
+    }
+  </footer>
+</article>

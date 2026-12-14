@@ -1,0 +1,86 @@
+import type { Lesson } from '../lesson';
+
+export const arrays = [
+  {
+    id: 'two-pointers',
+    title: 'Two Pointers',
+    difficulty: 'Easy',
+    summary: 'Find a target pair in sorted data by moving inward from opposite ends.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+  {
+    id: 'sliding-window',
+    title: 'Sliding Window',
+    difficulty: 'Easy',
+    summary:
+      'Track the largest sum of k consecutive values by updating only the edges of a window.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+  {
+    id: 'prefix-sum',
+    title: 'Prefix Sum',
+    difficulty: 'Easy',
+    summary: 'Precompute running totals to answer repeated range-sum queries in constant time.',
+    time: 'O(n)',
+    space: 'O(n)',
+  },
+  {
+    id: 'two-sum',
+    title: 'Two Sum with a Hash Map',
+    difficulty: 'Easy',
+    summary: 'Find two indices whose values add to a target by remembering previously seen values.',
+    time: 'O(n) average',
+    space: 'O(n)',
+  },
+  {
+    id: 'kadane',
+    title: 'Kadane’s Algorithm',
+    difficulty: 'Medium',
+    summary: 'Find the maximum sum of a nonempty contiguous subarray in a single pass.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+  {
+    id: 'dutch-national-flag',
+    title: 'Dutch National Flag',
+    difficulty: 'Medium',
+    summary: 'Partition an array of zeros, ones and twos in place with three pointers.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+  {
+    id: 'merge-intervals',
+    title: 'Merge Intervals',
+    difficulty: 'Medium',
+    summary: 'Combine overlapping closed intervals into a sorted list of disjoint ranges.',
+    time: 'O(n log n)',
+    space: 'O(n)',
+  },
+  {
+    id: 'product-except-self',
+    title: 'Product Except Self',
+    difficulty: 'Medium',
+    summary: 'Compute every product that excludes the current index without using division.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+  {
+    id: 'rotate-array',
+    title: 'Array Rotation',
+    difficulty: 'Medium',
+    summary: 'Rotate an array to the right in place with three reversals.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+  {
+    id: 'majority-vote',
+    title: 'Boyer–Moore Majority Vote',
+    difficulty: 'Easy',
+    summary:
+      'Cancel pairs of distinct values to find an element occurring more than half the time.',
+    time: 'O(n)',
+    space: 'O(1)',
+  },
+] as const satisfies readonly Lesson[];

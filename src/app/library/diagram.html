@@ -1,0 +1,140 @@
+@let item = entry();
+<svg viewBox="0 0 220 100">
+  @if (item.id === 'merge-sort') {
+    <path d="M56 35V41Q56 49 64 49H156Q164 49 164 41V35 M110 49V63 M105 58L110 63 115 58" />
+    @for (v of [2, 6, 9, 1, 4, 8]; track v; let i = $index) {
+      @let x = 14 + i * 28 + (i > 2 ? 24 : 0);
+      <rect [attr.x]="x" y="10" width="27" height="25" rx="5" />
+      <text [attr.x]="x + 13.5" y="27">{{ v }}</text>
+    }
+    @for (v of [1, 2, 4, 6, 8, 9]; track v; let i = $index) {
+      <rect class="fill" [attr.x]="24 + i * 29" y="69" width="26" height="24" rx="5" />
+      <text class="white" [attr.x]="37 + i * 29" y="86">{{ v }}</text>
+    }
+  } @else {
+    @switch (item.topic.id) {
+      @case ('sorting') {
+        @for (value of [3, 6, 4, 8, 2, 7, 5, 9]; track value; let i = $index) {
+          <rect
+            [attr.x]="17 + i * 24"
+            [attr.y]="88 - value * 8"
+            [attr.height]="value * 8"
+            width="16"
+            rx="3"
+            [class.fill]="i === 3 || i === 4"
+            [class.pale]="i !== 3 && i !== 4"
+          />
+        }
+        <path d="M97 17Q109 -1 121 17M115 15L121 17 122 11" />
+      }
+      @case ('graphs') {
+        <path d="M110 19L65 50 28 81M65 50L99 81M110 19L155 50 192 81M155 50L127 81M99 81H127" />
+        @for (
+          point of [
+            [110, 19],
+            [65, 50],
+            [155, 50],
+            [28, 81],
+            [99, 81],
+            [127, 81],
+            [192, 81],
+          ];
+          track $index
+        ) {
+          <circle
+            [attr.cx]="point[0]"
+            [attr.cy]="point[1]"
+            r="10.5"
+            [class.fill]="$index === 0"
+            [class.pale]="$index === 1 || $index === 2"
+          />
+        }
+        <circle cx="110" cy="19" r="4" style="stroke: none" />
+      }
+      @case ('trees') {
+        <path d="M110 16L60 49 31 84M60 49L89 84M110 16L160 49 189 84M160 49L131 84" />
+        @for (
+          point of [
+            [110, 16],
+            [60, 49],
+            [160, 49],
+            [31, 84],
+            [89, 84],
+            [131, 84],
+            [189, 84],
+          ];
+          track $index
+        ) {
+          <circle [attr.cx]="point[0]" [attr.cy]="point[1]" r="11" />
+          <text [attr.x]="point[0]" [attr.y]="point[1] + 4">
+            {{ [5, 3, 7, 2, 4, 6, 9][$index] }}
+          </text>
+        }
+      }
+      @case ('linked-lists') {
+        <path
+          d="M48 50H74M68 45L74 50 68 55M96 50H122M116 45L122 50 116 55M144 50H170M164 45L170 50 164 55"
+        />
+        @for (x of [38, 86, 134, 182]; track x) {
+          <circle [attr.cx]="x" cy="50" r="14" [class.fill]="$first" [class.pale]="!$first" />
+        }
+      }
+      @case ('stacks') {
+        @for (y of [15, 34, 53, 72]; track y) {
+          <rect
+            x="70"
+            [attr.y]="y"
+            width="80"
+            height="14"
+            rx="4"
+            [class.fill]="$first"
+            [class.pale]="!$first"
+          />
+        }
+        <path d="M166 46V14M160 20L166 14 172 20M54 14V46M48 40L54 46 60 40" />
+      }
+      @case ('dynamic-programming') {
+        @for (row of [0, 1, 2, 3]; track row) {
+          @for (col of [0, 1, 2, 3, 4, 5]; track col) {
+            <rect
+              [attr.x]="39 + col * 24"
+              [attr.y]="9 + row * 21"
+              width="21"
+              height="18"
+              rx="3"
+              [class.fill]="row === col || row === col - 1"
+              [class.pale]="row > col"
+            />
+          }
+        }
+      }
+      @default {
+        @let search = item.topic.id === 'searching';
+        @let values =
+          item.topic.id === 'strings'
+            ? ['A', 'B', 'A', 'C', 'A', 'B', 'A']
+            : item.topic.id === 'math'
+              ? [1, 0, 1, 1, 0, 0, 1]
+              : [1, 3, 5, 7, 9, 12, 16];
+        @for (v of values; track $index; let i = $index) {
+          @let chosen = search ? i === 3 : i === 1 || i === 5;
+          <rect
+            [attr.x]="7 + i * 30"
+            y="35"
+            rx="5"
+            width="26"
+            height="30"
+            [class.fill]="chosen"
+            [class.pale]="search && i < 3"
+          />
+          <text [attr.x]="20 + i * 30" y="55" [class.white]="chosen">{{ v }}</text>
+        }
+        @if (search) {
+          <path d="M110 10V28M104 22L110 28 116 22 M7 73V77H93V73 M127 73V77H213V73" />
+        } @else {
+          <path d="M50 88V73M44 79L50 73 56 79 M170 88V73M164 79L170 73 176 79M50 26V22H170V26" />
+        }
+      }
+    }
+  }
+</svg>

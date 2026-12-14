@@ -1,0 +1,73 @@
+:host {
+  --h: 252;
+  --pigment: hsl(var(--h) 73% 58%);
+  --dark: hsl(var(--h) 61% 40%);
+  --light: hsl(var(--h) 89% 88%);
+  display: grid;
+  place-items: center;
+  height: 122px;
+  background:
+    radial-gradient(hsl(var(--h) 60% 65% / 0.16) 0.8px, transparent 1px) center/14px 14px,
+    linear-gradient(120deg, hsl(var(--h) 100% 97%), hsl(var(--h) 95% 94%));
+}
+:host([data-topic='searching']) {
+  --h: 171;
+  --pigment: #0aa993;
+}
+:host([data-topic='graphs']),
+:host([data-topic='greedy']) {
+  --h: 26;
+  --pigment: #f18a38;
+}
+:host([data-topic='arrays']),
+:host([data-topic='linked-lists']) {
+  --h: 214;
+}
+:host([data-topic='dynamic-programming']),
+:host([data-topic='math']) {
+  --h: 333;
+}
+:host([data-topic='trees']),
+:host([data-topic='stacks']) {
+  --h: 146;
+  --pigment: #34b480;
+}
+:host([data-topic='strings']),
+:host([data-topic='backtracking']) {
+  --h: 285;
+}
+:host-context([data-theme='dark']) {
+  filter: brightness(0.85);
+}
+svg {
+  width: min(81%, 224px);
+  height: 98px;
+  overflow: visible;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+text {
+  font: 600 13px var(--type-code);
+  text-anchor: middle;
+  stroke: none;
+  fill: var(--dark);
+}
+rect,
+circle {
+  fill: white;
+  stroke: var(--pigment);
+}
+path {
+  stroke: var(--pigment);
+  fill: none;
+}
+.fill {
+  fill: var(--pigment);
+}
+.pale {
+  fill: var(--light);
+}
+text.white {
+  fill: white;
+}

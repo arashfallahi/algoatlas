@@ -1,0 +1,77 @@
+import type { Lesson } from '../lesson';
+
+export const stacks = [
+  {
+    id: 'valid-parentheses',
+    title: 'Valid Parentheses',
+    difficulty: 'Easy',
+    summary:
+      'Check whether every closing bracket matches the most recent unmatched opening bracket.',
+    time: 'O(n)',
+    space: 'O(n)',
+  },
+  {
+    id: 'min-stack',
+    title: 'Min Stack',
+    difficulty: 'Medium',
+    summary: 'Maintain the current minimum as items enter and leave a stack.',
+    time: 'O(1) amortized per operation',
+    space: 'O(n)',
+  },
+  {
+    id: 'queue-via-stacks',
+    title: 'Queue Using Two Stacks',
+    difficulty: 'Easy',
+    summary: 'Build a first-in, first-out queue using only stack operations.',
+    time: 'O(n) worst, O(1) amortized',
+    space: 'O(n)',
+  },
+  {
+    id: 'postfix-evaluation',
+    title: 'Reverse Polish Notation',
+    difficulty: 'Medium',
+    summary: 'Evaluate a postfix expression by keeping unresolved operands on a stack.',
+    time: 'O(n)',
+    space: 'O(n)',
+  },
+  {
+    id: 'next-greater-element',
+    title: 'Next Greater Element',
+    difficulty: 'Medium',
+    summary: 'Find the first strictly larger value to the right of each array element.',
+    time: 'O(n)',
+    space: 'O(n)',
+  },
+  {
+    id: 'daily-temperatures',
+    title: 'Daily Temperatures',
+    difficulty: 'Medium',
+    summary: 'Compute how many days each temperature must wait for a warmer reading.',
+    time: 'O(n)',
+    space: 'O(n)',
+  },
+  {
+    id: 'sliding-window-maximum',
+    title: 'Sliding Window Maximum',
+    difficulty: 'Hard',
+    summary: 'Track the maximum of each window using a deque of decreasing candidates.',
+    time: 'O(n)',
+    space: 'O(k) auxiliary',
+  },
+  {
+    id: 'largest-histogram-rectangle',
+    title: 'Largest Rectangle in Histogram',
+    difficulty: 'Hard',
+    summary: 'Find the largest rectangle under adjacent bars of unit width.',
+    time: 'O(n)',
+    space: 'O(n)',
+  },
+  {
+    id: 'simplify-path',
+    title: 'Simplify Unix Path',
+    difficulty: 'Medium',
+    summary: 'Normalize an absolute path by keeping a stack of active directory names.',
+    time: 'O(n)',
+    space: 'O(n)',
+  },
+] as const satisfies readonly Lesson[];
