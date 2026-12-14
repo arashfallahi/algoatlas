@@ -1,0 +1,47 @@
+.picker {
+  max-width:100%;
+  select {position:absolute;inset:0;opacity:0;width:100%;}
+  &:focus-within {outline:2px solid var(--brand);outline-offset:3px;}
+  svg {color:var(--muted);}
+}
+.live {font-size:.86rem;font-weight:550;display:flex;align-items:center;gap:8px;
+  i {display:block;width:32px;height:19px;border-radius:20px;background:var(--muted);padding:3px;}
+  i::after {content:'';display:block;width:13px;height:13px;border-radius:50%;background:white;transition:transform .15s;}
+  &[aria-checked=true] i {background:var(--accent); &::after {transform:translateX(13px);}}
+}
+.workspace {display:grid;grid-template-columns: minmax(0,1.14fr) minmax(0,1fr);gap:20px;}
+h2 {font-size:1.04rem;letter-spacing:-.02em;}
+.panel {padding:21px;}
+.editor {
+  background:var(--editor);color:#c1bfdb;border-radius:var(--panel-radius);overflow:hidden;
+  p {font-size:.8rem;padding:10px 18px;background:#282743;}
+}
+.bar {
+  background:#21203a;padding:9px 12px;font-size:.81rem;font-weight:530;
+  button {padding:8px 10px;border-radius:7px;}
+  button:focus-visible {outline-color:#bcaeff;}
+  button:enabled:hover,button[aria-pressed=true] {background:#393558;color:#fff;}
+  &.bottom {padding:5px 12px 5px 19px;font-size:.76rem;}
+}
+.status {font-size:.75rem;color:var(--muted); font-weight:550;
+  &[data-status=Finished] {color:var(--success);}
+  &[data-status=Error] {color:var(--danger);}
+}
+.sample {text-align:left;color:var(--brand);font-size:.82rem;display:block;width:100%; overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px;
+  &:hover {text-decoration:underline;}
+}
+pre {font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;}
+.switch {
+  display:flex;padding:3px;background:var(--soft);border-radius:8px;
+  button {color:var(--muted);padding:5px 10px;border-radius:6px;font-size:.76rem;font-weight:580;}
+  [aria-pressed=true]{color:var(--brand);background:var(--surface);box-shadow:var(--shadow);}
+}
+.analysis,.challenge {font-size:.85rem;line-height:1.65;color:var(--text);h2{color:var(--ink);}}
+.error {color:var(--danger);font-size:.82rem;overflow-wrap:anywhere;}
+@container(width<805px){.workspace {grid-template-columns:1fr;gap:16px;}}
+@container(width<500px){
+  .panel {padding:16px;}
+  .bar button {padding:7px 6px;}
+  .bar {padding-inline:8px;font-size:.77rem;}
+  header>div:last-child {width:100%;justify-content:space-between;}
+}

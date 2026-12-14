@@ -1,7 +1,30 @@
 article {
+  --inset: clamp(16px, 4cqw, 32px);
   max-width: 880px;
   margin: auto;
   overflow-wrap: anywhere;
+}
+header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  p {
+    grid-column: 1 / -1;
+  }
+}
+.actions {
+  grid-area: 1 / 2;
+}
+@container (width < 620px) {
+  header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actions {
+    grid-area: auto;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
 }
 p,
 li {
@@ -23,8 +46,8 @@ dd {
 }
 section,
 aside {
-  padding: clamp(18px, 4cqw, 32px);
-  margin-bottom: 22px;
+  padding: var(--inset);
+  margin-bottom: 24px;
   border-radius: var(--panel-radius);
 }
 ol {
@@ -50,13 +73,20 @@ li::before {
   background: var(--tint);
   border-radius: 50%;
 }
-h3 {
-  margin-bottom: 10px;
+h3 + p {
+  margin-top: 8px;
+}
+.code-panel {
+  padding: 0;
+}
+.challenge {
+  padding: 20px var(--inset) var(--inset);
 }
 .implementation {
-  background: #191930;
+  background: var(--editor);
   color: #f2efff;
-  padding-top: 20px;
+  padding: 20px var(--inset) var(--inset);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
 .implementation h2 {
   font-size: 1rem;

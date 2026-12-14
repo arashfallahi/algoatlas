@@ -1,0 +1,100 @@
+<div class="flex items-center justify-between gap-3 mb-4 text-sm">
+  <span class="flex items-center gap-2 font-semibold text-brand">
+    <svg lucideSquareTerminal size="18"></svg> Playground
+    <span class="text-muted font-normal hidden sm:inline"> / {{ lesson().topic.name }}</span>
+  </span>
+  <a [routerLink]="['/lessons',id()]" class="flex items-center gap-2 hover:text-brand">
+    <svg lucideBookOpen size="16"></svg> View lesson
+  </a>
+</div>
+<header class="flex flex-wrap gap-4 justify-between items-center mb-6">
+  <div class="picker relative min-w-0">
+    <h1 class="flex items-center gap-3">{{lesson().title}}<svg lucideChevronDown size="20"></svg></h1>
+    <select aria-label="Select algorithm" #algorithm [value]="id()" (change)="open(algorithm.value)">
+      @for(topic of topics;track topic.id){
+        <optgroup [label]="topic.name">
+          @for(item of topic.lessons;track item.id){ <option [value]="item.id">{{item.title}}</option> }
+        </optgroup>
+      }
+    </select>
+  </div>
+  <div class="flex items-center gap-4">
+    <button class="live" role="switch" aria-label="Live updates" [attr.aria-checked]="live()" (click)="live.set(!live())"><i></i>Live</button>
+    @if (runner.status()==='Running'){
+      <button class="btn" (click)="runner.stop()"><svg lucideSquare fill="currentColor" size="13"></svg> Stop</button>
+    } @else {
+      <button class="btn primary" (click)="run()" aria-keyshortcuts="Control+Enter Meta+Enter">
+        <svg lucidePlay fill="currentColor" size="15"></svg> Run code
+      </button>
+    }
+  </div>
+</header>
+<div class="workspace">
+  <section class="min-w-0">
+    <div class="editor">
+      <div class="bar flex flex-wrap items-center gap-1">
+        @for(item of tabs;track item.key){
+          <button [attr.aria-pressed]="tab()===item.key" (click)="tab.set(item.key)">{{item.label}}</button>
+        }
+        <button class="ml-auto" [attr.aria-label]="copyLabel()" [title]="copyLabel()" (click)="copy()">
+          @if(copyLabel()==='Copied'){<svg lucideCheck size="16"></svg>}@else{<svg lucideCopy size="16"></svg>}
+        </button>
+      </div>
+      @if (tab()==='sample') {
+        <p>Enter one expression to display its result. Changing this input affects the output only.</p>
+      }
+      @if (tab()==='benchmark') {
+        <p>Prepare fresh input for size n. Return a function that runs the algorithm. Only that call is measured.</p>
+      }
+      @for(item of tabs;track item.key){
+        <app-code-editor [style.display]="tab()===item.key?'block':'none'" [label]="item.label+' editor'" [text]="source()[item.key]" (textChange)="edit(item.key,$event)" (run)="run()"/>
+      }
+      <div class="bar bottom flex items-center gap-2">
+        <svg lucideCodeXml size="16"></svg> TypeScript
+        @if(dirty()){<span>· Edited</span>}
+        <button class="ml-auto flex items-center gap-2" [disabled]="!dirty()" (click)="reset()" title="Restore all three editors"><svg lucideRotateCcw size="14"></svg> Reset all</button>
+      </div>
+    </div>
+    <div class="panel output mt-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2>Output</h2>
+        <span class="status" [attr.data-status]="runner.status()" role="status">{{runner.status()}}</span>
+      </div>
+      <button class="sample" title="Edit example" (click)="tab.set('sample')"><code>{{source().sample || 'Edit example'}}</code></button>
+      @if(runner.error()) {
+        <p role="alert" class="error">{{runner.error()}}</p>
+      } @else if(runner.output()!=='' || runner.status()==='Finished') {
+        <pre tabindex="0" aria-label="Example output">{{runner.output() || '""'}}</pre>
+      } @else {
+        <p class="text-sm text-muted">{{busy()?'Preparing example…':'Run the code to see the result.'}}</p>
+      }
+    </div>
+  </section>
+  <section class="min-w-0">
+    <div class="panel analysis">
+      <div class="flex flex-wrap gap-3 justify-between items-center mb-5">
+        <h2 class="flex gap-2 items-center"><svg lucideChartLine size="18" class="text-brand"></svg>Time complexity</h2>
+        <div class="switch" role="group" aria-label="Measurement">
+          <button [attr.aria-pressed]="metric()==='steps'" (click)="metric.set('steps')">Steps</button>
+          <button [attr.aria-pressed]="metric()==='ms'" (click)="metric.set('ms')">Runtime</button>
+        </div>
+      </div>
+      @if(busy() && runner.measurements().length){<p class="text-xs mb-2" role="status">Last run · updating…</p>}
+      <app-growth-chart [lesson]="details()" [bound]="lesson().time" [measurements]="runner.measurements()" [metric]="metric()"/>
+      @if(runner.benchmarkError()){
+        <p role="alert" class="error mt-3">Benchmark · {{runner.benchmarkError()}}</p>
+      }
+      <p class="mt-4">{{source().benchmark === details().benchmark ? details().scenario : 'Using your custom benchmark. The lesson model still describes the original scenario.'}}</p>
+      <details class="mt-3">
+        <summary class="text-brand font-medium">How to read this chart</summary>
+        <p class="mt-2">Steps count function entries and loop iterations in your implementation. Built-in operations can hide work. Runtime shows the median of three batches in microseconds per call, excluding input setup. Small timings can be noisy or round to zero.</p>
+        <p class="mt-2">The lesson model is scaled to the peak measurement to compare shapes. It describes the original code. Six measurements can show a trend, but cannot prove a new Big O bound.</p>
+      </details>
+    </div>
+    <div class="panel mt-4 challenge">
+      <h2 class="flex gap-2 items-center mb-2"><svg lucideFlaskConical size="18" class="text-brand"></svg>Try it yourself</h2>
+      <p>{{details().challenge}}</p>
+    </div>
+  </section>
+</div>
+<p class="text-muted text-xs mt-5 leading-relaxed">Use Ctrl or ⌘ + Enter to run. Edits stay in this tab until reload. The local sandbox runs synchronous TypeScript without imports or browser APIs. Types are stripped at runtime.</p>

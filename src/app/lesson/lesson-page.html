@@ -6,12 +6,19 @@
     class="flex items-center gap-2 text-sm text-muted hover:text-brand w-fit"
     ><svg lucideArrowLeft size="16"></svg>{{ item.topic.name }}</a
   >
-  <div class="mt-5 flex items-center gap-3 flex-wrap">
-    <h1>{{ item.title }}</h1>
-    <span class="level" [attr.data-level]="item.difficulty">{{ item.difficulty }}</span>
-    <app-bookmark class="ml-auto" [lesson]="item" />
-  </div>
-  <p class="mt-3">{{ item.summary }}</p>
+  <header class="mt-5">
+    <div class="flex items-center gap-3 flex-wrap">
+      <h1>{{ item.title }}</h1>
+      <span class="level" [attr.data-level]="item.difficulty">{{ item.difficulty }}</span>
+    </div>
+    <p>{{ item.summary }}</p>
+    <div class="actions flex items-center gap-3">
+      <a class="btn primary" [routerLink]="['/playground', item.id]">
+        <svg lucideSquareTerminal size="17"></svg>Open playground
+      </a>
+      <app-bookmark [lesson]="item" />
+    </div>
+  </header>
   <dl class="flex flex-wrap gap-x-8 gap-y-3 mt-6 mb-3">
     <div>
       <dt>Time</dt>
@@ -41,22 +48,46 @@
   }
   <section class="panel">
     <h2>How it works</h2>
+    <p class="mt-3">{{ details().intuition }}</p>
     <ol>
       @for (step of details().steps; track $index) {
         <li>{{ step }}</li>
       }
     </ol>
-    <h3>Worked example</h3>
+    <h3 class="border-t border-line pt-5">Worked example</h3>
     <p>{{ details().example }}</p>
   </section>
-  <section class="implementation">
-    <div class="flex items-center justify-between gap-2">
-      <h2>TypeScript</h2>
-      <button class="flex gap-2 items-center text-sm" (click)="copy()" aria-live="polite">
-        <svg lucideCopy size="15"></svg>{{ copyLabel() }}
-      </button>
+  <section class="panel">
+    <h2>Time complexity</h2>
+    <p class="mt-3">{{ details().analysis }}</p>
+    <figure class="mt-6">
+      <app-growth-chart [lesson]="details()" [bound]="item.time" />
+      <figcaption class="mt-3 text-sm text-muted">{{ details().scenario }}</figcaption>
+    </figure>
+  </section>
+  <section class="panel code-panel">
+    <div class="implementation">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2>TypeScript</h2>
+        <button
+          class="flex gap-2 items-center text-sm hover:underline"
+          (click)="copy()"
+          aria-live="polite"
+        >
+          <svg lucideCopy size="15"></svg>{{ copyLabel() }}
+        </button>
+      </div>
+      <pre tabindex="0" aria-label="TypeScript implementation"><code>{{details().code}}</code></pre>
     </div>
-    <pre tabindex="0" aria-label="TypeScript implementation"><code>{{details().code}}</code></pre>
+    <div class="challenge">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <h3>Try it yourself</h3>
+        <a class="btn" [routerLink]="['/playground', item.id]">
+          <svg lucideSquareTerminal size="16"></svg>Edit &amp; run
+        </a>
+      </div>
+      <p>{{ details().challenge }}</p>
+    </div>
   </section>
   <aside>
     <h3 class="flex gap-2 items-center"><svg lucideLightbulb size="19"></svg>Interview tip</h3>

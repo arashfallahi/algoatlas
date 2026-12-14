@@ -3,6 +3,25 @@ import type { trees } from './trees';
 
 export const details = {
   'preorder-traversal': {
+    intuition:
+      'Use preorder when a parent must be processed before its descendants, such as when copying a directory tree. The stack stores pending subtree roots in reverse visit order. Pushing the right child first keeps that subtree waiting until the left one is complete.',
+    analysis:
+      'Each of n nodes enters and leaves the stack once, so time is O(n). Pending siblings along a root-to-leaf path occupy O(h) space for height h. The result holds n additional values.',
+    challenge:
+      'Swap the two push statements. The sample should now visit [4, 6, 2, 1]. Explain why the parent still comes first.',
+    sample: `preorder({ value: 4, left: { value: 2, left: { value: 1, left: null, right: null }, right: null }, right: { value: 6, left: null, right: null } })`,
+    benchmark: `(n: number) => {
+  function build(i: number): Tree | null {
+    if (i >= n) return null;
+    return { value: i, left: build(2 * i + 1), right: build(2 * i + 2) };
+  }
+  const root = build(0);
+  return () => preorder(root);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A complete binary tree with n nodes. Both the left and right branches grow as levels fill.',
+    model: (n) => n,
     steps: [
       'Push the root onto a stack if the tree is nonempty.',
       'Pop the top node and record its value immediately.',
@@ -27,6 +46,25 @@ function preorder(root: Tree | null): number[] {
     tip: 'Preorder can serialize a binary tree if you also record missing children. The stack holds at most one pending sibling per level of height h, plus the next node.',
   },
   'inorder-traversal': {
+    intuition:
+      'Choose inorder to read a binary search tree in ascending order. Each stacked node is waiting for its left subtree to finish. Once the left path ends, the top node is the smallest remaining key, and its right subtree contains the next candidates.',
+    analysis:
+      'The nested loops together push and pop each of n nodes once, giving O(n) time. A stack of at most h nodes follows the tree height h. Collecting all values adds O(n) output space.',
+    challenge:
+      'Give node 2 a right child 3. Predict when the stack releases 4, then check for [2, 3, 4, 6].',
+    sample: `inorder({ value: 4, left: { value: 2, left: null, right: null }, right: { value: 6, left: null, right: null } })`,
+    benchmark: `(n: number) => {
+  function build(i: number): Tree | null {
+    if (i >= n) return null;
+    return { value: i, left: build(2 * i + 1), right: build(2 * i + 2) };
+  }
+  const root = build(0);
+  return () => inorder(root);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A complete binary tree with n nodes. Both the left and right branches grow as levels fill.',
+    model: (n) => n,
     steps: [
       'Follow left children, pushing each node onto a stack.',
       'When the path ends, pop and record the nearest unvisited ancestor.',
@@ -53,6 +91,25 @@ function inorder(node: Tree | null): number[] {
     tip: 'Inorder gives sorted keys in a binary search tree. The stack holds at most h nodes for tree height h, excluding the output.',
   },
   'postorder-traversal': {
+    intuition:
+      'Choose postorder to compute a value that depends on both children, such as a directory’s total size. Each call finishes the entire left subtree and then the right one. Appending the parent last guarantees both children have already contributed their results.',
+    analysis:
+      'Each of n nodes runs one visit with constant work outside the recursive calls, giving O(n) total time. The longest active call chain has tree height h, so auxiliary space is O(h), plus n output values.',
+    challenge:
+      'Visit the right child before the left. The sample should yield [6, 1, 2, 4]. Check that every parent still follows its children.',
+    sample: `postorder({ value: 4, left: { value: 2, left: { value: 1, left: null, right: null }, right: null }, right: { value: 6, left: null, right: null } })`,
+    benchmark: `(n: number) => {
+  function build(i: number): Tree | null {
+    if (i >= n) return null;
+    return { value: i, left: build(2 * i + 1), right: build(2 * i + 2) };
+  }
+  const root = build(0);
+  return () => postorder(root);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A complete binary tree with n nodes. Both the left and right branches grow as levels fill.',
+    model: (n) => n,
     steps: [
       'Return immediately for an empty subtree.',
       'Recursively visit the left child, then the right child.',
@@ -76,6 +133,25 @@ function postorder(root: Tree | null): number[] {
     tip: 'Use postorder when a parent needs results from both children, as in subtree size or height calculations. The recursion stack uses O(h) space for a tree of height h, excluding output.',
   },
   'level-order-traversal': {
+    intuition:
+      'Choose level order for questions about peers, such as the largest value at each depth. At the start of each pass, the current row holds every node at a single depth in left-to-right order. Collecting their children in the same order establishes that property for the next row.',
+    analysis:
+      'Mapping values and collecting children each touch all n nodes once, for O(n) time. The two adjacent rows together hold at most twice the maximum width w, giving O(w) auxiliary space. The returned rows contain n values.',
+    challenge:
+      'Add a left child 4 to node 3. Even though 4 is smaller than 5, the final row should be [5, 4]. Which parents determine that order?',
+    sample: `levels({ value: 1, left: { value: 2, left: null, right: { value: 5, left: null, right: null } }, right: { value: 3, left: null, right: null } })`,
+    benchmark: `(n: number) => {
+  function build(i: number): Tree | null {
+    if (i >= n) return null;
+    return { value: i, left: build(2 * i + 1), right: build(2 * i + 2) };
+  }
+  const root = build(0);
+  return () => levels(root);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A complete binary tree with n nodes. Both the left and right branches grow as levels fill.',
+    model: (n) => n,
     steps: [
       'Begin with the root as the only node in the first level.',
       'Read every value in this level from left to right.',
@@ -102,6 +178,25 @@ function levels(root: Tree | null): number[][] {
     tip: 'Working memory depends on the maximum width w. The returned array adds O(n) storage.',
   },
   'tree-depth': {
+    intuition:
+      'Use depth to find the longest downward path when every edge has the same cost. A path from a node to a leaf continues through exactly one child. Choosing the deeper child and counting the current node therefore gives the best possible path from that node.',
+    analysis:
+      'Every one of the n nodes combines two depths in constant time, giving O(n) time. A path of height h keeps O(h) calls active. A balanced tree needs logarithmic stack space, while a chain needs linear stack space.',
+    challenge:
+      'Compare depth(null), a single leaf and a chain of three nodes. Expect 0, 1 and 3 because this implementation counts nodes.',
+    sample: `depth({ value: 1, left: { value: 2, left: null, right: null }, right: { value: 3, left: { value: 4, left: { value: 5, left: null, right: null }, right: null }, right: null } })`,
+    benchmark: `(n: number) => {
+  function build(i: number): Tree | null {
+    if (i >= n) return null;
+    return { value: i, left: build(2 * i + 1), right: build(2 * i + 2) };
+  }
+  const root = build(0);
+  return () => depth(root);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A complete binary tree with n nodes. Both the left and right branches grow as levels fill.',
+    model: (n) => n,
     steps: [
       'Give an empty subtree depth zero.',
       'Find the depths of the left and right subtrees recursively.',
@@ -118,6 +213,24 @@ function depth(node: Tree | null): number {
     tip: 'A chain of n nodes has height h = n and may overflow the call stack. An explicit stack avoids that limit.',
   },
   'bst-lookup': {
+    intuition:
+      'Use this search when a tree already satisfies the binary search ordering rule. If the target is smaller than the current key, every key in the right subtree is too large. Each comparison discards a whole subtree while preserving the only possible path to a match.',
+    analysis:
+      'A search descends at most h nodes, where h is the tree height. That costs O(h) time, ranging from logarithmic on a balanced tree to linear on a chain. A single moving node reference needs O(1) auxiliary space.',
+    challenge:
+      'Replace 7 with 6 as the target. Trace the comparisons at 10, 5 and 7 before the lookup returns null.',
+    sample: `lookup({ value: 10, left: { value: 5, left: null, right: { value: 7, left: null, right: null } }, right: null }, 7)`,
+    benchmark: `(n: number) => {
+  let root: Tree | null = null;
+  for (let i = n - 1; i >= 0; i--) {
+    root = { value: i, left: null, right: root };
+  }
+  return () => lookup(root, n);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A right-leaning chain of n keys. Looking up the absent key n visits the full height h = n.',
+    model: (n) => n,
     steps: [
       'Start at the root of a binary search tree.',
       'Return the current node if its key matches the target.',
@@ -138,6 +251,26 @@ function lookup(node: Tree | null, target: number): Tree | null {
     tip: 'Lookup follows one path of at most h nodes. A balanced tree has logarithmic height, but inserting sorted keys into an ordinary binary search tree can create a chain of n nodes.',
   },
   'validate-bst': {
+    intuition:
+      'Use bounds when checking whether a tree obeys every ancestor’s ordering constraint. The current interval is the intersection of all restrictions along the path from the root. Tightening one boundary for each child carries the full history in two numbers.',
+    analysis:
+      'A valid tree requires checking every one of n keys, so worst-case time is O(n). A violation can end the search early. Each call saves two bounds and a node reference, using O(h) stack space for height h.',
+    challenge:
+      'Change the misplaced 7 to 12 and expect true. Then try 10 and expect false because equality with an ancestor violates the strict bound.',
+    sample: `valid({ value: 10, left: null, right: { value: 15, left: { value: 7, left: null, right: null }, right: null } })`,
+    benchmark: `(n: number) => {
+  function build(lo: number, hi: number): Tree | null {
+    if (lo >= hi) return null;
+    const mid = Math.floor((lo + hi) / 2);
+    return { value: mid, left: build(lo, mid), right: build(mid + 1, hi) };
+  }
+  const root = build(0, n);
+  return () => valid(root);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A balanced search tree with n distinct keys. Every bound holds, so validation visits every node.',
+    model: (n) => n,
     steps: [
       'Start with an open interval covering every finite key.',
       'Reject a key outside its interval or equal to either boundary.',
@@ -156,6 +289,31 @@ function valid(node: Tree | null, low = -Infinity, high = Infinity): boolean {
     tip: 'Confirm the duplicate-key policy first. This version requires distinct finite keys and uses a stack of height h.',
   },
   'lowest-common-ancestor': {
+    intuition:
+      'Choose this search to find the nearest shared parent in an unordered hierarchy where both targets exist. A subtree with one target reports it upward. The first node with a match on each side joins the two paths. If one target contains the other, that target is already the answer.',
+    analysis:
+      'Searching both branches can visit all n nodes once, for O(n) time. Each call keeps a constant number of references, so the active path uses O(h) space for tree height h.',
+    challenge:
+      'Pass the node with value 2 and its child 4 as the two targets. The result should be 2 because a node is its own ancestor.',
+    sample: `(() => {
+  const a = { value: 4, left: null, right: null };
+  const b = { value: 5, left: null, right: null };
+  const parent = { value: 2, left: a, right: b };
+  return lca({ value: 1, left: parent, right: null }, a, b)?.value;
+})()`,
+    benchmark: `(n: number) => {
+  const nodes = Array.from({ length: n }, (_, i): Tree => ({ value: i, left: null, right: null }));
+  for (let i = 1; i < n; i++) {
+    const parent = nodes[Math.floor((i - 1) / 2)];
+    if (i % 2) parent.left = nodes[i];
+    else parent.right = nodes[i];
+  }
+  return () => lca(nodes[0], nodes[n - 2], nodes[n - 1])?.value;
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A complete tree of n nodes. Both targets are leaves, so the traversal explores the full tree.',
+    model: (n) => n,
     steps: [
       'Return immediately at a missing node or either target.',
       'Ask the left and right subtrees which target or shared ancestor they found.',
@@ -174,6 +332,26 @@ function lca(node: Tree | null, a: Tree, b: Tree): Tree | null {
     tip: 'Both targets must exist. Compare node references so duplicate values do not create false matches. The stack depth is the height h.',
   },
   'heap-insertion': {
+    intuition:
+      'Use a min-heap to keep the lowest priority value ready for removal as items arrive. Appending preserves the complete tree shape, and only the new node can violate the order with its parent. A swap repairs that edge and moves any remaining violation one level higher.',
+    analysis:
+      'A heap of n items has O(log n) levels, and each swap climbs one. The loop uses O(1) auxiliary space. These bounds assume the backing array has capacity to append without reallocating.',
+    challenge:
+      'Insert 8 instead of 1 into [2, 5, 6]. The array should remain [2, 5, 6, 8] after appending. Count the comparisons before the loop exits.',
+    sample: `(() => {
+  const heap = [2, 5, 6];
+  insert(heap, 1);
+  return heap;
+})()`,
+    benchmark: `(n: number) => {
+  const heap = Array.from({ length: n + 1 }, (_, i) => i + 1);
+  heap.pop();
+  return () => { insert(heap, 0); return heap[0]; };
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'An ascending heap with n positive keys. Inserting zero forces a swap at every level up to the root.',
+    model: (n) => Math.log2(n),
     steps: [
       'Append the value to preserve the shape of the complete binary tree.',
       'Find its parent at index floor((i − 1) / 2).',
@@ -193,6 +371,27 @@ function lca(node: Tree | null, a: Tree, b: Tree): Tree | null {
     tip: 'A heap orders parents against children only. Siblings can occur in either order. The bound assumes capacity for the new item.',
   },
   'trie-insertion': {
+    intuition:
+      'Choose a trie for dictionaries that share prefixes or support autocomplete. Each path spells exactly one prefix, so words with the same beginning reuse the same nodes. The terminal marker distinguishes a complete word from a path that only leads to longer words.',
+    analysis:
+      'For L characters and a fixed alphabet, each operation follows at most L edges in O(L) time. Inserting a new path can allocate O(L) nodes. A lookup tracks just the current node and needs O(1) auxiliary space.',
+    challenge:
+      "After inserting “car” and “cat”, insert “ca” too. Check that has('ca') and has('cat') both return true.",
+    sample: `(() => {
+  const trie = new Trie();
+  trie.insert('car');
+  trie.insert('cat');
+  return trie.has('ca');
+})()`,
+    benchmark: `(n: number) => {
+  const word = 'a'.repeat(n);
+  const trie = new Trie();
+  return () => { trie.insert(word); return trie.has(word); };
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'Insert one n-character word into an empty trie, then look it up. Both operations follow the full path.',
+    model: (n) => n,
     steps: [
       'Start at the empty root and follow one edge per character.',
       'On insertion, create each missing node and mark the last one as a word.',

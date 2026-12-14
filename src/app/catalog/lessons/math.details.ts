@@ -3,6 +3,22 @@ import type { math } from './math';
 
 export const details = {
   'euclidean-gcd': {
+    intuition:
+      'Use the greatest common divisor to reduce fractions or find the largest equal piece size that divides two lengths. Subtracting a multiple of one input from the other preserves every common divisor in both directions. Each remainder shrinks the second input until zero leaves the answer in the first.',
+    analysis:
+      'Let n be the larger absolute input. Within two remainder steps the smaller nonzero magnitude at least halves, giving O(log n) time for fixed-width arithmetic. Only two numbers and a temporary pair are live, so space is O(1).',
+    challenge:
+      'Run gcd(0, −18) and gcd(−18, 0). Both should return 18. Trace why only the first order enters the loop.',
+    sample: 'gcd(48, 18)',
+    benchmark: `(n: number) => {
+  let a = 0, b = 1;
+  while (b < n) [a, b] = [b, a + b];
+  return () => gcd(n, a);
+}`,
+    sizes: [8, 34, 144, 610, 2584, 10946],
+    model: (n) => Math.log2(n),
+    scenario:
+      'Each n is a Fibonacci number. Pair it with its predecessor to force many small remainder steps.',
     steps: [
       'Take absolute values so both inputs are nonnegative.',
       'Replace (a, b) with (b, a mod b). This preserves the common divisors because the remainder differs from a by a multiple of b.',
@@ -21,6 +37,18 @@ export const details = {
     tip: 'For safe integer inputs, n is the larger magnitude. Agree on a convention for gcd(0, 0). This implementation returns 0.',
   },
   'sieve-of-eratosthenes': {
+    intuition:
+      'Use a sieve when you need all primes through a shared limit. Every composite has a prime factor at most its square root, so it must be crossed out by some prime in the scan. A prime survives because its only positive divisors are 1 and itself.',
+    analysis:
+      'For limit n, each prime p up to √n marks at most n/p positions. The sum of the reciprocal primes grows like log log n, giving O(n log log n) total time including the final scan. The byte table needs O(n) space.',
+    challenge:
+      'Set the limit to 49. Check that 47 survives but 49 disappears. What happens if the outer loop uses p × p < n instead of ≤ n?',
+    sample: 'primesThrough(15)',
+    benchmark: '(n: number) => () => primesThrough(n)',
+    sizes: [64, 128, 256, 512, 1024, 2048],
+    model: (n) => n * Math.log(Math.log(n)),
+    scenario:
+      'Increase the inclusive upper limit n. Each run builds the sieve and collects every prime through n.',
     steps: [
       'Start with every integer from 2 through n marked as potentially prime.',
       'Visit each remaining prime p up to the square root of n.',
@@ -47,6 +75,18 @@ export const details = {
     tip: 'For repeated primality queries, retain the composite table and handle numbers below 2 separately. Each lookup then takes constant time.',
   },
   'fast-exponentiation': {
+    intuition:
+      'Choose repeated squaring when a large exponent makes one multiplication per power expensive. The product times the current base raised to the remaining exponent always equals the requested power in exact arithmetic. Removing an odd factor before halving the exponent preserves that identity.',
+    analysis:
+      'For a nonzero integer exponent n, each iteration removes one binary digit of |n|, giving O(log |n|) time. Exponent zero takes constant time. The iterative version keeps only the base, exponent and running product in O(1) space.',
+    challenge:
+      'Compute power(2, −5) and power(2, 0). Expect 0.03125 and 1. Check what happens if the reciprocal step is omitted.',
+    sample: 'power(3, 5)',
+    benchmark: '(n: number) => () => power(1.00001, n)',
+    sizes: [7, 31, 127, 511, 2047, 8191],
+    model: (n) => Math.log2(n),
+    scenario:
+      'Use a fixed base close to 1 and grow the exponent n. Each exponent has a binary representation of all ones.',
     steps: [
       'Start the product at 1. For a negative exponent, invert the base and use the absolute exponent.',
       'When the remaining exponent is odd, multiply the product by the current base.',
@@ -69,6 +109,17 @@ export const details = {
     tip: 'Assume a safe integer exponent and a nonzero base for negative powers. Arithmetic halving avoids narrowing large exponents to 32 bits.',
   },
   'prime-factorization': {
+    intuition:
+      'Use trial division to decompose a modest positive integer when you need all factors and their multiplicities. Once a divisor is exhausted, no larger multiple of it can divide the remainder. The next successful divisor must therefore be prime.',
+    analysis:
+      'For input n, a prime forces testing divisors through √n. Each successful division at least halves the remainder, so O(log n) successful divisions fit within O(√n) total time. The loop needs O(1) space beyond the returned list.',
+    challenge:
+      'Factor 49 and 64. Expect [7, 7] and six copies of 2. Compare the number of candidate divisors tried for each.',
+    sample: 'primeFactors(84)',
+    benchmark: '(n: number) => () => primeFactors(n)',
+    sizes: [1009, 4001, 16001, 64007, 256019, 1024021],
+    model: (n) => Math.sqrt(n),
+    scenario: 'Choose prime inputs n so trial division must search all the way to the square root.',
     steps: [
       'Start with the candidate divisor 2.',
       'While the candidate divides the remaining number, record it and divide it out. This preserves repeated factors.',
@@ -91,6 +142,21 @@ export const details = {
     tip: 'The result can contain up to log₂ n factors. The extra working memory stays constant when the output is excluded.',
   },
   'count-set-bits': {
+    intuition:
+      'Use this technique to count active flags in a bit mask, especially when ones are sparse. AND with the preceding integer clears only the rightmost one. The number of bits already cleared plus the number still set stays equal to the original count.',
+    analysis:
+      'With k set bits, there are exactly k loop iterations and a constant-time check for zero. The work is O(k) for positive k, with at most 32 iterations here. A counter and a working word take O(1) space.',
+    challenge:
+      'Compare 0x80000000 and 0x7fffffff. The first takes one iteration and the second takes 31, even though the first value is larger.',
+    sample: 'countSetBits(12)',
+    benchmark: `(n: number) => {
+  const word = 2 ** n - 1;
+  return () => countSetBits(word);
+}`,
+    sizes: [1, 4, 8, 16, 24, 32],
+    model: (n) => n,
+    scenario:
+      'Here n counts the set bits k. The input has exactly n low bits set in a fixed 32-bit word.',
     steps: [
       'Interpret the number as an unsigned 32-bit word and initialize a counter.',
       'Subtracting one flips the lowest set bit to zero and turns the trailing zeros into ones.',
@@ -110,6 +176,18 @@ export const details = {
     tip: 'JavaScript bitwise operations on numbers use only 32 bits. This loop takes at most 32 iterations for that fixed width.',
   },
   'power-of-two': {
+    intuition:
+      'Use this test for positive sizes or masks that must have exactly one set bit. Clearing the lowest set bit of a positive word yields zero precisely when no other one was present. A single set bit at position p represents 2 raised to p.',
+    analysis:
+      'For any accepted 32-bit input n, the checks, subtraction and bitwise AND take a fixed number of operations. Time and auxiliary space are both O(1) under this fixed-width assumption.',
+    challenge:
+      'Try 0, 1, 2147483648, and 4294967296. Expect false, true, true, false. The last number is a power of two outside the accepted input range.',
+    sample: 'isPowerOfTwo(8)',
+    benchmark: '(n: number) => () => isPowerOfTwo(n)',
+    sizes: [2, 8, 32, 128, 512, 2048],
+    model: () => 1,
+    scenario:
+      'Increase the positive input n through powers of two. Every call uses the same fixed-width test.',
     steps: [
       'Reject inputs outside the positive unsigned 32-bit integer range.',
       'Compute n AND (n − 1) to clear the least significant set bit.',
@@ -125,6 +203,21 @@ export const details = {
     tip: 'Zero also gives zero after this bit operation. Test it explicitly, and remember that 1 is 2⁰.',
   },
   'single-number': {
+    intuition:
+      'Use XOR when all but one value appear in equal pairs and you can only make one pass. Each bit in the running result records the parity of that bit across the processed values. Every pair toggles the same bits twice, leaving exactly the unpaired value.',
+    analysis:
+      'For n signed 32-bit integers, the loop uses one XOR per element, taking O(n) time. The running word needs O(1) auxiliary space regardless of the number of distinct values.',
+    challenge:
+      'Run [−4, 7, 7] and [−4, 7, 7, 9]. The first returns −4. The second returns −11, the XOR of the two unpaired values.',
+    sample: 'singleNumber([4, 1, 2, 1, 2])',
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => Math.floor(i / 2));
+  return () => singleNumber(values);
+}`,
+    sizes: [15, 31, 63, 127, 255, 511],
+    model: (n) => n,
+    scenario:
+      'Use an odd array length n. Each adjacent pair matches and the final value occurs once.',
     steps: [
       'Start with an accumulator of zero, the identity for exclusive OR (XOR).',
       'XOR every number into the accumulator. Equal numbers cancel because x XOR x is zero.',
@@ -139,6 +232,21 @@ export const details = {
     tip: 'This version expects signed 32-bit integers. If several values appear an odd number of times, their XOR survives together.',
   },
   'missing-number': {
+    intuition:
+      'Choose this method when exactly one value is absent from a known consecutive range and the input cannot be changed. Each index contributes an expected value and each array entry contributes an actual one. The XOR of both groups cancels every match, leaving the gap.',
+    analysis:
+      'For n entries, the loop performs two XOR operations per index, taking O(n) time. Index and accumulator need O(1) space. The unsigned conversion preserves a missing value with the high bit set in the 32-bit range.',
+    challenge:
+      'Run [0, 1, 2] and [1, 2, 3]. The expected answers are 3 and 0. Predict both results if the accumulator starts at zero.',
+    sample: 'missingNumber([3, 0, 1])',
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => i < n / 2 ? i : i + 1);
+  return () => missingNumber(values);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Use n entries from 0 through n with the midpoint removed. The loop scans every entry.',
     steps: [
       'Assume n distinct array values from 0 through n. Initialize the accumulator to n, the only expected value outside the index range.',
       'At each index i, XOR both i and the value stored at i into the accumulator.',
@@ -156,6 +264,18 @@ export const details = {
     tip: 'Duplicates violate the cancellation argument. Ask whether uniqueness is guaranteed before choosing this approach.',
   },
   'reverse-bits': {
+    intuition:
+      'Use this operation to reverse bit positions in a fixed-width field. After each step the result holds the processed low bits in reverse order. Shifting that partial answer left makes room for the next bit without disturbing its ordering.',
+    analysis:
+      'Every 32-bit input takes exactly 32 iterations, so time is O(1) for this word width. The input and result each occupy one word, using O(1) space. A version for a variable width w would perform O(w) steps.',
+    challenge:
+      'Reverse 1 and then reverse the result. Expect 2147483648 and then 1. Try returning the first result without the final unsigned conversion.',
+    sample: 'reverseBits(3)',
+    benchmark: '(n: number) => () => reverseBits(n)',
+    sizes: [3, 15, 63, 255, 1023, 4095],
+    model: () => 1,
+    scenario:
+      'Increase the numeric value n while keeping the word width fixed. Every run reverses all 32 positions.',
     steps: [
       'Initialize an empty result word.',
       'Shift the result left to make space, then copy in the lowest bit of the input.',

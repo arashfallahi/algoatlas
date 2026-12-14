@@ -1,0 +1,12 @@
+:host {display:block; min-width:0;}
+.legend {font-size:.77rem; font-weight:500; color:var(--text);}
+.legend span {display:inline-flex; align-items:center; gap:7px;}
+i {width:18px; border-top:3px solid var(--brand); border-radius:2px;}
+i.dashed {border-color:var(--success); border-top-style:dashed;}
+svg {width:100%; max-width:620px; margin:12px auto 0; cursor:crosshair; touch-action:pan-y; overflow:visible;}
+polyline {fill:none; stroke-linejoin:round; stroke-linecap:round;}
+text {fill:var(--muted); font:12px var(--type-code);}
+.readout {font-size:.805rem; font-weight:500; color:var(--muted); padding:12px 14px; border-radius:10px; background:var(--canvas);}
+strong {font-family:var(--type-code); color:var(--ink);}
+output {color:var(--brand); font-family:var(--type-code); font-weight:650;}
+input {width:100%; cursor:pointer; display:block; accent-color:var(--accent); margin:9px auto 0;}

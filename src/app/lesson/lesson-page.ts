@@ -6,9 +6,11 @@ import {
   LucideCheck,
   LucideCopy,
   LucideLightbulb,
+  LucideSquareTerminal,
 } from '@lucide/angular';
 import type { LessonDetails } from '../catalog/lesson';
 import { findLesson } from '../catalog/catalog';
+import { GrowthChart } from '../playground/growth-chart';
 import { StudyState } from '../study/study-state';
 import { Bookmark } from '../shared/bookmark';
 import { BubbleDemo } from '../visualizers/bubble-sort/bubble-demo';
@@ -19,11 +21,13 @@ import { BubbleDemo } from '../visualizers/bubble-sort/bubble-demo';
     RouterLink,
     Bookmark,
     BubbleDemo,
+    GrowthChart,
     LucideArrowLeft,
     LucideArrowRight,
     LucideCheck,
     LucideCopy,
     LucideLightbulb,
+    LucideSquareTerminal,
   ],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',

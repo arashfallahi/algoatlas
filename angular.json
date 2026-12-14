@@ -23,6 +23,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
+            "allowedCommonJsDependencies": ["ts-interface-checker", "lines-and-columns", "@jridgewell/resolve-uri"],
             "assets": [
               {
                 "glob": "**/*",

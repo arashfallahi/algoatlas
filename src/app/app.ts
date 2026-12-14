@@ -17,6 +17,7 @@ import {
   LucideMoon,
   LucidePanelLeft,
   LucideSearch,
+  LucideSquareTerminal,
   LucideSun,
   LucideX,
 } from '@lucide/angular';
@@ -53,6 +54,7 @@ export class App {
   protected readonly collapsed = signal(false);
   protected readonly links = [
     { path: '/', name: 'Library', icon: LucideLibrary },
+    { path: '/playground', name: 'Playground', icon: LucideSquareTerminal },
     { path: '/bookmarks', name: 'Bookmarks', icon: LucideBookmark },
     { path: '/progress', name: 'My Progress', icon: LucideChartColumn },
   ];
@@ -74,7 +76,8 @@ export class App {
       event.metaKey ||
       event.ctrlKey ||
       event.altKey ||
-      event.target instanceof HTMLInputElement ||
+      (event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || event.target.matches('input,textarea,select'))) ||
       this.drawer().nativeElement.open
     )
       return;

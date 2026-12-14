@@ -1,0 +1,43 @@
+@let plot=chart();
+@let point=plot.points[index()];
+<div class="legend flex flex-wrap items-center gap-x-4 gap-y-2">
+  @if(plot.measured) {
+    <span><i></i>{{metric()==='ms'?'Your runtime':'Your steps'}}</span>
+  }
+  <span><i [class.dashed]="plot.measured"></i>Lesson model {{bound()}}</span>
+</div>
+<svg viewBox="0 0 420 216" role="img" [attr.aria-label]="'Growth by input size in '+plot.units+'. Use the selector below to read each point.'" (pointermove)="inspect($event)" (pointerdown)="inspect($event)">
+  <defs>
+    <linearGradient id="growth-fill" x2="0" y2="1">
+      <stop stop-color="var(--brand)" stop-opacity=".2"/>
+      <stop offset="1" stop-color="var(--brand)" stop-opacity=".015"/>
+    </linearGradient>
+  </defs>
+  @for(tick of plot.ticks;track $index){
+    <text x="44" [attr.y]="tick.y+4" text-anchor="end">{{tick.label}}</text>
+    <path [attr.d]="'M54 '+tick.y+'h338'" stroke="var(--line)" stroke-dasharray="4 4"/>
+  }
+  <polygon [attr.points]="'54,177 '+plot.path+' 392,177'" fill="url(#growth-fill)"/>
+  @if(plot.measured) {
+    <polyline [attr.points]="plot.reference" stroke="var(--success)" stroke-dasharray="5 6" stroke-width="2"/>
+  }
+  <polyline [attr.points]="plot.path" stroke="var(--brand)" stroke-width="3"/>
+  @for(p of plot.points;track p.n){
+    <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" fill="var(--surface)" stroke="var(--brand)" stroke-width="2"/>
+    <text [attr.x]="p.x" y="201" text-anchor="middle">{{p.label}}</text>
+  }
+  <path [attr.d]="'M'+point.x+' '+point.y+'V177'" stroke="var(--brand)" stroke-dasharray="4 4"/>
+  <circle [attr.cx]="point.x" [attr.cy]="point.y" r="10" fill="var(--brand)" opacity=".15"/>
+  <circle [attr.cx]="point.x" [attr.cy]="point.y" r="5" fill="var(--brand)"/>
+</svg>
+<div class="readout">
+  <div class="flex flex-wrap gap-1 items-baseline justify-between">
+    <label for="point-selector">Input size n = <strong>{{point.n}}</strong></label>
+    <output for="point-selector">{{point.exact.toLocaleString('en',{maximumSignificantDigits:5})}} {{plot.units}}</output>
+  </div>
+  <input id="point-selector" type="range" min="0" [max]="plot.points.length-1" step="1" [value]="index()" [attr.aria-valuetext]="'Size '+point.n+', '+point.value+' '+plot.units" #range (input)="index.set(range.valueAsNumber)"/>
+  @if(plot.growth){
+    <p class="mt-2 text-xs">Across these samples, {{plot.sizeRatio}}× input gave {{plot.growth}}× {{metric()==='ms'?'runtime':'steps'}}.</p>
+  }
+</div>
+@if(plot.logarithmic){<p class="mt-2 text-xs text-muted">The input axis uses a logarithmic scale.</p>}

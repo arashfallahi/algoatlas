@@ -3,6 +3,21 @@ import type { arrays } from './arrays';
 
 export const details = {
   'two-pointers': {
+    intuition:
+      'Use opposing pointers to find a sum in a sorted array without allocating a lookup table. A sum below the target rules out the left endpoint even with its largest remaining partner. A sum above the target similarly rules out the right endpoint, so every discarded position is safe to skip.',
+    analysis:
+      'Each unsuccessful comparison moves one pointer inward. For n sorted elements that means at most n − 1 comparisons, or O(n) time, and two indices take O(1) space. Sorting unsorted input first would add work and might change the original indices.',
+    challenge:
+      'Try target 6 on [3] and [3, 3]. The expected answers are [] and [0, 1]. Check why changing the loop guard to left <= right breaks the first case.',
+    sample: 'pairSum([1, 3, 5, 9], 8)',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => 2 * i);
+  return () => pairSum(a, n + 1);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Search n sorted even integers for an odd sum. No pair qualifies, so the pointers meet after n − 1 moves.',
     steps: [
       'Set left and right pointers at the ends of an ascending array.',
       'If their sum equals the target, return both indices.',
@@ -24,6 +39,20 @@ export const details = {
     tip: 'When the largest available partner still gives a sum below the target, the smallest value can safely be discarded.',
   },
   'sliding-window': {
+    intuition:
+      'Use a sliding window when every candidate spans the same number of consecutive values. Neighboring windows share all but one value. Subtracting the outgoing value and adding the incoming one preserves the exact sum of the active window.',
+    analysis:
+      'The initial window of width k costs O(k) time, followed by n − k constant-time updates for n inputs. Together they cost O(n). Reading outgoing values directly from the input keeps auxiliary space at O(1).',
+    challenge:
+      'Set k to 2 on [−9, −2, −3, −6]. The best sum is −5. Then try k = 4 and verify the single window sums to −20.',
+    sample: 'maxWindow([4, -2, 5, 3], 2)',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => (i % 9) - 4);
+  return () => maxWindow(a, 4);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario: 'Scan n cyclic values from −4 to 4 with a fixed window width of four.',
     steps: [
       'Check that the requested width k fits inside the array.',
       'Sum the first k entries and record the result as the best so far.',
@@ -48,6 +77,21 @@ export const details = {
     tip: 'Initialize the best result from a real window. Starting at zero gives a wrong answer when every value is negative.',
   },
   'prefix-sum': {
+    intuition:
+      'Choose prefix sums for many range queries over an unchanged array. Prefix i stores the sum of exactly the first i values. Subtracting the prefix at the start removes everything before the desired range from the prefix at the end.',
+    analysis:
+      'Building n + 1 running totals from n values takes O(n) time and O(n) storage retained by the returned function. Each query uses two lookups and one subtraction, costing O(1) time and extra space. The total for q queries is O(n + q).',
+    challenge:
+      'Build the query function for [4, −5, 2]. Check ranges [0, 3), [1, 3) and [2, 2). The sums should be 1, −3 and 0.',
+    sample: 'rangeSums([4, 2, 7, 1])(1, 3)',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => i % 10);
+  return () => rangeSums(a)(n / 2, n);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Build the prefix table for n repeating digits and make one query for the second half. The linear construction is included.',
     steps: [
       'Store zero at index 0 for the empty prefix.',
       'At index i + 1 store the previous prefix plus the value at i.',
@@ -67,6 +111,21 @@ rangeSums([4, 2, 7, 1])(1, 3);`,
     tip: 'The O(n) setup pays off across many queries. If values change frequently, consider a Fenwick tree.',
   },
   'two-sum': {
+    intuition:
+      'Choose a hash map when values are unordered and the original indices matter. Before index i, the map contains an earlier position for every distinct value already scanned. A complement lookup therefore checks all possible partners to the left at once.',
+    analysis:
+      'For n inputs, one lookup and at most one update per element give O(n) average time with expected constant-time map operations. Up to n distinct keys and their indices occupy O(n) auxiliary space.',
+    challenge:
+      'Trace [0, 4, 0] with target 0. The expected pair is [0, 2]. Replace the explicit undefined check with a truthiness test and see why index zero gets lost.',
+    sample: 'twoSum([5, 2, 8, 1], 10)',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  return () => twoSum(a, -1);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Search n distinct nonnegative integers for a sum of −1. Every lookup misses and the map grows to n entries.',
     steps: [
       'Create a map from values to earlier indices.',
       'Subtract the current value from the target and look up this complement.',
@@ -85,6 +144,21 @@ rangeSums([4, 2, 7, 1])(1, 3);`,
     tip: 'Look up the complement before storing the current value. This handles [3, 3] for target 6 without reusing one index.',
   },
   kadane: {
+    intuition:
+      'Use Kadane’s algorithm for the largest sum over a contiguous, nonempty range. Any range ending at the current position either starts here or extends a range ending one step earlier. Only the best earlier ending sum can win after adding the current value.',
+    analysis:
+      'For n elements, each of the n − 1 updates performs one addition and two maximum comparisons. This gives O(n) time. Retaining only the current ending sum and the overall maximum gives O(1) extra space.',
+    challenge:
+      'Try [−8, −3, −5] and verify the answer is −3. Next try [4, −2, 3]. The answer 5 shows why a negative value can belong inside the best range.',
+    sample: 'maxSubarray([-3, 4, -1, 2])',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => (i % 2 === 0 ? 5 : -3));
+  return () => maxSubarray(a);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Scan n values alternating between 5 and −3. Every position updates the best ending sum.',
     steps: [
       'Initialize both the best sum ending here and the global maximum to the first value.',
       'For each new value, either start a fresh subarray or extend the previous one, whichever gives a larger sum.',
@@ -104,6 +178,21 @@ rangeSums([4, 2, 7, 1])(1, 3);`,
     tip: 'Extending a negative running sum only makes the next candidate smaller. For an all-negative array the answer is the largest element.',
   },
   'dutch-national-flag': {
+    intuition:
+      'Choose three-way partitioning for exactly three known classes. Positions before low contain zeros, those from low to i − 1 contain ones, and positions after high contain twos. Each action preserves these regions while shrinking the unknown interval by one.',
+    analysis:
+      'For n values, each iteration increments i or decrements high, so the unknown region vanishes after exactly n iterations. Time is O(n). Three indices and temporary swap values need O(1) extra space.',
+    challenge:
+      'Trace [1, 2, 0]. After swapping 2 with 0, the array is [1, 0, 2]. Keep i in place for one more step to obtain [0, 1, 2].',
+    sample: 'sortColors([2, 0, 1])',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i): 0 | 1 | 2 => i % 3 === 0 ? 2 : i % 3 === 1 ? 0 : 1);
+  return () => sortColors(a);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Partition n entries cycling through 2, 0 and 1. Each iteration classifies one entry.',
     steps: [
       'Maintain a prefix of zeros, a middle group of ones and a suffix of twos.',
       'Inspect the first unknown value. For zero, swap it into the prefix and advance both left pointers.',
@@ -129,6 +218,24 @@ rangeSums([4, 2, 7, 1])(1, 3);`,
     tip: 'The high pointer points to an unclassified value. Advancing i after swapping with high could leave that value in the wrong region.',
   },
   'merge-intervals': {
+    intuition:
+      'Use this sweep to combine overlapping time slots or numeric ranges. Once intervals are ordered by start, only the last merged interval can overlap the next one. When a new start exceeds its end, no future start can reopen that closed group.',
+    analysis:
+      'For n intervals, copying and scanning cost O(n). Assuming an O(n log n) comparison sort with at most linear workspace, sorting dominates the time. The copied array uses O(n) auxiliary space and there can be up to n output ranges.',
+    challenge:
+      'Try [[1, 9], [2, 3], [8, 11]]. The expected result is [[1, 11]]. Replacing the merged end directly with 3 would lose the overlap with [8, 11].',
+    sample: 'mergeIntervals([[5, 7], [1, 3], [3, 6]])',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i): Interval => {
+    const start = (37 * i) % n;
+    return [start, start + 2];
+  });
+  return () => mergeIntervals(a);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n * Math.log2(n),
+    scenario:
+      'Sort n overlapping ranges of width two with start positions in a fixed permutation, then merge them into one range.',
     steps: [
       'Sort intervals by their starting points.',
       'When a range starts after the last merged end, add a new range.',
@@ -152,6 +259,21 @@ function mergeIntervals(input: Interval[]): Interval[] {
     tip: 'Ask how to handle touching endpoints. For half-open intervals that should stay separate when they touch, use start >= last[1].',
   },
   'product-except-self': {
+    intuition:
+      'Choose two directional passes when a product must exclude one position and division could encounter zero. The first pass stores everything to the left of each slot. On the way back, the running product contains everything to its right, so the two factors cover every other position once.',
+    analysis:
+      'Two passes over n numbers do constant work per element, giving O(n) time. The output needs n slots, and the two running products use O(1) additional space. Exact results require products within the precision of JavaScript numbers.',
+    challenge:
+      'Try [2, 0, 4], then [2, 0, 0]. The expected outputs are [0, 8, 0] and [0, 0, 0]. Explain which excluded index can remove all zeros.',
+    sample: 'productExceptSelf([2, 3, 4])',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => i % 2 === 0 ? 1 : -1);
+  return () => productExceptSelf(a);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Multiply n alternating 1 and −1 values. Products stay small while both passes traverse every entry.',
     steps: [
       'Walk left to right with a running product initialized to one.',
       'Write the product of values strictly to the left into each output slot.',
@@ -176,6 +298,21 @@ function mergeIntervals(input: Interval[]): Interval[] {
     tip: 'The space bound excludes the required output array. This method handles zero values naturally.',
   },
   'rotate-array': {
+    intuition:
+      'Use three reversals when a cyclic shift must happen in place. Think of the input as a prefix followed by a suffix of length k. A full reversal swaps the groups and reverses each internally, so reversing each group restores its original order in the new location.',
+    analysis:
+      'For n elements and a normalized shift k, the three reversals cover lengths n, k and n − k. Their total is 2n, giving O(n) time. In-place swaps and iterative indices use O(1) auxiliary space.',
+    challenge:
+      'Rotate [1, 2, 3, 4] by −1 and by 7 using fresh inputs. Both shifts normalize to 3, yielding [2, 3, 4, 1].',
+    sample: 'rotateRight([1, 2, 3, 4, 5], 2)',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  return () => rotateRight(a, n / 4);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Rotate n ascending values by one quarter of their length. All three reversals run on every input.',
     steps: [
       'Reduce the integer shift modulo the array length, handling an empty input separately.',
       'Reverse the entire array to bring the last k items to the front in reverse order.',
@@ -202,6 +339,21 @@ function mergeIntervals(input: Interval[]): Interval[] {
     tip: 'JavaScript remainders can be negative. Normalizing the shift this way also handles a left rotation given as a negative k.',
   },
   'majority-vote': {
+    intuition:
+      'Use majority voting to test whether a value occurs more than half the time. Discarding two different values removes at most one copy of any majority, so a true majority survives all cancellations. The verification pass rejects a survivor that lacks enough votes.',
+    analysis:
+      'For n elements, choosing and verifying a candidate each take one full pass. The O(n) total time uses O(1) auxiliary space for the candidate, balance and verification count, regardless of how many distinct values occur.',
+    challenge:
+      'Compare [2, 1, 2, 1] with [2, 1, 2, 1, 2]. The first returns null because exactly half is insufficient. The second returns 2.',
+    sample: 'majority([2, 1, 3, 3, 3])',
+    benchmark: `(n: number) => {
+  const a = Array.from({ length: n }, (_, i) => i % 2);
+  return () => majority(a);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    model: (n) => n,
+    scenario:
+      'Alternate zeros and ones across n positions. The even sizes force a tie, which the verification pass rejects.',
     steps: [
       'Choose a new candidate whenever the running balance reaches zero.',
       'Increment the balance for matching values and decrement it for other values.',

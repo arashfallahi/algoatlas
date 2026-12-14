@@ -3,6 +3,20 @@ import type { stacks } from './stacks';
 
 export const details = {
   'valid-parentheses': {
+    intuition:
+      'Use a stack when nested scopes must close from the inside out. After any valid prefix, the top is the only closing bracket allowed next. A mismatch cannot be repaired by any later character.',
+    analysis:
+      'For n brackets the scan performs at most n pushes and pops combined, giving O(n) time. A prefix of n opening brackets fills the stack, so worst-case auxiliary space is O(n).',
+    challenge:
+      'Try "([]){" and then "([]){}". The first leaves a pending brace and returns false. The second empties the stack and returns true.',
+    sample: "validParentheses('([)]')",
+    benchmark: `(n: number) => {
+  const text = '('.repeat(n / 2) + ')'.repeat(n / 2);
+  return () => validParentheses(text);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario: 'The string contains n brackets, half opening and half closing, nested to depth n/2.',
     steps: [
       'Read a string of brackets from left to right. Keep a stack of expected closing brackets.',
       'For each opening bracket, push its matching closing bracket.',
@@ -27,6 +41,28 @@ export const details = {
     tip: 'Counting brackets loses nesting order. Try ([)] and ([]) to explain why the stack matters.',
   },
   'min-stack': {
+    intuition:
+      'Use a min stack when the smallest value must be available after every push and pop. Each entry remembers the minimum of the prefix ending there. Removing the top exposes the exact answer for the shorter prefix.',
+    analysis:
+      'Reading the minimum or the top touches one entry. Push and pop use amortized O(1) array operations. With n live values, the stack stores n pairs, using O(n) space.',
+    challenge:
+      'Push 3, 0, and 4. Check the minimum after each of two pops. The answers should be 0 and then 3, even though 0 is falsy in JavaScript.',
+    sample: `(() => {
+  const stack = new MinStack();
+  for (const value of [5, 2, 2]) stack.push(value);
+  stack.pop();
+  const first = stack.minimum();
+  stack.pop();
+  return [first, stack.minimum()];
+})()`,
+    benchmark: `(n: number) => {
+  const stack = new MinStack();
+  for (let i = n; i > 0; i--) stack.push(i);
+  return () => stack.minimum();
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: () => 1,
+    scenario: 'Time one minimum lookup after pushing n descending values during setup.',
     steps: [
       'Store each value alongside the smallest value seen up to that position.',
       'On push, compare the new value with the minimum at the top. For an empty stack, use the new value.',
@@ -58,6 +94,29 @@ export const details = {
     tip: 'If you keep a separate stack of minima, record equal minima too. Otherwise one pop can discard a minimum that still exists.',
   },
   'queue-via-stacks': {
+    intuition:
+      'Use two stacks to process arrivals in order when you only have push and pop. Reversing a batch puts its oldest item on top. Delaying the next reversal until that batch is exhausted keeps newer arrivals behind it.',
+    analysis:
+      'With n queued items, the first dequeue can transfer all n in O(n) time. Each item pays for at most one transfer over its lifetime, giving O(1) amortized time per operation. The two stacks together hold O(n) items.',
+    challenge:
+      'Enqueue 1, 2, 3, dequeue once, and enqueue 4. Drain the queue. The remaining items should arrive in order 2, 3, 4.',
+    sample: `(() => {
+  const queue = new Queue<number>();
+  queue.enqueue(1);
+  queue.enqueue(2);
+  const first = queue.dequeue();
+  queue.enqueue(3);
+  return [first, queue.dequeue(), queue.dequeue()];
+})()`,
+    benchmark: `(n: number) => {
+  const queue = new Queue<number>();
+  for (let i = 0; i < n; i++) queue.enqueue(i);
+  return () => queue.dequeue();
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Time the first dequeue after n enqueues. The outgoing stack starts empty, forcing a worst-case transfer.',
     steps: [
       'Push new arrivals onto an incoming stack.',
       'When a dequeue finds the outgoing stack empty, pop every incoming item onto the outgoing stack. This reverses their order.',
@@ -85,6 +144,22 @@ export const details = {
     tip: 'A single dequeue can move n items. Across the whole operation sequence, each item moves between stacks at most once.',
   },
   'postfix-evaluation': {
+    intuition:
+      'Postfix notation puts every operator after its operands. The stack holds the values of complete subexpressions in left-to-right order, so an operator can always reduce its last two entries to one value. This works even when subexpressions nest deeply.',
+    analysis:
+      'For n bounded-length tokens and constant-time arithmetic, each token costs O(1) work, for O(n) total time. All operands can precede every operator, requiring O(n) stack space.',
+    challenge:
+      'Run ["2", "7", "-", "2", "/"]. The result is −2. A positive result suggests reversed operands, while −3 suggests flooring negative division.',
+    sample: "evaluatePostfix(['8', '3', '-', '2', '*'])",
+    benchmark: `(n: number) => {
+  const tokens = Array<string>((n + 1) / 2).fill('1')
+    .concat(Array<string>((n - 1) / 2).fill('+'));
+  return () => evaluatePostfix(tokens);
+}`,
+    sizes: [15, 31, 63, 127, 255, 511],
+    model: (n) => n,
+    scenario:
+      'Each valid expression has n tokens. All operands come first, followed by enough additions to reduce the stack to one value.',
     steps: [
       'Read the tokens of a valid integer expression in order. Push each number.',
       'At an operator, pop the right operand first and then the left operand.',
@@ -114,6 +189,21 @@ export const details = {
     tip: 'Confirm the input is valid and division by zero is excluded. Test negative division because rounding down and truncation differ.',
   },
   'next-greater-element': {
+    intuition:
+      'Use a monotonic stack for nearest-larger queries along a sequence. A value hidden behind a closer value at least as large can never answer a future query. Removing these dominated values leaves the nearest valid answer on top.',
+    analysis:
+      'The n values each enter the stack once and leave at most once, so the two loops together take O(n) time. A strictly increasing input retains all n candidates, using O(n) auxiliary space beyond the answer array.',
+    challenge:
+      'Try [2, 2, 3, 3]. Expect [3, 3, −1, −1]. Change the pop condition to strict inequality and see which equal neighbors now qualify.',
+    sample: 'nextGreater([2, 1, 4, 3])',
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => i % 8);
+  return () => nextGreater(values);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Use n values repeating 0 through 7 so that the scan both builds and clears groups of candidates.',
     steps: [
       'Scan from right to left with a stack of candidate values.',
       'Remove every candidate less than or equal to the current value. The current value is closer and at least as large for future queries.',
@@ -137,6 +227,21 @@ export const details = {
     tip: 'Clarify whether an equal value counts. For the next greater or equal value, pop only strictly smaller candidates.',
   },
   'daily-temperatures': {
+    intuition:
+      'Use this pattern to measure the wait until a higher reading arrives. The stack holds unresolved indices with temperatures in nonincreasing order. A warmer day resolves the colder entries at the top, and each resolution must be the first since those entries were still waiting.',
+    analysis:
+      'For n days, each index is pushed once and popped at most once. Stack work and result initialization take O(n) time. A cooling sequence keeps every index pending, so auxiliary space reaches O(n).',
+    challenge:
+      'Try [72, 72, 71, 74]. Both 72s wait for the last reading, so the answer is [3, 2, 1, 0].',
+    sample: 'dailyTemperatures([70, 68, 72, 71])',
+    benchmark: `(n: number) => {
+  const readings = Array<number>(n).fill(70);
+  readings[n - 1] = 71;
+  return () => dailyTemperatures(readings);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario: 'Across n days, one final warm day resolves every earlier reading in a single burst.',
     steps: [
       'Initialize each answer to zero and keep a stack of indices awaiting a warmer day.',
       'When a reading exceeds the temperature at the top index, pop that index and record the difference in days.',
@@ -160,6 +265,21 @@ export const details = {
     tip: 'Store indices so you can calculate distances. Each index enters and leaves the stack at most once, even with the inner loop.',
   },
   'sliding-window-maximum': {
+    intuition:
+      'Use a monotonic deque when the window moves one step at a time and only its maximum matters. A newer value at least as large as an older one will outlast it, making the older candidate redundant. The front is always the largest unexpired candidate.',
+    analysis:
+      'Across n inputs each index enters the deque once and leaves at most once, giving O(n) time. The ring stores k indices for a width-k window, so working space is O(k). The output separately holds n − k + 1 maxima.',
+    challenge:
+      'Run [5, 5, 1, 2] with width 2. Expect [5, 5, 2]. The second 5 must stay available after the first expires.',
+    sample: 'windowMax([4, 2, 3, 1], 3)',
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => (i * 13) % 31);
+  return () => windowMax(values, 8);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Slide a fixed width of 8 across n readings from a repeating sequence that triggers removals at both ends.',
     steps: [
       'Maintain a double-ended queue of indices in increasing order, with their values in decreasing order.',
       'Remove the front index when it falls outside the window of width k.',
@@ -191,6 +311,21 @@ export const details = {
     tip: 'A circular array makes front removal constant time. Calling Array.shift() can move all remaining elements on each removal.',
   },
   'largest-histogram-rectangle': {
+    intuition:
+      'Every maximal rectangle has a shortest bar that determines its height. Keep potential heights on the stack until a shorter bar closes their right boundary. For tied heights the leftmost occurrence eventually gets the full width, so a maximal area is still considered.',
+    analysis:
+      'The scan examines n bars plus one sentinel. Each index can be pushed and popped only once, giving O(n) total time. Increasing heights keep n indices pending and use O(n) auxiliary space.',
+    challenge:
+      'Try [3, 3, 3]. The expected area is 9. Trace the three widths computed when the final zero closes the bars.',
+    sample: 'largestRectangle([2, 1, 5, 6, 2])',
+    benchmark: `(n: number) => {
+  const bars = Array.from({ length: n }, (_, i) => i + 1);
+  return () => largestRectangle(bars);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Use n increasing heights. The final zero closes every bar and the stack reaches its largest possible depth.',
     steps: [
       'Keep indices of bars in nondecreasing height order.',
       'When a shorter bar arrives, pop taller bars. Each popped height can extend up to the position before the current bar.',
@@ -216,6 +351,21 @@ export const details = {
     tip: 'Try equal adjacent heights. With a strict pop condition, the leftmost equal bar eventually covers the whole run.',
   },
   'simplify-path': {
+    intuition:
+      'Use a stack to resolve parent-directory references in an absolute path. After each component, the stack describes the route from the root to the current directory. Moving up cancels exactly the last remaining directory, except at the root where it does nothing.',
+    analysis:
+      'For n input characters, splitting, processing and joining together take O(n) time. The split components and active directory stack use O(n) auxiliary space, even if the final path is short.',
+    challenge:
+      'Normalize "/../../a/..././b/..". The result is "/a/...". Three dots are a directory name, while exactly two dots move up.',
+    sample: "simplifyPath('/a//b/.././c/')",
+    benchmark: `(n: number) => {
+  const path = '/a/b/../'.repeat(n / 8);
+  return () => simplifyPath(path);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Repeat the eight-character segment /a/b/../ to produce an absolute path of n characters.',
     steps: [
       'Split the absolute path on slashes. Ignore empty names and single dots.',
       'For a double dot, remove the last directory if present. At the root, stay there.',

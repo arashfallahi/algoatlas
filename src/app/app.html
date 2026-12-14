@@ -10,7 +10,7 @@
         routerLinkActive="current"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{
-          paths: 'exact',
+          paths: link.path === '/playground' ? 'subset' : 'exact',
           queryParams: 'ignored',
           fragment: 'ignored',
           matrixParams: 'ignored',

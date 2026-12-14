@@ -3,6 +3,30 @@ import type { linkedLists } from './linked-lists';
 
 export const details = {
   'reverse-list': {
+    intuition:
+      'Use in-place reversal when a singly linked list must be traversed in the opposite direction and its links may change. The previous pointer heads a fully reversed prefix, while the current pointer heads the untouched suffix. Moving one node across that boundary preserves both parts.',
+    analysis:
+      'With n nodes in an acyclic list, the loop changes each link exactly once in O(n) time. Three node references give O(1) auxiliary space. The array used to display the sample result is separate from the reversal.',
+    challenge:
+      'Reverse a one-node list, then try null. Check that the first result is the same node with a null next link and that the second result is null.',
+    sample: `(() => {
+  const head = [1, 2, 3].reduceRight<ListNode | null>(
+    (next, value) => ({ value, next }), null,
+  );
+  const result: number[] = [];
+  for (let node = reverseList(head); node; node = node.next) {
+    result.push(node.value);
+  }
+  return result;
+})()`,
+    benchmark: `(n: number) => {
+  let head: ListNode | null = null;
+  for (let i = n; i > 0; i--) head = { value: i, next: head };
+  return () => reverseList(head)?.value;
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario: 'Reverse all n links in a freshly constructed acyclic list.',
     steps: [
       'Set the previous node to null and the current node to the head.',
       'Save the next node before redirecting the current link toward the previous node.',
@@ -26,6 +50,27 @@ function reverseList(head: ListNode | null): ListNode | null {
     tip: 'Save the original next pointer first. Once the link is reversed, the rest of the input is reachable only through that saved pointer.',
   },
   'middle-node': {
+    intuition:
+      'Use different pointer speeds when the list length is unknown and a second pass is undesirable. After t iterations the slow pointer has moved t links while the fast pointer has moved 2t. When the faster one can no longer make two moves, the slow pointer has advanced exactly half the length rounded down.',
+    analysis:
+      'For a list of n nodes, the loop executes floor(n/2) times, giving O(n) time. The two pointers occupy O(1) space. A cycle would prevent the stopping condition from being reached.',
+    challenge:
+      'Compare [1, 2, 3] and [1, 2, 3, 4]. Expect middle values of 2 and 3. Start the fast pointer one node ahead and check the even case again.',
+    sample: `(() => {
+  const head = [1, 2, 3, 4].reduceRight<ListNode | null>(
+    (next, value) => ({ value, next }), null,
+  );
+  return middle(head)?.value;
+})()`,
+    benchmark: `(n: number) => {
+  let head: ListNode | null = null;
+  for (let i = n; i > 0; i--) head = { value: i, next: head };
+  return () => middle(head)?.value;
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Use an acyclic list of n nodes with even length. The fast pointer reaches null after n/2 iterations.',
     steps: [
       'Place a slow and fast pointer at the head of an acyclic list.',
       'While the fast pointer and its next node both exist, move slow one link and fast two.',
@@ -46,6 +91,29 @@ function middle(head: ListNode | null): ListNode | null {
     tip: 'This returns the second middle node for an even length. Start fast at head?.next to favor the first middle instead.',
   },
   'cycle-detection': {
+    intuition:
+      'Use slow and fast pointers to detect repetition without recording every visited node. Once both pointers enter a cycle, the fast pointer gains one link per step modulo the cycle length. This closes every possible gap, while an acyclic list lets the fast pointer reach the end.',
+    analysis:
+      'Let n count distinct reachable nodes. A prefix of length p leads into a cycle of length c, and a meeting occurs within p + c steps. An acyclic list also takes O(n) time. The pointers take O(1) space.',
+    challenge:
+      'Make a node whose next link points to itself. It should return true after one move. Two separate nodes with equal values followed by null should return false.',
+    sample: `(() => {
+  const entry: ListNode = { value: 2, next: null };
+  entry.next = { value: 3, next: { value: 4, next: entry } };
+  const head = { value: 1, next: entry };
+  return hasCycle(head);
+})()`,
+    benchmark: `(n: number) => {
+  const nodes: ListNode[] = Array.from({ length: n },
+    (_, value) => ({ value, next: null }));
+  for (let i = 1; i < n; i++) nodes[i - 1].next = nodes[i];
+  nodes[n - 1].next = nodes[n / 2];
+  return () => hasCycle(nodes[0]);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Link the last of n nodes back to the midpoint, creating a prefix and cycle of equal length.',
     steps: [
       'Place both pointers at the head.',
       'Advance the slow pointer by one link and the fast pointer by two.',
@@ -68,6 +136,29 @@ function hasCycle(head: ListNode | null): boolean {
     tip: 'Compare node references. Equal values can appear at distinct positions even in a list without a cycle.',
   },
   'cycle-entry': {
+    intuition:
+      'Choose this method when you need the exact node where repetition begins. At the meeting, the slow pointer has taken a whole multiple of the cycle length in steps. Advancing it by the length of the initial prefix therefore brings it to the entry, just as a pointer starting at the head reaches that node.',
+    analysis:
+      'For n distinct nodes, the meeting phase uses at most the prefix length plus one cycle length in iterations. The second phase traverses the prefix once more, still O(n) total time. Only a fixed number of pointers are live, using O(1) space.',
+    challenge:
+      'Link the last node directly to the head. Expect the head as the entry. Then remove that link and confirm that the result becomes null.',
+    sample: `(() => {
+  const entry: ListNode = { value: 2, next: null };
+  entry.next = { value: 3, next: { value: 4, next: entry } };
+  const head = { value: 1, next: entry };
+  return cycleEntry(head)?.value;
+})()`,
+    benchmark: `(n: number) => {
+  const nodes: ListNode[] = Array.from({ length: n },
+    (_, value) => ({ value, next: null }));
+  for (let i = 1; i < n; i++) nodes[i - 1].next = nodes[i];
+  nodes[n - 1].next = nodes[n / 2];
+  return () => cycleEntry(nodes[0])?.value;
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'With n distinct nodes, the last points to index n/2. Both the meeting and entry phases scale with n.',
     steps: [
       'Run slow and fast pointers until they meet or the fast pointer runs out of links.',
       'If they meet, place one pointer back at the head and keep the other at the meeting node.',
@@ -96,6 +187,33 @@ function cycleEntry(head: ListNode | null): ListNode | null {
     tip: 'At the first meeting, fast has traveled twice as far as slow. Their distance difference equals slow’s distance and spans a whole number of laps.',
   },
   'merge-sorted-lists': {
+    intuition:
+      'Use this merge when you can reuse two disjoint sorted lists. At every step the smallest remaining value must be one of the two current heads. Choosing it extends a sorted prefix and leaves both remaining lists sorted.',
+    analysis:
+      'For lengths n and m, every comparison advances one input. At most n + m − 1 comparisons are needed when both are nonempty, giving O(n + m) time. Attaching the leftover chain takes one assignment. A sentinel and pointers use O(1) space.',
+    challenge:
+      'Merge [1, 3] and [1, 2]. The values should be [1, 1, 2, 3]. Check that the first node is the left input head when the values tie.',
+    sample: `(() => {
+  const a = { value: 1, next: { value: 4, next: null } };
+  const b = { value: 2, next: { value: 3, next: null } };
+  const result: number[] = [];
+  for (let node = mergeLists(a, b); node; node = node.next) {
+    result.push(node.value);
+  }
+  return result;
+})()`,
+    benchmark: `(n: number) => {
+  let a: ListNode | null = null, b: ListNode | null = null;
+  for (let i = n; i > 0; i--) {
+    a = { value: 2 * i - 1, next: a };
+    b = { value: 2 * i, next: b };
+  }
+  return () => mergeLists(a, b)?.value;
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Both lists have n nodes. Odd and even values interleave, forcing 2n − 1 comparisons.',
     steps: [
       'Create a temporary head so the first append follows the same rule as later appends.',
       'Compare the heads of two disjoint sorted lists of lengths n and m.',
@@ -124,6 +242,31 @@ function mergeLists(a: ListNode | null, b: ListNode | null): ListNode | null {
     tip: 'Reusing input nodes saves space and changes their links. Confirm that the caller permits mutation.',
   },
   'remove-nth-from-end': {
+    intuition:
+      'Use a fixed gap to locate a node by its rank from the tail in one forward traversal. The leader stays k links ahead of the trailer. When the leader reaches the last node, the trailer is exactly one link before the node to remove.',
+    analysis:
+      'For n nodes and a valid rank k, the leader advances k links first and n − k more in tandem, so time is O(n). A dummy head and two moving pointers use O(1) space. Invalid ranks fail before any link is changed.',
+    challenge:
+      'Remove rank 3 from [1, 2, 3] and expect [2, 3]. Try rank 4 on the original list and check that a RangeError is thrown.',
+    sample: `(() => {
+  const head = [1, 2, 3, 4].reduceRight<ListNode | null>(
+    (next, value) => ({ value, next }), null,
+  );
+  const result: number[] = [];
+  for (let node = removeFromEnd(head, 2); node; node = node.next) {
+    result.push(node.value);
+  }
+  return result;
+})()`,
+    benchmark: `(n: number) => {
+  let head: ListNode | null = null;
+  for (let i = n; i > 0; i--) head = { value: i, next: head };
+  return () => removeFromEnd(head, n / 2)?.value;
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Use a fresh list of n nodes and a removal rank of n/2 so the two phases advance equally far.',
     steps: [
       'Add a temporary node before the head so removing the head needs no special branch.',
       'Move a leading pointer k links from the temporary node, validating the requested rank.',
@@ -152,6 +295,31 @@ function removeFromEnd(head: ListNode | null, k: number): ListNode | null {
     tip: 'Test k = 1 and k equal to the list length. These cases reveal most off-by-one errors.',
   },
   'list-intersection': {
+    intuition:
+      'Use head switching to locate a shared suffix of two acyclic lists with unknown lengths. Taking both routes in opposite order cancels the difference in prefix lengths. The pointers eventually enter the same shared node together, or reach null together if the tails are disjoint.',
+    analysis:
+      'For list lengths n and m, each pointer follows at most n + m links and switches heads at most once before termination. This gives O(n + m) time and O(1) extra space for two pointers.',
+    challenge:
+      'Build two independent copies of [1, 2, 3]. Their intersection should be null. Now reuse one final node in both lists and check that its reference is returned.',
+    sample: `(() => {
+  const shared = { value: 3, next: { value: 4, next: null } };
+  const a = { value: 1, next: { value: 2, next: shared } };
+  const b = { value: 5, next: shared };
+  return intersection(a, b) === shared;
+})()`,
+    benchmark: `(n: number) => {
+  let a: ListNode = { value: 0, next: null };
+  let b: ListNode = a;
+  for (let i = 1; i <= n; i++) {
+    a = { value: i, next: a };
+    if (i <= n / 2) b = { value: i, next: b };
+  }
+  return () => intersection(a, b)?.value;
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'The two prefixes have lengths n and n/2 and share one final node. The unequal lengths force head switching.',
     steps: [
       'Start one pointer at each acyclic list head.',
       'Advance both one link per step. On reaching null, switch that pointer to the other list’s head.',
@@ -172,6 +340,32 @@ function intersection(a: ListNode | null, b: ListNode | null): ListNode | null {
     tip: 'Both pointers cover the same combined length n + m if no shared node exists. Reference equality distinguishes a shared tail from identical values.',
   },
   'reorder-list': {
+    intuition:
+      'Use this technique to alternate the first and last remaining elements without repeated scans to the tail. Reversing the second half puts the desired back elements in forward traversal order. Each splice then places the next required pair, leaving a single middle node at the end for odd lengths.',
+    analysis:
+      'For n nodes, finding the split, reversing the tail and weaving the halves each take O(n) time, still O(n) in total. The implementation uses O(1) auxiliary space because all three phases reuse existing nodes and a fixed set of pointers.',
+    challenge:
+      'Reorder [1, 2, 3, 4]. Verify the result is [1, 4, 2, 3] and that node 3 ends in null. Test a two-node list as well.',
+    sample: `(() => {
+  const head = [1, 2, 3, 4, 5].reduceRight<ListNode | null>(
+    (next, value) => ({ value, next }), null,
+  );
+  reorder(head);
+  const result: number[] = [];
+  for (let node = head; node; node = node.next) {
+    result.push(node.value);
+  }
+  return result;
+})()`,
+    benchmark: `(n: number) => {
+  let head: ListNode | null = null;
+  for (let i = n; i > 0; i--) head = { value: i, next: head };
+  return () => reorder(head);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: (n) => n,
+    scenario:
+      'Use a fresh list of n nodes with equal front and back halves. Include splitting, reversing and weaving.',
     steps: [
       'Use slow and fast pointers to find the end of the first half, keeping the middle node there for odd lengths.',
       'Detach the second half and reverse its links.',
@@ -211,6 +405,29 @@ function reorder(head: ListNode | null): void {
     tip: 'Detach the halves before weaving them. A leftover link between them can create a cycle in the final list.',
   },
   'lru-cache': {
+    intuition:
+      'Use a least-recently-used cache when future requests are likely to revisit recent keys. The map identifies each node directly, while the doubly linked list orders entries from newest to oldest. Promoting every hit or write to the front makes the final node the correct eviction choice.',
+    analysis:
+      'At capacity k, at most k entries remain after each operation, using O(k) space plus a sentinel. A read or write touches a fixed number of links and performs a few map operations, giving O(1) average time under the usual hash-table assumption.',
+    challenge:
+      'Set capacity to 1, write key 7 twice with different values, and read it. You should get the newer value. Writing key 8 should then evict key 7.',
+    sample: `(() => {
+  const cache = new LruCache(2);
+  cache.put(1, 10);
+  cache.put(2, 20);
+  const first = cache.get(1);
+  cache.put(3, 30);
+  return { first, evicted: cache.get(2) === undefined };
+})()`,
+    benchmark: `(n: number) => {
+  const cache = new LruCache(n);
+  for (let i = 0; i < n; i++) cache.put(i, i);
+  return () => cache.get(0);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    model: () => 1,
+    scenario:
+      'Time one successful read of the oldest entry in a full cache of capacity n. Filling the cache is setup.',
     steps: [
       'Index each key by its node in a hash map. Keep nodes in a circular doubly linked list with one permanent sentinel.',
       'The sentinel’s next node is the most recently used entry. Its previous node is the least recently used entry.',

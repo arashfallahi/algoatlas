@@ -11,7 +11,18 @@ for (const file of await readdir(root)) {
   const { details } = await import(new URL(file, root));
   for (const [id, lesson] of Object.entries(details)) {
     const path = resolve(id + '.ts').replaceAll('\\', '/');
-    snippets.set(path, lesson.code + '\nexport {};');
+    // Keep the solution in scope for both expressions, with lesson-specific names
+    // so helpers called "sample" or "prepare" remain valid in the displayed code.
+    const prefix = '__lesson_' + id.replaceAll('-', '_');
+    snippets.set(
+      path,
+      [
+        lesson.code,
+        `const ${prefix}_sample = (${lesson.sample});`,
+        `const ${prefix}_prepare: (n: number) => () => unknown = (${lesson.benchmark});`,
+        'export {};',
+      ].join('\n'),
+    );
   }
 }
 if (!snippets.size) throw new Error('No lesson examples found');
@@ -33,5 +44,5 @@ if (failures.length) {
   console.error(ts.formatDiagnosticsWithColorAndContext(failures, host));
   process.exitCode = 1;
 } else {
-  console.log('Type-checked ' + snippets.size + ' lesson examples.');
+  console.log('Type-checked ' + snippets.size + ' lesson examples, samples and benchmarks.');
 }

@@ -3,6 +3,18 @@ import type { dynamicProgramming } from './dynamic-programming';
 
 export const details = {
   fibonacci: {
+    intuition:
+      'Use the Fibonacci sequence to recognize recurrences where each answer depends on only two previous answers. At the start of iteration i, the pair holds F(i) and F(i + 1). Updating both from the old pair preserves that relationship and avoids recomputing either prefix.',
+    analysis:
+      'The loop performs n additions for index n, so time is O(n) with fixed-width numbers. Two values and an index take O(1) space. Exact arithmetic on large integers would require accounting for the growing number of bits.',
+    challenge:
+      'Check indices 0, 1 and 2, which should return 0, 1 and 1. Then replace the simultaneous update with two sequential assignments and find the first wrong result.',
+    sample: `fibonacci(4)`,
+    benchmark: `(n: number) => () => fibonacci(n)`,
+    sizes: [8, 16, 24, 32, 40, 48],
+    scenario:
+      'The input n is the sequence index. The chosen values keep both running numbers within the safe integer range.',
+    model: (n) => n,
     steps: [
       'Start with F(0) = 0 and F(1) = 1.',
       'Use F(i + 2) = F(i) + F(i + 1) to generate the next value.',
@@ -18,6 +30,18 @@ export const details = {
     tip: 'This assumes a nonnegative integer and fixed-width arithmetic. F(79) exceeds the safe integer range of JavaScript numbers. Use BigInt for larger exact results.',
   },
   'climbing-stairs': {
+    intuition:
+      'Use this recurrence to count ordered routes made from one-step and two-step moves. Every route to a given stair ends in exactly one of those moves. Removing the last move leaves a route to one of the two previous stairs, so adding their counts covers each route once.',
+    analysis:
+      'With n stairs, each stair above the first costs one addition, giving O(n) time. Retaining only the last two counts uses O(1) space with fixed-width arithmetic. Very large counts can exceed the exact integer range of Number.',
+    challenge:
+      'Change the input to 4. List the routes ending in a one-step move and those ending in a two-step move. Their counts should be 3 and 2, giving 5.',
+    sample: `climb(3)`,
+    benchmark: `(n: number) => () => climb(n)`,
+    sizes: [8, 16, 24, 32, 40, 48],
+    scenario:
+      'The number of stairs n increases, with jumps fixed at one or two steps and counts small enough for exact arithmetic.',
+    model: (n) => n,
     steps: [
       'There is one way to stay at step zero and one way to reach step one.',
       'To reach step i, the final move must come from step i − 1 or i − 2.',
@@ -36,6 +60,21 @@ export const details = {
     tip: 'Counting the empty sequence once makes the recurrence work at step two. With more allowed step sizes, sum the counts from all valid predecessors.',
   },
   'house-robber': {
+    intuition:
+      'Use this pattern to maximize rewards when taking an item rules out its neighbor. Every optimum for a prefix either skips the final item or takes it and skips the previous one. Keeping both relevant prefix optima lets the next decision compare those possibilities exactly.',
+    analysis:
+      'Each of n values triggers one addition and one comparison, for O(n) time. Two running totals use O(1) auxiliary space. Recovering the actual selected indices would require retaining decisions or reconstructing them separately.',
+    challenge:
+      'Try [5, 6, 5]. Selecting the highest single value first yields 6. The optimum should be 10 from both ends.',
+    sample: `rob([2, 7, 9, 3, 1])`,
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => (i * 13) % 31 + 1);
+  return () => rob(values);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'The street contains n houses with a repeating sequence of positive values. Every house gets one decision.',
+    model: (n) => n,
     steps: [
       'Keep the best total for the processed prefix and for the prefix one item shorter.',
       'Skip the current item to retain the best total, or take it and add the older total.',
@@ -54,6 +93,21 @@ export const details = {
     tip: 'For houses arranged in a ring, solve twice. Exclude the first house in one run and the last in the other. Handle a single house separately.',
   },
   'coin-change': {
+    intuition:
+      'Use this approach to minimize the number of reusable coins for an exact amount. Removing any last coin from an optimal solution leaves an optimal solution for the smaller amount, or a cheaper replacement would improve the original. Positive denominations ensure those smaller amounts are already solved.',
+    analysis:
+      'Initializing the table for target A costs O(A). Each of A positive amounts tries all k denominations, giving O(A × k + A) time and O(A) space. The cost scales with the numeric target, even though its representation may be short.',
+    challenge:
+      'Try coins [2, 4] and target 7. Expect −1 because every reachable amount is even. With target 0 the same coins should return 0.',
+    sample: `coinChange([1, 3, 4], 6)`,
+    benchmark: `(n: number) => {
+  const coins = [1, 3, 4, 9, 11];
+  return () => coinChange(coins, n);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'The target amount is n. The five denominations stay fixed, so work grows linearly with n.',
+    model: (n) => n,
     steps: [
       'Create a table for amounts zero through A. Initialize zero to 0 and all other entries to infinity.',
       'For each amount, try every coin small enough to be the last one used.',
@@ -75,6 +129,23 @@ export const details = {
     tip: 'Use k positive integer denominations and a nonnegative integer amount A. Greedy selection can miss an optimal solution.',
   },
   knapsack: {
+    intuition:
+      'Use 0/1 knapsack when each indivisible item may be selected at most once. For a given weight limit, the best choice either excludes the current item or combines it with an earlier solution at the remaining capacity. Descending capacities keep that earlier solution intact until it has been used.',
+    analysis:
+      'For n items and positive integer capacity W, each item updates at most W entries, giving O(n × W) time. One array of W + 1 values uses O(W) space. Time depends on the magnitude of the capacity, even for a short list of items.',
+    challenge:
+      'Use one item of weight 2 and value 3 with capacity 4. Expect 3. Scanning capacities upward would accidentally allow the same item twice and give 6.',
+    sample: `knapsack([{ weight: 2, value: 3 }, { weight: 3, value: 4 }, { weight: 4, value: 5 }], 5)`,
+    benchmark: `(n: number) => {
+  const items = Array.from({ length: n }, (_, i) => ({
+    weight: i % 7 + 1, value: (i * 13) % 31 + 1
+  }));
+  return () => knapsack(items, n);
+}`,
+    sizes: [16, 32, 48, 64, 80, 96],
+    scenario:
+      'Both the item count and capacity are n. Weights stay between 1 and 7, so most item passes visit nearly n capacities.',
+    model: (n) => n * n,
     steps: [
       'Let best[w] be the maximum value that fits within capacity w. Start at zero for every capacity.',
       'For each item, scan capacities downward from W to the item’s weight.',
@@ -96,6 +167,21 @@ function knapsack(items: Item[], capacity: number): number {
     tip: 'Use positive integer weights and capacity W. Descending order ensures a smaller capacity still holds the previous item’s result. Ascending order would allow reuse.',
   },
   'longest-increasing-subsequence': {
+    intuition:
+      'Use this technique when a sequence can skip elements but must remain strictly increasing. Among equal-length subsequences, a smaller final value accepts every extension a larger one could. Keeping the smallest tail at each length preserves future possibilities, and their sorted order permits binary search.',
+    analysis:
+      'For n inputs, each binary search explores at most n tails in O(log n) time, giving O(n log n) total time. A strictly increasing input retains n tails and takes O(n) auxiliary space. A decreasing input keeps only one tail.',
+    challenge:
+      'Run [2, 2, 2] and expect length 1. Change the comparison from < to <= and predict the result for a nondecreasing subsequence.',
+    sample: `lis([4, 1, 5, 2, 3])`,
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => i);
+  return () => lis(values);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'An increasing sequence of n integers makes every value extend the tails array. Each search runs on a progressively larger range.',
+    model: (n) => n * Math.log2(n),
     steps: [
       'Store the smallest tail of any subsequence of length i + 1 at index i.',
       'For each value, binary search for the first tail greater than or equal to it.',
@@ -121,6 +207,22 @@ function knapsack(items: Item[], capacity: number): number {
     tip: 'The final tails may come from different subsequences. To return an actual sequence, record predecessor indices when updating each tail.',
   },
   'longest-common-subsequence': {
+    intuition:
+      'Choose this technique to measure how much two sequences share when gaps are allowed. Equal final characters can close an optimal common subsequence of the preceding prefixes. When they differ, at least one final character must be skipped, so the better of the two shorter prefix pairs gives the answer.',
+    analysis:
+      'For positive string lengths m and n, the nested loops compute m × n cells in O(m × n) time. Each cell needs just the previous row and the current row, so auxiliary space is O(n) for the second string’s length. Indexing uses UTF-16 code units.',
+    challenge:
+      'Compare “abc” and “bac”. The answer should be 2, with “ac” and “bc” both valid. Why would storing only the final length lose that distinction?',
+    sample: `lcs('abcde', 'ace')`,
+    benchmark: `(n: number) => {
+  const a = 'ab'.repeat(n / 2);
+  const b = 'ba'.repeat(n / 2);
+  return () => lcs(a, b);
+}`,
+    sizes: [16, 32, 48, 64, 80, 96],
+    scenario:
+      'Two alternating strings each have length n, with opposite starting characters. Doubling n quadruples the number of prefix pairs.',
+    model: (n) => n * n,
     steps: [
       'Define a table entry as the best length for two prefixes. Empty prefixes have length zero.',
       'If the final characters match, add one to the result for removing both.',
@@ -145,6 +247,22 @@ function knapsack(items: Item[], capacity: number): number {
     tip: 'For strings of lengths m and n, use the shorter string as the second argument to reduce working memory. Subsequence characters need only keep their order.',
   },
   'edit-distance': {
+    intuition:
+      'Choose edit distance to measure how many single-character corrections turn one string into another. Each cell represents the cheapest transformation between two prefixes. The last edit must insert, delete or replace a character, unless the final characters already match and can be preserved at no cost.',
+    analysis:
+      'For positive string lengths m and n, each of m × n cells compares a constant number of alternatives, giving O(m × n) time. Two rows of length n + 1 use O(n) auxiliary space. This implementation counts UTF-16 code units and assigns each edit unit cost.',
+    challenge:
+      'Try “ab” and “ba”. Expect 2 because exchanging two adjacent characters is not one of the allowed edits. Then try the empty string and “abc” and expect 3.',
+    sample: `editDistance('kitten', 'sitting')`,
+    benchmark: `(n: number) => {
+  const a = 'ab'.repeat(n / 2);
+  const b = 'ba'.repeat(n / 2);
+  return () => editDistance(a, b);
+}`,
+    sizes: [16, 32, 48, 64, 80, 96],
+    scenario:
+      'Both strings have length n and alternate the same two characters in opposite phases. The algorithm evaluates every prefix pair.',
+    model: (n) => n * n,
     steps: [
       'Initialize the cost of converting an empty string to each target prefix as its length.',
       'For each source prefix, set the first entry to its length, the cost of deleting everything.',

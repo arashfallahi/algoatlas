@@ -21,6 +21,12 @@ describe('Catalog', () => {
         lesson.title,
         lesson.time,
         lesson.space,
+        body.intuition,
+        body.analysis,
+        body.challenge,
+        body.sample,
+        body.benchmark,
+        body.scenario,
         body.tip,
         body.code,
         body.example,
@@ -30,4 +36,24 @@ describe('Catalog', () => {
       }
     }
   });
+
+  it.each(entries)(
+    'provides six increasing benchmark sizes and a valid model for $id',
+    async ({ id }) => {
+      const { sizes, model } = await loadDetails(id);
+      expect(sizes).toHaveLength(6);
+      let previousSize = 0;
+      let previousCost = 0;
+      for (const n of sizes) {
+        expect(Number.isSafeInteger(n)).toBe(true);
+        expect(n).toBeGreaterThan(previousSize);
+        const cost = model(n);
+        expect(Number.isFinite(cost)).toBe(true);
+        expect(cost).toBeGreaterThan(0);
+        expect(cost).toBeGreaterThanOrEqual(previousCost);
+        previousSize = n;
+        previousCost = cost;
+      }
+    },
+  );
 });

@@ -3,7 +3,18 @@ import { Router, type ActivatedRouteSnapshot, type Routes } from '@angular/route
 import { findLesson, findTopic, loadDetails } from './catalog/catalog';
 
 const library = () => import('./library/library').then((m) => m.Library);
+const lessonData = {
+  canActivate: [(route: ActivatedRouteSnapshot) => !!findLesson(route.params['id']) || inject(Router).parseUrl('/')],
+  resolve: { details: (route: ActivatedRouteSnapshot) => loadDetails(route.params['id']) },
+};
 export const routes: Routes = [
+  { path: 'playground', pathMatch: 'full', redirectTo: 'playground/bubble-sort' },
+  {
+    path: 'playground/:id',
+    ...lessonData,
+    loadComponent: () => import('./playground/playground').then(m=>m.Playground),
+    title: route => findLesson(route.params['id'])?.title + ' · Playground · AlgoAtlas',
+  },
   {
     path: '',
     pathMatch: 'full',
@@ -33,8 +44,7 @@ export const routes: Routes = [
   {
     path: 'lessons/:id',
     loadComponent: () => import('./lesson/lesson-page').then((m) => m.LessonPage),
-    canActivate: [(route) => !!findLesson(route.params['id']) || inject(Router).parseUrl('/')],
-    resolve: { details: (route: ActivatedRouteSnapshot) => loadDetails(route.params['id']) },
+    ...lessonData,
     title: (route) => findLesson(route.params['id'])?.title + ' · AlgoAtlas',
   },
   { path: '**', redirectTo: '' },

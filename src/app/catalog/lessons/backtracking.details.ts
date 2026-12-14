@@ -3,6 +3,20 @@ import type { backtracking } from './backtracking';
 
 export const details = {
   subsets: {
+    intuition:
+      'Use this pattern to enumerate every selection when order does not matter. Each position has exactly two choices, skip or take. A distinct sequence of those choices identifies each subset of distinct values, and undoing the take step restores the path for the next branch.',
+    analysis:
+      'With n values there are 2ⁿ leaves. Each value appears in half the answers, so copying the paths takes O(n × 2ⁿ) time and output space. The live path and call stack have depth at most n plus the base case, using O(n) auxiliary space.',
+    challenge:
+      'Try the empty input and expect [[]]. Add one value at a time through [1, 2, 3]. Check that the number of subsets doubles to 2, 4 and 8.',
+    sample: 'subsets([1, 2])',
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => i + 1);
+  return () => subsets(values);
+}`,
+    sizes: [3, 4, 5, 6, 7, 8],
+    model: (n) => n * 2 ** n,
+    scenario: 'Enumerate and copy every subset of n distinct integers, including the empty subset.',
     steps: [
       'Start with an empty subset and a cursor at the first index.',
       'Explore the branch that skips the current element.',
@@ -29,6 +43,20 @@ export const details = {
     tip: 'The path and recursion stack need O(n) space. Copying all 2ⁿ subsets accounts for O(n × 2ⁿ) time and output space.',
   },
   permutations: {
+    intuition:
+      'Choose permutations when the same choices in different orders count as distinct outcomes. At recursion depth i, exactly the first i slots are fixed and every unused element is still in the suffix. Swapping back recovers that suffix so each next choice starts from the same state.',
+    analysis:
+      'For n distinct values there are n! complete orders. Copying n values at each leaf takes O(n × n!) time and output space. One working array and at most n nested decisions use O(n) auxiliary space.',
+    challenge:
+      'Try [1, 1, 2]. The code produces six arrays but only three distinct orders. Add a set of already chosen values at each depth and skip repeats.',
+    sample: 'permutations([1, 2, 3])',
+    benchmark: `(n: number) => {
+  const values = Array.from({ length: n }, (_, i) => i + 1);
+  return () => permutations(values);
+}`,
+    sizes: [1, 2, 3, 4, 5, 6],
+    model: (n) => n * Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1),
+    scenario: 'Generate and copy every ordering of n distinct integers.',
     steps: [
       'Treat the prefix before index i as fixed.',
       'Choose each remaining element in turn by swapping it into position i.',
@@ -57,6 +85,22 @@ export const details = {
     tip: 'Copying n! arrangements costs O(n × n!) output space beyond the O(n) workspace. For duplicate inputs, skip choices that repeat the same value at a given depth.',
   },
   'combination-sum': {
+    intuition:
+      'Use this search for unordered sums with unlimited reuse of positive candidates. Restricting the next choice to the current or a later index assigns each combination a unique index order. Each choice reduces the remaining target, so every branch eventually stops.',
+    analysis:
+      'With k candidates and depth bound D = floor(target / smallest value), each node has at most k children. The sum of node counts through depth D is bounded by (k + 1)ᴰ. Scanning k candidates or copying up to D entries gives O((k + 1)ᴰ × (k + D)) time. The path and stack need O(D + 1) space beyond the answers.',
+    challenge:
+      'Run combinations([2, 3], 6). Expect [2, 2, 2] and [3, 3]. Changing the recursive start index from i to i + 1 removes both solutions. Explain why.',
+    sample: 'combinations([2, 3, 6, 7], 7)',
+    benchmark: `(n: number) => {
+  const values = [2, 3, 5];
+  const target = 2 * n;
+  return () => combinations(values, target);
+}`,
+    sizes: [2, 3, 4, 5, 6, 7],
+    model: (n) => 4 ** n * (3 + n),
+    scenario:
+      'Keep three candidates [2, 3, 5] and set the target to 2n so D = n. The model is a loose upper bound because ordered indices prune many branches.',
     steps: [
       'Track a partial combination, the remaining target and the first allowed candidate index.',
       'Choose a candidate that fits and decrease the remainder by its value.',
@@ -86,6 +130,18 @@ export const details = {
     tip: 'Use k distinct positive integers. D is the target divided by the smallest candidate, rounded down. At each node, scan up to k candidates or copy up to D numbers. Workspace excludes the returned combinations.',
   },
   'n-queens': {
+    intuition:
+      'Use constraint tracking to avoid building boards that already violate the rules. Each recursive level contributes one queen in a fresh row. Column and diagonal flags describe exactly the earlier queens, so every allowed placement extends a valid partial board and undoing it restores the prior state.',
+    analysis:
+      'On an n × n board, unique columns bound partial placements by the sum of n!/(n − r)! over depths r, which is O(n!). Each nonterminal call tests n columns, giving O(n × n!) time as an upper bound. Three linear arrays and the recursion stack take O(n) space because the solver only counts boards.',
+    challenge:
+      'Try board sizes 1, 2, 3 and 4. Expect counts 1, 0, 0 and 2. Trace the first placement on a 3 × 3 board and find where each branch runs out of columns.',
+    sample: 'queens(4)',
+    benchmark: '(n: number) => () => queens(n)',
+    sizes: [2, 3, 4, 5, 6, 7],
+    model: (n) => n * Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1),
+    scenario:
+      'Count all placements on an n × n board. Diagonal conflicts prune the search below the factorial upper bound.',
     steps: [
       'Place queens one row at a time and track occupied columns and diagonals.',
       'Squares share a diagonal when their row minus column or row plus column matches.',
@@ -116,6 +172,22 @@ export const details = {
     tip: 'Unique columns bound the number of partial arrangements by O(n!). Each call scans n columns, and the diagonal checks prune many branches early.',
   },
   'word-search': {
+    intuition:
+      'Use path backtracking when neighboring letters must form a word without reusing any square. The marked cells are exactly the prefix of the current attempt. Unmarking on return lets a different prefix reuse the same square without allowing a repeated visit within one path.',
+    analysis:
+      'For R rows, C columns and word length L, there are R × C starts, up to four initial moves and at most three viable moves afterward. This bounds time by O(R × C × 3ᴸ). The visited grid takes O(R × C) space, and the path depth cannot exceed the number of cells plus one failed call.',
+    challenge:
+      'On a board with rows AB and DC, search for ABA and then ABCD. Expect false and true. Trace why the first search cannot return to its starting A.',
+    sample: "wordSearch([['A', 'B'], ['D', 'C']], 'ABC')",
+    benchmark: `(n: number) => {
+  const board = Array.from({ length: 3 }, () => Array<string>(4).fill('A'));
+  const word = 'A'.repeat(n - 1) + 'B';
+  return () => wordSearch(board, word);
+}`,
+    sizes: [1, 2, 3, 4, 5, 6],
+    model: (n) => 12 * 3 ** n,
+    scenario:
+      'Increase word length n on a fixed 3 × 4 board of A cells. A missing final B forces failure, though boundaries reduce branching.',
     steps: [
       'Try every cell as the start of the word.',
       'Reject coordinates outside the board, previously used cells and characters that do not match.',
@@ -141,6 +213,31 @@ export const details = {
     tip: 'For R rows, C columns and word length L, the first move has four options. Later moves have at most three because the previous cell is occupied.',
   },
   sudoku: {
+    intuition:
+      'Use backtracking to find one consistent filling of a partially completed board with valid initial clues. Each trial preserves uniqueness in its row, column and box. When a later cell has no legal digit, restoring the trial cell to zero lets the solver explore every remaining alternative.',
+    analysis:
+      'With E empty cells and at most nine candidate digits per cell, the search has an O(9ᴱ) upper time bound on a fixed 9 × 9 board. Row, column and box checks have constant size. In-place updates leave only the O(E + 1) recursion stack as auxiliary storage.',
+    challenge:
+      'Remove the 5 from the first row of the sample as well. Check that the solver restores [5, 3] at the start of the row and leaves all original clues unchanged.',
+    sample: `(() => {
+  const board = [
+    '504678912', '672195348', '198342567',
+    '859761423', '426853791', '713924856',
+    '961537284', '287419635', '345286179',
+  ].map(row => [...row].map(Number));
+  return solve(board) ? board[0] : null;
+})()`,
+    benchmark: `(n: number) => {
+  const board = Array.from({ length: 9 }, (_, r) =>
+    Array.from({ length: 9 }, (_, c) =>
+      (r * 3 + Math.floor(r / 3) + c) % 9 + 1));
+  for (let i = 0; i < n; i++) board[i][i] = 0;
+  return () => solve(board);
+}`,
+    sizes: [1, 2, 3, 4, 5, 6],
+    model: (n) => 9 ** n,
+    scenario:
+      'Remove n diagonal clues from a valid 9 × 9 grid. Each blank is forced, so these runs are much easier than the worst-case 9ⁿ bound.',
     steps: [
       'Represent empty squares by zero and scan the board in row order.',
       'For each empty square, test digits 1 through 9 against its row, column and 3 × 3 box.',

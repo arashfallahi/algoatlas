@@ -3,6 +3,24 @@ import type { greedy } from './greedy';
 
 export const details = {
   'interval-scheduling': {
+    intuition:
+      'Choose earliest finish time when every selected meeting contributes equally to the goal. Replacing the first meeting in an optimal schedule with the earliest finisher leaves every later meeting feasible. Repeating that exchange on the remaining time gives an optimal count.',
+    analysis:
+      'Sorting n meetings by end time dominates the O(n) scan, so time is O(n log n) with a comparison sort. Copying the list uses O(n) auxiliary space and preserves the caller’s order. The returned list can hold all n meetings.',
+    challenge:
+      'Try [1, 2], [2, 3] and [3, 4]. This implementation schedules all three because touching endpoints are allowed. What happens if the comparison becomes strict?',
+    sample: `schedule([[1, 4], [2, 3], [3, 5]])`,
+    benchmark: `(n: number) => {
+  const meetings = Array.from({ length: n }, (_, i): Meeting => {
+    const start = (i * 73) % n;
+    return [start, start + i % 4 + 1];
+  });
+  return () => schedule(meetings);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'Sort n meetings with shuffled start times and durations between one and four units, then scan the whole list.',
+    model: (n) => n * Math.log2(n),
     steps: [
       'Sort the meetings by increasing finish time.',
       'Choose the earliest finishing meeting available.',
@@ -26,6 +44,21 @@ function schedule(meetings: Meeting[]): Meeting[] {
     tip: 'The exchange argument is that moving the first meeting of an optimal schedule to an earlier finish preserves every later choice. Weighted meetings need a different approach.',
   },
   'huffman-coding': {
+    intuition:
+      'Use Huffman coding to minimize the weighted length of a binary prefix code for known symbol frequencies. In an optimal tree, two least frequent symbols can occupy deepest sibling leaves because swapping rarer symbols downward cannot increase cost. Collapsing those siblings into one parent reduces the problem by one symbol and adds their combined weight to the final cost.',
+    analysis:
+      'Sorting the n symbol frequencies takes O(n log n) time. The two queue heads advance only forward through n leaves and n − 1 merges, so merging adds O(n) time. The copied frequencies and merged weights occupy O(n) space.',
+    challenge:
+      'Use four equally frequent symbols with weights [1, 1, 1, 1]. Merging pairs costs 2 + 2 and the root costs 4, for a total of 8 bits.',
+    sample: `huffmanBits([2, 3, 7])`,
+    benchmark: `(n: number) => {
+  const frequencies = Array.from({ length: n }, (_, i) => (i * 73) % n + 1);
+  return () => huffmanBits(frequencies);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'The alphabet has n symbols with distinct frequencies from 1 to n in a shuffled order. All n − 1 merges follow the initial sort.',
+    model: (n) => n * Math.log2(n),
     steps: [
       'Sort the positive frequencies of the n distinct symbols.',
       'Remove the two smallest remaining weights and merge them into one parent with their combined weight.',
@@ -56,6 +89,21 @@ function schedule(meetings: Meeting[]): Meeting[] {
     tip: 'This calculates the cost assuming a known message length, so one symbol needs zero bits. To generate actual codes, retain both children of each parent and label the branches 0 and 1.',
   },
   'jump-game': {
+    intuition:
+      'Choose this scan when each position offers all forward jumps up to a stated limit. Reachable indices always form a continuous prefix, so its farthest endpoint summarizes every previous choice. If the next index lies beyond that endpoint, no earlier jump can bridge the gap.',
+    analysis:
+      'At most n positions are examined once each, giving O(n) time for an array of length n. The index and farthest reachable position occupy O(1) space. A large first jump or an early gap can end the scan sooner.',
+    challenge:
+      'Try [3, 2, 1, 0, 4]. The reachable prefix stops at index 3, where the jump length is zero, so the result should be false.',
+    sample: `canJump([2, 3, 1, 1, 4])`,
+    benchmark: `(n: number) => {
+  const jumps = Array<number>(n).fill(1);
+  return () => canJump(jumps);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'An array of n unit jumps forces the reachable prefix to grow one position at a time, approaching the worst-case scan.',
+    model: (n) => n,
     steps: [
       'Start with index zero as the farthest reachable position.',
       'If the next index exceeds that limit, no previous jump can reach it.',
@@ -76,6 +124,22 @@ function schedule(meetings: Meeting[]): Meeting[] {
     tip: 'Reachable positions form a continuous prefix because shorter jumps are allowed. Requiring exactly the stated jump length changes the problem.',
   },
   'gas-station': {
+    intuition:
+      'Use this scan to find a feasible starting point for a circular route with unlimited tank capacity. Each reset follows a new minimum in the cumulative fuel balance. Starting just after the lowest balance prevents a deficit before wrapping around, and a nonnegative total covers the rest of the trip.',
+    analysis:
+      'One pass over n stations calculates both the route surplus and the candidate’s balance in O(n) time. Only two totals, a start index and a loop index are retained, so auxiliary space is O(1).',
+    challenge:
+      'Keep the fuel amounts [1, 2, 3] but raise the costs to [2, 2, 3]. Expect −1 because the route consumes one more unit than it supplies.',
+    sample: `gasStation([1, 2, 3], [2, 2, 2])`,
+    benchmark: `(n: number) => {
+  const gas = Array.from({ length: n }, (_, i) => i % 2 ? 3 : 1);
+  const cost = Array<number>(n).fill(2);
+  return () => gasStation(gas, cost);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'An even number n of stations alternates fuel deficits and surpluses of one unit. The function always scans the full route.',
+    model: (n) => n,
     steps: [
       'Track total fuel surplus over the whole route and the running surplus since the current start.',
       'At each station add the fuel received and subtract the cost to reach the next station.',
@@ -102,6 +166,23 @@ function schedule(meetings: Meeting[]): Meeting[] {
     tip: 'Every discarded intermediate start would lose the nonnegative surplus accumulated before it. This argument assumes an unlimited tank and equal-length arrays.',
   },
   'fractional-knapsack': {
+    intuition:
+      'Choose value density when any portion of an item can be taken and value scales with weight. If a solution uses a lower-density portion while a higher-density one remains available, exchanging equal weights improves its value. This justifies filling capacity in decreasing density order.',
+    analysis:
+      'Computing each density comparison costs constant time. Sorting n items takes O(n log n) with a comparison sort and the subsequent scan visits at most n items. Copying the list uses O(n) auxiliary space even when the first item fills the capacity.',
+    challenge:
+      'Reduce the sample capacity to 15. Take all 10 units of the first item and 5 units of the second, giving value 60 + 25 = 85.',
+    sample: `fractional([{ weight: 10, value: 60 }, { weight: 20, value: 100 }, { weight: 30, value: 120 }], 50)`,
+    benchmark: `(n: number) => {
+  const items = Array.from({ length: n }, (_, i) => ({
+    weight: 2, value: (i * 73) % n + 1
+  }));
+  return () => fractional(items, n + 1);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'There are n items of weight 2 with shuffled values. Capacity n + 1 makes the final item partially used after sorting.',
+    model: (n) => n * Math.log2(n),
     steps: [
       'Compute each item’s value per unit of weight.',
       'Sort from highest to lowest value density.',
@@ -126,6 +207,22 @@ function fractional(items: Item[], capacity: number): number {
     tip: 'Assume positive weights and nonnegative values. The proof relies on exchanging equal portions of weight. Indivisible items require a different strategy such as 0/1 knapsack.',
   },
   'assign-cookies': {
+    intuition:
+      'Use this strategy when each request needs at least a certain resource size and a resource serves one request. A cookie too small for the least demanding child cannot satisfy anyone remaining. Giving that child the smallest suitable cookie leaves larger cookies available for stricter requirements, preserving the best possible match count.',
+    analysis:
+      'Sorting n requirements and m cookie sizes costs O(n log n + m log m) with a comparison sort. The matching pass considers each cookie at most once. Sorted copies of both lists require O(n + m) auxiliary space.',
+    challenge:
+      'Try requirements [2, 2, 3] with cookies [1, 2, 3]. Expect 2 matches. Check why using the size 3 cookie for a child needing 2 still achieves the optimal count.',
+    sample: `assignCookies([2, 1, 4], [1, 3, 2])`,
+    benchmark: `(n: number) => {
+  const needs = Array.from({ length: n }, (_, i) => (i * 73) % n + 1);
+  const cookies = Array.from({ length: n }, (_, i) => (i * 47) % n + 1);
+  return () => assignCookies(needs, cookies);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'There are n requirements and n cookies, with matching sizes in two different shuffled orders. Both lists grow together.',
+    model: (n) => n * Math.log2(n),
     steps: [
       'Sort the n minimum requirements and m cookie sizes in ascending order.',
       'Compare each cookie with the smallest remaining requirement.',

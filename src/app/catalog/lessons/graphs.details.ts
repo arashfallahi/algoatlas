@@ -3,6 +3,23 @@ import type { graphs } from './graphs';
 
 export const details = {
   'breadth-first-search': {
+    intuition:
+      'Choose breadth-first search for minimum hops through an unweighted network. The queue visits vertices in order of increasing distance. When a vertex is first discovered, every shorter route would already have reached it from an earlier layer.',
+    analysis:
+      'With V vertices and E directed adjacency entries, initializing distances takes O(V) time and scanning reachable neighbors costs at most O(E). Each vertex is enqueued once, so the queue and distance array use O(V) space.',
+    challenge:
+      'Add an isolated vertex 4 and a back edge from 3 to 0. Check that the result is [0, 1, 1, 2, −1] and that the cycle ends.',
+    sample: `bfs([[1, 2], [3], [], []], 0)`,
+    benchmark: `(n: number) => {
+  const graph = Array.from({ length: n }, (_, i) =>
+    [i + 1, i + 2].filter(v => v < n)
+  );
+  return () => bfs(graph, 0);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'A graph of n vertices with edges to the next one and two vertices when available. Starting at 0 reaches every vertex, with about 2n edges.',
+    model: (n) => n,
     steps: [
       'Set the start distance to zero and enqueue the start vertex.',
       'Take vertices from the front of the queue. Enqueue each new neighbor with one extra hop.',
@@ -27,6 +44,23 @@ export const details = {
     tip: 'Mark vertices when adding them to the queue to prevent duplicate work. Minimum hops also minimizes cost when every edge has the same positive weight.',
   },
   'depth-first-search': {
+    intuition:
+      'Use depth-first search to test reachability or explore a connected region. Each call claims its vertex before following outgoing edges, so a cycle cannot restart work on an active path. Returning from a call means every edge out of that vertex has been examined.',
+    analysis:
+      'In an adjacency list with V vertices and E edge entries, initialization and the full traversal cost O(V + E). The seen array uses O(V) space and the recursion stack can reach V calls on a chain. The output also holds up to V vertices.',
+    challenge:
+      'Reverse the neighbor order of vertex 0 to [2, 1]. Check that the traversal becomes [0, 2, 1, 3] and still visits each vertex once.',
+    sample: `dfs([[1, 2], [3], [], [0]], 0)`,
+    benchmark: `(n: number) => {
+  const graph = Array.from({ length: n }, (_, i) =>
+    [i + 1, i + 2].filter(v => v < n)
+  );
+  return () => dfs(graph, 0);
+}`,
+    sizes: [8, 16, 24, 32, 40, 48],
+    scenario:
+      'A graph of n vertices with forward edges to the next one and two vertices. Following the first edge at every step creates a path of depth n.',
+    model: (n) => n,
     steps: [
       'Mark the starting vertex as seen and append it to the visit order.',
       'For each unseen neighbor, recursively explore everything reachable from it.',
@@ -50,6 +84,23 @@ export const details = {
     tip: 'To cover a disconnected graph, start another traversal from every still-unseen vertex. Deep graphs may require an explicit stack.',
   },
   'topological-sort': {
+    intuition:
+      'Use a topological ordering for jobs that depend on earlier jobs. The incoming count always equals the number of prerequisites still waiting. A zero count makes a job safe to emit. If work remains when the queue empties, following the unresolved prerequisites eventually repeats a vertex and exposes a cycle.',
+    analysis:
+      'Counting and removing incoming edges each take O(E) work across E edges. Scanning V vertices and appending each at most once gives O(V + E) time. Counts and the queue, reused as the answer, occupy O(V) space.',
+    challenge:
+      'Add an edge from D back to A in the sample. With A, C and D waiting on one another, the function should return null.',
+    sample: `topologicalSort([[2], [2], [3], []])`,
+    benchmark: `(n: number) => {
+  const graph = Array.from({ length: n }, (_, i) =>
+    [i + 1, i + 2].filter(v => v < n)
+  );
+  return () => topologicalSort(graph);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'Each of n jobs depends on up to two earlier jobs, so the edge count grows linearly and every job can finish.',
+    model: (n) => n,
     steps: [
       'Count the incoming edges of every vertex in the directed graph.',
       'Queue vertices with zero incoming edges. Each is ready to run.',
@@ -77,6 +128,23 @@ export const details = {
     tip: 'In Kahn’s algorithm, multiple ready vertices imply multiple valid orders whenever the graph is acyclic.',
   },
   dijkstra: {
+    intuition:
+      'Use Dijkstra’s algorithm for minimum-cost routes with nonnegative edge weights. The unvisited vertex with the smallest tentative distance cannot be improved through any other unvisited vertex. This makes its distance permanent and lets its outgoing edges offer valid new routes.',
+    analysis:
+      'The implementation scans all V vertices for the next candidate up to V times, then checks each of E edges at most once. Total time is O(V² + E). The settled flags and distances need O(V) space beyond the adjacency lists.',
+    challenge:
+      'Raise the cost of C → B from 3 to 8. The direct route from A should win, giving distances [0, 9, 2].',
+    sample: `dijkstra([[[1, 9], [2, 2]], [], [[1, 3]]], 0)`,
+    benchmark: `(n: number) => {
+  const graph = Array.from({ length: n }, (_, i): Edge[] =>
+    i + 1 < n ? [[i + 1, 1]] : []
+  );
+  return () => dijkstra(graph, 0);
+}`,
+    sizes: [16, 32, 48, 64, 80, 96],
+    scenario:
+      'A chain of n vertices and n − 1 unit-weight edges. Selecting each next vertex by scanning the full array dominates the cost.',
+    model: (n) => n * n,
     steps: [
       'Set the source distance to zero and all others to infinity.',
       'Choose the unvisited vertex with the smallest finite distance. Its distance is now final.',
@@ -106,6 +174,23 @@ function dijkstra(graph: Edge[][], start: number): number[] {
     tip: 'This version scans the vertices to choose the next one. An indexed binary heap reduces the bound to O((V + E) log V) on sparse graphs.',
   },
   'bellman-ford': {
+    intuition:
+      'Choose Bellman–Ford when a route can include negative edge weights. After each full pass, paths using up to that many edges have had a chance to improve the distances. A shortest path without a negative cycle needs at most V − 1 edges, so another improvement exposes a reachable negative cycle.',
+    analysis:
+      'Initializing V distances takes O(V) time. Up to V − 1 passes and one cycle check scan E edges each, for O(V + VE) time and O(V) distance storage. A pass without an update stops the search early.',
+    challenge:
+      'Add B → C with weight 1 to the example. Together with C → B at −6, the reachable cycle costs −5 per trip and should produce null.',
+    sample: `bellmanFord(3, [[0, 1, 5], [0, 2, 8], [2, 1, -6]], 0)`,
+    benchmark: `(n: number) => {
+  const edges = Array.from({ length: n - 1 }, (_, i): Edge =>
+    [n - 2 - i, n - 1 - i, 1]
+  );
+  return () => bellmanFord(n, edges, 0);
+}`,
+    sizes: [16, 32, 48, 64, 80, 96],
+    scenario:
+      'A chain of n vertices with its n − 1 edges listed in reverse order. Each pass reaches only one new vertex, forcing all passes.',
+    model: (n) => n * n,
     steps: [
       'Initialize the source distance to zero and the rest to infinity.',
       'Scan every directed edge and improve its destination distance if going through its source is cheaper.',
@@ -134,6 +219,23 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
     tip: 'An unreachable negative cycle leaves the source’s distances unchanged. Returning early after an unchanged pass avoids unnecessary work.',
   },
   'floyd-warshall': {
+    intuition:
+      'Use this algorithm when many shortest-path queries share a small weighted graph. After processing vertex k, each distance is optimal among paths whose intermediate vertices come from 0 through k, provided there is no negative cycle. Such a path either skips k or splits there into two previously solved paths.',
+    analysis:
+      'Each of V choices of intermediate vertex updates V² ordered pairs, so time is O(V³). Copying the input matrix preserves it and uses O(V²) additional storage. Updates reuse this copy instead of storing a table per pass.',
+    challenge:
+      'Add a return edge C → A with weight −8. The cycle A → B → C → A now costs −1. Expect null from the diagonal check.',
+    sample: `floydWarshall([[0, 3, 10], [Infinity, 0, 4], [Infinity, Infinity, 0]])?.[0][2]`,
+    benchmark: `(n: number) => {
+  const weights = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => i === j ? 0 : (i * 3 + j * 7) % 17 + 1)
+  );
+  return () => floydWarshall(weights)?.[0][n - 1];
+}`,
+    sizes: [4, 8, 12, 16, 20, 24],
+    scenario:
+      'A complete directed graph with n vertices and positive edge weights. The algorithm examines every ordered pair for each possible intermediate vertex.',
+    model: (n) => n ** 3,
     steps: [
       'Use a weight matrix with zeros on the diagonal and infinity for missing edges.',
       'Allow one more intermediate vertex k on each pass.',
@@ -157,6 +259,31 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
     tip: 'Keep k in the outer loop. Each pass builds on paths already allowed to use all preceding intermediate vertices. Preserve any negative self-loop on the input diagonal.',
   },
   'union-find': {
+    intuition:
+      'Choose union-find for repeated connectivity queries as undirected edges arrive. Two elements belong together exactly when their parent paths end at the same root. Linking one root to another merges those components, while pointing a node to its grandparent shortens the route without changing membership.',
+    analysis:
+      'Creating the parent and size arrays costs O(n) time and space for n elements. When a smaller root becomes a child, its new group has at least twice as many members. This limits depth and individual operations to O(log n) worst-case time. Repeated queries benefit from path shortening and use O(1) extra space each.',
+    challenge:
+      'After joining 0 with 1 and 1 with 2, compare find(0) and find(2). Expect equal roots and false from union(0, 2).',
+    sample: `(() => {
+  const sets = new UnionFind(3);
+  sets.union(0, 1);
+  sets.union(1, 2);
+  return sets.union(0, 2);
+})()`,
+    benchmark: `(n: number) => {
+  const sets = new UnionFind(n);
+  for (let width = 1; width < n; width *= 2) {
+    for (let i = 0; i < n; i += width * 2) {
+      sets.union(i, i + width);
+    }
+  }
+  return () => sets.find(n - 1);
+}`,
+    sizes: [16, 32, 64, 128, 256, 512],
+    scenario:
+      'Build n elements into equal-size groups before timing. The first lookup of the deepest leaf follows a logarithmic path before repeated lookups can shorten it.',
+    model: (n) => Math.log2(n),
     steps: [
       'Give each vertex its own group by making it its own parent.',
       'Find a group representative by following parents to the root, shortening the path on the way.',
@@ -195,6 +322,25 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
     tip: 'Initialization takes O(n). Each operation costs at most O(log n), with near-constant amortized time from path shortening and union by size.',
   },
   kruskal: {
+    intuition:
+      'Choose Kruskal’s algorithm for a sparse undirected network represented by an edge list. The accepted edges form a forest. The cheapest edge connecting two of its components can safely join them because any more expensive edge crossing the same cut can be exchanged for it in a spanning tree.',
+    analysis:
+      'Initializing V vertices costs O(V). Sorting E copied edges costs O(E log E), and union by size keeps root searches logarithmic in the size of each connected component, which has at most E + 1 vertices. The total is O(V + E log E) time and O(V + E) space for groups and edges.',
+    challenge:
+      'Remove edge CD but keep all four vertices. The algorithm can connect A, B and C only, so it should return null.',
+    sample: `kruskal(4, [[0, 1, 1], [1, 2, 2], [0, 2, 3], [2, 3, 5]])`,
+    benchmark: `(n: number) => {
+  const edges: Edge[] = [];
+  for (let i = 1; i < n; i++) {
+    edges.push([i - 1, i, (i * 73) % 251 + 1]);
+    if (i > 1) edges.push([i - 2, i, (i * 47) % 241 + 1]);
+  }
+  return () => kruskal(n, edges);
+}`,
+    sizes: [8, 16, 32, 64, 128, 256],
+    scenario:
+      'A connected graph of n vertices with a chain plus short extra edges. About 2n unsorted edges make the sorting bound proportional to n log n.',
+    model: (n) => n * Math.log2(n),
     steps: [
       'Start with V isolated vertices and sort the undirected edges by ascending weight.',
       'For each edge, find the component of each endpoint.',
@@ -230,6 +376,23 @@ function kruskal(n: number, edges: Edge[]): number | null {
     tip: 'The implementation returns null for disconnected graphs. To compute the cost of a minimum spanning forest instead, return the accumulated cost in every case.',
   },
   prim: {
+    intuition:
+      'Choose Prim’s algorithm to connect all vertices cheaply when a dense network already has a weight matrix. For each outside vertex, the algorithm remembers its cheapest edge into the tree. The smallest of these is a safe edge across the current cut, since it can replace any more expensive crossing in a spanning tree.',
+    analysis:
+      'For V vertices, each of V rounds scans V candidates and then V matrix entries, so time is O(V²). The best costs and visited flags take O(V) additional space. The input matrix already occupies O(V²).',
+    challenge:
+      'Set both directions of edge BC to infinity in the sample. With only AB and AC available, the cost rises to 7.',
+    sample: `prim([[0, 5, 2], [5, 0, 1], [2, 1, 0]])`,
+    benchmark: `(n: number) => {
+  const weights = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => Math.abs(i - j))
+  );
+  return () => prim(weights);
+}`,
+    sizes: [12, 24, 36, 48, 60, 72],
+    scenario:
+      'A complete undirected graph of n vertices with weights given by index distance. Every round scans a full row.',
+    model: (n) => n * n,
     steps: [
       'Start at a vertex with connection cost zero and mark all others as unreachable.',
       'Pick the unvisited vertex with the cheapest connection to the current tree.',
