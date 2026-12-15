@@ -5,14 +5,15 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build && node tools/package-licenses.mjs",
+    "build": "ng build && node tools/package-licenses.mjs && node check-pages.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
     "format": "prettier --write src tools functions eslint.config.mjs",
     "check:examples": "node tools/check-examples.mjs",
     "test:feedback": "node --test tools/feedback.test.mjs",
-    "verify": "npm run lint && npm run check:examples && npm run test:feedback && ng test --watch=false && npm run build"
+    "verify": "npm run lint && npm run check:examples && npm run test:feedback && ng test --watch=false && npm run build",
+    "pages:dev": "npm run build && npx wrangler@4 pages dev dist/angular-algorithm/browser"
   },
   "private": true,
   "type": "module",

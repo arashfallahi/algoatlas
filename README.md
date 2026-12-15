@@ -1,14 +1,31 @@
 # AlgoAtlas
 
+[![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
+
 **AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and three interview tips.
 
 [Arash Fallahi](https://arashfallahi.com) wrote the prompts and handled deployment. AI generated all application code and lesson content. See [License and reuse](#license-and-reuse) for reuse terms.
 
 The [curriculum audit](CONTENT-AUDIT.md) records the corrections, verification results and remaining assumptions for all 12 topics.
 
+## Technology stack
+
+| Layer | Tools |
+| --- | --- |
+| Interface | Angular 22, TypeScript 6, Tailwind CSS 4 and SCSS |
+| Playground | CodeMirror, Sucrase and QuickJS in a Web Worker |
+| Testing | Vitest and the Node.js test runner |
+| Hosting | Cloudflare Pages, one Pages Function, Turnstile and Resend |
+
+## Architecture overview
+
+- **Study a lesson.** Angular loads lesson details and visualization code on demand. Step through a trace, compare time and space costs, then try the worked example.
+- **Experiment locally.** Edit the TypeScript implementation in the playground, run a sample and compare operation counts across input sizes. The worker runs examples in the browser without a remote execution service.
+- **Send feedback.** Only the feedback dialog uses the Pages Function. Study routes and compiled assets are served directly by Pages.
+
 ## Run locally
 
-Developed with Node.js 26.15, npm 12.2, Angular 22 and Tailwind CSS 4. Use the local CLI through npm. After cloning, run `npm ci` once. Start the development server with `npm start` and open [localhost:4200](http://localhost:4200).
+Use the Node.js version in [.node-version](.node-version) and npm. Use the local CLI through npm. After cloning, run `npm ci` once. Start the development server with `npm start` and open [localhost:4200](http://localhost:4200).
 
 | Command | Purpose |
 | --- | --- |
@@ -18,7 +35,8 @@ Developed with Node.js 26.15, npm 12.2, Angular 22 and Tailwind CSS 4. Use the l
 | `npm run check:examples` | Type-check each displayed implementation, sample expression and benchmark factory together in isolation |
 | `npm test` | Run Angular unit tests with Vitest in watch mode |
 | `npm run test:feedback` | Test the Pages Function with simulated Turnstile and Resend responses, without credentials or email delivery |
-| `npm run build` | Build into `dist/angular-algorithm/browser` and package license notices |
+| `npm run build` | Build into `dist/angular-algorithm/browser` and check the packaged notices, routing and Function configuration |
+| `npm run pages:dev` | Build and serve the static app and Function locally using Wrangler 4 |
 
 For static hosting, serve the contents of the browser directory and configure an index.html fallback for client routes. Fonts and icons are packaged locally. All study features work without an account or a backend. Feedback requires the Pages Function described below. The dialog reports that feedback is unavailable on the Angular dev server or a static-only host.
 
@@ -29,6 +47,20 @@ The **Feedback** button opens a dialog on every page. Visitors can send a commen
 Each submission triggers [a Pages Function](functions/api/feedback.js) that verifies the Turnstile token and sends the page path, rating and comment through Resend. The app keeps no feedback database.
 
 ### Deployment
+
+Connect the private GitHub repository to **Cloudflare Pages** and use these build settings.
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Root directory | Repository root |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Output directory | `dist/angular-algorithm/browser` |
+
+Pages reads [.node-version](.node-version) for the build. Remove any conflicting dashboard Node override. Keep [functions/](functions/) at the repository root. Angular copies [_routes.json](public/_routes.json) into the published directory. It selects only `/api/feedback` for Functions. Pages serves the Angular shell for [client routes](src/app/app.routes.ts) through its [native SPA fallback](https://developers.cloudflare.com/pages/configuration/serving-pages/). No catch-all Function or redirect is needed.
+
+After deployment, open `/lessons/bubble-sort` and refresh it directly. Check that `/api/feedback` returns JSON with the public site key when configured, or HTTP 503 without credentials. Lessons and the playground remain available in either case. Configure production and preview credentials separately. Never put secrets in Angular files or the build output.
 
 Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Existing deployments need two additional settings, `FEEDBACK_FROM_EMAIL` and `FEEDBACK_TO_EMAIL`. Set both in the Pages dashboard and redeploy.
 
