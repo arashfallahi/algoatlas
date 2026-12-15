@@ -1,6 +1,6 @@
 # AlgoAtlas
 
-[![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
+[![AlgoAtlas v1.0.0](https://img.shields.io/badge/release-v1.0.0-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
 
 **AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and three interview tips.
 
@@ -109,6 +109,23 @@ The library, bookmarks, progress and topic routes share a browsing component. A 
 6. Run `npm run verify`. The type check compiles the examples. The tests execute them in QuickJS, compare their printed answers and exercise every benchmark size. Follow the [browser checks](CONTENT-AUDIT.md#browser-checks) for rendering and interaction.
 
 See [DESIGN.md](DESIGN.md) for styling, accessibility and responsive conventions.
+
+## Releases
+
+AlgoAtlas follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The [changelog](CHANGELOG.md) lists changes by release. Compatibility covers lesson and playground links, saved bookmarks and progress, and the documented feedback API and deployment settings.
+
+| Version change | When to use it | Example |
+| --- | --- | --- |
+| Patch | Backward-compatible fixes | Correct a walkthrough or fix feedback delivery |
+| Minor | Backward-compatible features | Add a lesson or a playground control |
+| Major | Incompatible changes | Require a new feedback setting that breaks existing deployments |
+
+To prepare a release on `main`, follow these steps.
+
+1. Run `npm version patch --no-git-tag-version`, substituting `minor` or `major` as appropriate. This updates `package.json` and `package-lock.json` together.
+2. Update the release badge and changelog, then run `npm run verify`.
+3. Commit both package files and the documentation together. Create an annotated Git tag on that commit using `v` followed by the version in `package.json`.
+4. Push the branch and tag together with `git push --atomic origin main <tag>`, replacing `<tag>` with the new tag name.
 
 ## License and reuse
 
