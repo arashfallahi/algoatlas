@@ -1,6 +1,8 @@
-# angular-algorithm
+# AlgoAtlas
 
 **AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and three interview tips.
+
+[Arash Fallahi](https://arashfallahi.com) wrote the prompts and handled deployment. AI generated all application code and lesson content. See [License and reuse](#license-and-reuse) for reuse terms.
 
 The [curriculum audit](CONTENT-AUDIT.md) records the corrections, verification results and remaining assumptions for all 12 topics.
 
@@ -75,8 +77,8 @@ The library, bookmarks, progress and topic routes share a browsing component. A 
 
 See [DESIGN.md](DESIGN.md) for styling, accessibility and responsive conventions.
 
-## Ownership and license
+## License and reuse
 
-[Arash Fallahi](https://arashfallahi.com) owns and maintains AlgoAtlas. AI generated the application and its lesson content. The [MIT license](LICENSE) applies to the extent the project owner holds rights to grant. Copyright protection for AI output varies by jurisdiction. For example, the [U.S. Copyright Office](https://www.copyright.gov/newsnet/2025/1060.html) requires sufficient human authorship.
+The [MIT license](LICENSE) applies to the extent the project owner holds rights to grant. Copyright protection for AI output varies by jurisdiction. For example, the [U.S. Copyright Office](https://www.copyright.gov/newsnet/2025/1060.html) requires sufficient human authorship.
 
-MIT allows reuse and modification, including commercial use, with the copyright and permission notices preserved in copies or substantial portions. The footer credit is optional for downstream projects. Third-party libraries, icons and fonts retain their own licenses. The production build includes the project and third-party notices in `licenses.txt`.
+MIT allows reuse and modification, including commercial use, with the copyright and permission notices preserved in copies or substantial portions. The software is provided without warranty. The footer credit is optional for downstream projects. Third-party libraries, icons and fonts retain their own licenses. The production build includes the project and third-party notices in `licenses.txt`.
