@@ -1,16 +1,18 @@
 {
   "name": "angular-algorithm",
   "version": "0.0.0",
+  "license": "MIT",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node tools/package-licenses.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
-    "format": "prettier --write src tools eslint.config.mjs",
+    "format": "prettier --write src tools functions eslint.config.mjs",
     "check:examples": "node tools/check-examples.mjs",
-    "verify": "npm run lint && npm run check:examples && ng test --watch=false && ng build"
+    "test:feedback": "node --test tools/feedback.test.mjs",
+    "verify": "npm run lint && npm run check:examples && npm run test:feedback && ng test --watch=false && npm run build"
   },
   "private": true,
   "type": "module",

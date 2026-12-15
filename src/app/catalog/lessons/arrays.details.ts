@@ -36,7 +36,11 @@ export const details = {
   }
   return [];
 }`,
-    tip: 'When the largest available partner still gives a sum below the target, the smallest value can safely be discarded.',
+    tips: [
+      'When the largest available partner still gives a sum below the target, the smallest value can safely be discarded.',
+      'If original positions matter on unsorted input, sort pairs of values and indices together. Return the saved indices when the sum matches.',
+      'To list distinct value pairs, move both pointers past duplicates after a match. For [1, 1, 2, 3, 3] and target 4, report (1, 3) once.',
+    ],
   },
   'sliding-window': {
     intuition:
@@ -74,7 +78,11 @@ export const details = {
   }
   return best;
 }`,
-    tip: 'Initialize the best result from a real window. Starting at zero gives a wrong answer when every value is negative.',
+    tips: [
+      'Initialize the best result from a real window. Starting at zero gives a wrong answer when every value is negative.',
+      'To return the earliest winning window, save its start i − k + 1 only when the sum strictly improves. Initialize the start to zero.',
+      'For a stream, keep the last k readings in a circular buffer. Subtract the oldest reading before overwriting it.',
+    ],
   },
   'prefix-sum': {
     intuition:
@@ -112,7 +120,11 @@ export const details = {
     return prefix[end] - prefix[start];
   };
 }`,
-    tip: 'The O(n) setup pays off across many queries. If values change frequently, consider a Fenwick tree.',
+    tips: [
+      'The O(n) setup pays off across many queries. If values change frequently, consider a Fenwick tree.',
+      'Translate inclusive endpoints before calling the query. The sum from index 2 through index 5 uses start 2 and end 6.',
+      'Check any prefix table by subtracting neighboring entries. The difference between prefix[i + 1] and prefix[i] must equal a[i].',
+    ],
   },
   'two-sum': {
     intuition:
@@ -146,7 +158,11 @@ export const details = {
   }
   return [];
 }`,
-    tip: 'Look up the complement before storing the current value. This handles [3, 3] for target 6 without reusing one index.',
+    tips: [
+      'Look up the complement before storing the current value. This handles [3, 3] for target 6 without reusing one index.',
+      'Each map update replaces the previous index. For [2, 2, 5] and target 7 this returns [1, 2]. Store only the first occurrence if you need [0, 2].',
+      'To count all index pairs, store frequencies. Add the complement’s frequency to the answer before incrementing the current value’s count.',
+    ],
   },
   kadane: {
     intuition:
@@ -180,7 +196,11 @@ export const details = {
   }
   return best;
 }`,
-    tip: 'Extending a negative running sum only makes the next candidate smaller. For an all-negative array the answer is the largest element.',
+    tips: [
+      'Extending a negative running sum only makes the next candidate smaller. For an all-negative array the answer is the largest element.',
+      'To recover the range, save a new start whenever you restart the sum. Copy that start and the current index each time the global best improves.',
+      'When the previous sum is zero, extending and restarting tie. For [0, 5], extending gives the earliest start and restarting gives the shorter range.',
+    ],
   },
   'dutch-national-flag': {
     intuition:
@@ -220,7 +240,11 @@ export const details = {
   }
   return a;
 }`,
-    tip: 'The high pointer points to an unclassified value. Advancing i after swapping with high could leave that value in the wrong region.',
+    tips: [
+      'The high pointer points to an unclassified value. Advancing i after swapping with high could leave that value in the wrong region.',
+      'After a swap with low, advancing i is safe. Either the swap was with itself or the incoming value was a known 1.',
+      'Reuse these three regions in quicksort by comparing each value with the pivot. Skip the entire equal region in the recursive calls.',
+    ],
   },
   'merge-intervals': {
     intuition:
@@ -261,7 +285,11 @@ function mergeIntervals(input: Interval[]): Interval[] {
   }
   return merged;
 }`,
-    tip: 'Ask how to handle touching endpoints. For half-open intervals that should stay separate when they touch, use start >= last[1].',
+    tips: [
+      'Ask how to handle touching endpoints. For half-open intervals that should stay separate when they touch, use start >= last[1].',
+      'If the input already arrives in start order, keep just the current range and emit it when a gap appears. Remember to emit the final range.',
+      'Copying the outer array still shares its inner pairs. Pushing a fresh [start, end] lets you extend a range without changing the caller’s input.',
+    ],
   },
   'product-except-self': {
     intuition:
@@ -300,7 +328,11 @@ function mergeIntervals(input: Interval[]): Interval[] {
   }
   return result;
 }`,
-    tip: 'The space bound excludes the required output array. This method handles zero values naturally.',
+    tips: [
+      'The space bound excludes the required output array. This method handles zero values naturally.',
+      'For a single input [7], the result is [1]. Excluding the only element leaves an empty product, whose value is one.',
+      'Use the running product before updating it in both loops. Reversing those two statements on either pass includes the very factor you need to omit.',
+    ],
   },
   'rotate-array': {
     intuition:
@@ -342,7 +374,11 @@ function mergeIntervals(input: Interval[]): Interval[] {
   reverse(k, n - 1);
   return a;
 }`,
-    tip: 'JavaScript remainders can be negative. Normalizing the shift this way also handles a left rotation given as a negative k.',
+    tips: [
+      'JavaScript remainders can be negative. Normalizing the shift this way also handles a left rotation given as a negative k.',
+      'Check the result by tracking a single element. After a right shift of 2 in a five-item array, the item at index 4 belongs at (4 + 2) % 5 = 1.',
+      'A normalized shift of zero leaves every element in place. Return early in that case to skip two full reversals.',
+    ],
   },
   'majority-vote': {
     intuition:
@@ -377,6 +413,10 @@ function mergeIntervals(input: Interval[]): Interval[] {
   for (const x of a) if (x === candidate) count++;
   return count > a.length / 2 ? candidate : null;
 }`,
-    tip: 'Canceling two different values removes at most one copy of a true majority, so that majority must survive.',
+    tips: [
+      'Canceling two different values removes at most one copy of a true majority, so that majority must survive.',
+      'A positive final balance can be misleading. In [1, 2, 3], the survivor 3 has only one vote, so verification returns null.',
+      'Ask whether the input can be replayed. A stream with a guaranteed majority needs only the candidate pass. Without that guarantee, plan how to verify the count.',
+    ],
   },
 } satisfies Record<(typeof arrays)[number]['id'], LessonDetails>;

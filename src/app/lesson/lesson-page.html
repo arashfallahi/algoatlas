@@ -89,8 +89,12 @@
     </div>
   </section>
   <aside>
-    <h3 class="flex gap-2 items-center"><svg lucideLightbulb size="19"></svg>Interview tip</h3>
-    <p>{{ details().tip }}</p>
+    <h2 class="flex gap-2 items-center"><svg lucideLightbulb size="19"></svg>Interview tips</h2>
+    <ul class="mt-3 grid gap-2 pl-5 list-disc">
+      @for (tip of details().tips; track tip) {
+        <li>{{ tip }}</li>
+      }
+    </ul>
   </aside>
   <footer class="flex flex-wrap gap-5 justify-between items-center my-7">
     <button

@@ -38,7 +38,11 @@ export const details = {
   }
   return expected.length === 0;
 }`,
-    tip: 'Counting brackets loses nesting order. Try ([)] and ([]) to explain why the stack matters.',
+    tips: [
+      'Counting brackets loses nesting order. Try ([)] and ([]) to explain why the stack matters.',
+      'For a single bracket type, a counter suffices. Reject any negative prefix immediately and require zero at the end. The string “)(” fails the first check.',
+      'To report the location of an unclosed bracket, store its opening index alongside the expected closing character.',
+    ],
   },
   'min-stack': {
     intuition:
@@ -91,7 +95,11 @@ export const details = {
     return this.items.at(-1)?.min;
   }
 }`,
-    tip: 'If you keep a separate stack of minima, record equal minima too. Otherwise one pop can discard a minimum that still exists.',
+    tips: [
+      'If you keep a separate stack of minima, record equal minima too. Otherwise one pop can discard a minimum that still exists.',
+      'Push 2 and then 7. A pop must return 7 even though the top pair also stores the minimum 2. Check that the next pop returns 2.',
+      'The same pattern can support a range query on the whole stack. Store both the minimum and maximum at each depth and subtract them on demand.',
+    ],
   },
   'queue-via-stacks': {
     intuition:
@@ -141,7 +149,11 @@ export const details = {
     return this.outgoing.pop();
   }
 }`,
-    tip: 'A single dequeue can move n items. Across the whole operation sequence, each item moves between stacks at most once.',
+    tips: [
+      'A single dequeue can move n items. Across the whole operation sequence, each item moves between stacks at most once.',
+      'To add peek, use the same transfer rule as dequeue and read the top outgoing value without popping it. Repeated peeks should agree.',
+      'If undefined is a valid queue item, expose an empty check using both stack lengths. An undefined return alone leaves the caller guessing whether an item was removed.',
+    ],
   },
   'postfix-evaluation': {
     intuition:
@@ -186,7 +198,11 @@ export const details = {
   }
   return stack.pop()!;
 }`,
-    tip: 'Confirm the input is valid and division by zero is excluded. Test negative division because rounding down and truncation differ.',
+    tips: [
+      'Confirm the input is valid and division by zero is excluded. Test negative division because rounding down and truncation differ.',
+      'For binary operators, check for two values before each operation and exactly one at the end. This catches both “2 +” and “2 3”.',
+      'Match operators by the whole token. In “-3 2 -”, the first token is a signed number and only the last token requests subtraction.',
+    ],
   },
   'next-greater-element': {
     intuition:
@@ -224,7 +240,11 @@ export const details = {
   }
   return result;
 }`,
-    tip: 'For the next greater or equal value, pop only strictly smaller candidates. If −1 can itself be an answer, use a distinct marker such as null for missing values.',
+    tips: [
+      'For the next greater or equal value, pop only strictly smaller candidates. If −1 can itself be an answer, use a distinct marker such as null for missing values.',
+      'If you need distances, store indices and compare their values. After popping, subtract the current index from the surviving top index.',
+      'For a circular array, scan right to left twice and write answers only on the second pass. In [3, 1, 2], the final 2 can then see 3 across the boundary.',
+    ],
   },
   'daily-temperatures': {
     intuition:
@@ -262,7 +282,11 @@ export const details = {
   }
   return days;
 }`,
-    tip: 'Store indices so you can calculate distances. Each index enters and leaves the stack at most once, even with the inner loop.',
+    tips: [
+      'Store indices so you can calculate distances. Each index enters and leaves the stack at most once, even with the inner loop.',
+      'If the top day is at least as warm as today, every day below it is also at least as warm. That lets the loop stop immediately.',
+      'For irregularly spaced readings, keep the index stack and subtract timestamps when a warmer reading arrives. The index difference counts observations.',
+    ],
   },
   'sliding-window-maximum': {
     intuition:
@@ -308,7 +332,11 @@ export const details = {
   }
   return result;
 }`,
-    tip: 'A circular array makes front removal constant time. Calling Array.shift() can move all remaining elements on each removal.',
+    tips: [
+      'A circular array makes front removal constant time. Calling Array.shift() can move all remaining elements on each removal.',
+      'Try [9, 8, 7, 6] with k = 3. All three slots fill, so the oldest index must expire before the next write wraps around.',
+      'To report the earliest index of a tied maximum, keep equal values in the deque. Remove only strictly smaller values from the back.',
+    ],
   },
   'largest-histogram-rectangle': {
     intuition:
@@ -348,7 +376,11 @@ export const details = {
   }
   return best;
 }`,
-    tip: 'Try equal adjacent heights. With a strict pop condition, the leftmost equal bar eventually covers the whole run.',
+    tips: [
+      'Try equal adjacent heights. With a strict pop condition, the leftmost equal bar eventually covers the whole run.',
+      'With exclusive boundaries left and i, the rectangle spans left + 1 through i − 1. An empty stack gives left = −1 and a width of exactly i.',
+      'For a binary matrix, count consecutive ones above and including each cell, resetting to zero at each zero. Run this histogram scan on each row of heights.',
+    ],
   },
   'simplify-path': {
     intuition:
@@ -382,6 +414,10 @@ export const details = {
   }
   return '/' + names.join('/');
 }`,
-    tip: 'This is lexical normalization for absolute paths. Resolving symbolic links requires filesystem information.',
+    tips: [
+      'This is lexical normalization for absolute paths. Resolving symbolic links requires filesystem information.',
+      'For relative paths, preserve leading parent steps. Simplifying “../a” to “/a” would change where the path starts.',
+      'Check that simplifying an already simplified absolute path leaves it unchanged. For example, “/a//b/..” becomes “/a” and stays “/a” on a second pass.',
+    ],
   },
 } satisfies Record<(typeof stacks)[number]['id'], LessonDetails>;

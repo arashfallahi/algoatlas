@@ -39,7 +39,11 @@ export const details = {
   }
   return a;
 }`,
-    tip: 'The early exit gives O(n) time on sorted input. Swapping only strictly inverted pairs preserves the order of equal values.',
+    tips: [
+      'The early exit gives O(n) time on sorted input. Swapping only strictly inverted pairs preserves the order of equal values.',
+      'Trace [2, 3, 4, 1]. Each left-to-right pass moves 1 only one step left, so even this nearly ordered array needs all three passes.',
+      'To skip a longer sorted suffix, record the left index of the last swap. Use that index as the next pass’s end.',
+    ],
   },
   'selection-sort': {
     intuition:
@@ -73,7 +77,11 @@ export const details = {
   }
   return a;
 }`,
-    tip: 'This method makes at most n − 1 swaps. A long swap can change the relative order of equal elements.',
+    tips: [
+      'This method makes at most n − 1 swaps. A long swap can change the relative order of equal elements.',
+      'For a stable variant, save the first minimum and shift the intervening values right by one. This can increase writes to O(n²).',
+      'If you need just the three smallest values in order, stop after placing the first three minima. The rest of the array can stay unordered.',
+    ],
   },
   'insertion-sort': {
     intuition:
@@ -109,7 +117,11 @@ export const details = {
   }
   return a;
 }`,
-    tip: 'Count inversions to explain why this works well on nearly sorted input. Each shift removes one inversion.',
+    tips: [
+      'Count inversions to explain why this works well on nearly sorted input. Each shift removes one inversion.',
+      'To see why the key needs its own variable, trace [3, 1]. The first shift overwrites the slot that held 1.',
+      'Binary search can locate the insertion point in O(log n) comparisons. Use the upper bound to preserve ties and budget up to O(n) shifts per insertion.',
+    ],
   },
   'merge-sort': {
     intuition:
@@ -147,7 +159,11 @@ export const details = {
   }
   return result.concat(left.slice(i), right.slice(j));
 }`,
-    tip: 'Take the left item on a tie to keep the sort stable. Each recursion level processes n values in total.',
+    tips: [
+      'Take the left item on a tie to keep the sort stable. Each recursion level processes n values in total.',
+      'Keep an index into each half. Repeatedly removing the first element with shift() can turn a linear merge into quadratic work.',
+      'To count inversions, add left.length − i each time a smaller right value wins. It forms an inversion with every unmerged value on the left.',
+    ],
   },
   'quick-sort': {
     intuition:
@@ -187,7 +203,11 @@ export const details = {
   quickSort(a, p + 1, hi);
   return a;
 }`,
-    tip: 'Average time on random distinct input is O(n log n). This pivot rule makes sorted input quadratic and can use n stack frames.',
+    tips: [
+      'Average time on random distinct input is O(n log n). This pivot rule makes sorted input quadratic and can use n stack frames.',
+      'Exclude p from both recursive calls. In [1, 2], the pivot lands at hi, so recursing through p would repeat the same interval forever.',
+      'To limit stack depth to O(log n), recurse on the smaller side and process the larger side in a loop. The smaller side has at most half the items.',
+    ],
   },
   'heap-sort': {
     intuition:
@@ -232,7 +252,11 @@ export const details = {
   }
   return a;
 }`,
-    tip: 'Bottom-up heap construction takes O(n) time because most nodes are near the leaves. Repeated extraction dominates the cost.',
+    tips: [
+      'Bottom-up heap construction takes O(n) time because most nodes are near the leaves. Repeated extraction dominates the cost.',
+      'Treat size as an exclusive boundary. After placing the maximum at index end, passing end + 1 to sift would pull it back into the heap.',
+      'Test an even heap size. With six elements, the parent at index 2 has a left child at 5 and no right child.',
+    ],
   },
   'counting-sort': {
     intuition:
@@ -271,7 +295,11 @@ export const details = {
   });
   return a;
 }`,
-    tip: 'Check the range before allocating memory. Two far-apart integers alone can require billions of counters.',
+    tips: [
+      'Check the range before allocating memory. Two far-apart integers alone can require billions of counters.',
+      'Validate integer keys before counting. A fractional offset such as 0.5 addresses an object property that the array scan will skip.',
+      'To sort records stably, convert counts to cumulative end positions. Walk backward through the records, decrement each key’s position and place its record there in a new array.',
+    ],
   },
   'radix-sort': {
     intuition:
@@ -309,6 +337,10 @@ export const details = {
   }
   return a;
 }`,
-    tip: 'Stability matters because later passes must preserve the order of lower digits on ties. Use nonnegative safe integers for this version.',
+    tips: [
+      'Stability matters because later passes must preserve the order of lower digits on ties. Use nonnegative safe integers for this version.',
+      'Give every digit its own array. Using fill([]) would send all ten digits to the same bucket.',
+      'A larger base trades more buckets for fewer passes. The value 255 needs three decimal passes or two passes in base 16.',
+    ],
   },
 } satisfies Record<(typeof sorting)[number]['id'], LessonDetails>;

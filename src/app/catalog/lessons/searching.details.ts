@@ -30,7 +30,11 @@ export const details = {
   }
   return -1;
 }`,
-    tip: 'For one query on unordered data, a scan can be cheaper than sorting first.',
+    tips: [
+      'For one query on unordered data, a scan can be cheaper than sorting first.',
+      'For repeated queries on a fixed array, store the first index of each value in a map. Skip later duplicates when building it.',
+      'Check the result against −1 explicitly. A truthiness check treats a match at index 0 as false and a miss as true.',
+    ],
   },
   'binary-search': {
     intuition:
@@ -66,7 +70,11 @@ export const details = {
   }
   return -1;
 }`,
-    tip: 'This search can return any matching index. For a first occurrence, find the lower bound and check its value.',
+    tips: [
+      'This search can return any matching index. For a first occurrence, find the lower bound and check its value.',
+      'Ask whether the input supports fast indexing. On a linked list, finding each midpoint can erase the time advantage of halving the range.',
+      'For descending data, reverse the comparison that selects the next half. The equality check and inclusive endpoints stay the same.',
+    ],
   },
   'lower-bound': {
     intuition:
@@ -101,7 +109,11 @@ export const details = {
   }
   return lo;
 }`,
-    tip: 'The returned position is a valid insertion point before any duplicates, even if the target is missing.',
+    tips: [
+      'The returned position is a valid insertion point before any duplicates, even if the target is missing.',
+      'The returned index counts entries strictly smaller than the target. For [2, 2, 5] and target 4, both copies of 2 count.',
+      'To find the closest value, compare the entry at the lower bound with its predecessor. Skip either index if it falls outside the array.',
+    ],
   },
   'upper-bound': {
     intuition:
@@ -135,7 +147,11 @@ export const details = {
   }
   return lo;
 }`,
-    tip: 'Subtract the lower bound from the upper bound to count occurrences in logarithmic time.',
+    tips: [
+      'Subtract the lower bound from the upper bound to count occurrences in logarithmic time.',
+      'To find the last value at most the target, step back one index from the upper bound. An upper bound of zero means no such value exists.',
+      'When records arrive in time order, insert a new record at the upper bound of its key to preserve arrival order among ties.',
+    ],
   },
   'rotated-search': {
     intuition:
@@ -176,7 +192,11 @@ export const details = {
   }
   return -1;
 }`,
-    tip: 'Duplicates can hide the sorted half. If the endpoints and midpoint all agree, dropping one endpoint can degrade the search to O(n).',
+    tips: [
+      'Duplicates can hide the sorted half. If the endpoints and midpoint all agree, dropping one endpoint can degrade the search to O(n).',
+      'Try [2, 1] with target 1. The midpoint equals the left endpoint, so the one-element left half must count as sorted.',
+      'For many queries on one array, find the minimum once and split the array just before it. Use ordinary binary search on the sorted range that could contain each target.',
+    ],
   },
   'peak-finding': {
     intuition:
@@ -212,7 +232,11 @@ export const details = {
   }
   return lo;
 }`,
-    tip: 'A peak can be smaller than the global maximum. Explain why following an uphill slope must eventually reach some peak.',
+    tips: [
+      'A peak can be smaller than the global maximum. Explain why following an uphill slope must eventually reach some peak.',
+      'The loop requires lo < hi, so rounding the midpoint down guarantees mid + 1 stays in bounds.',
+      'Ask how a plateau should count. In [1, 3, 3, 2], neither 3 strictly exceeds both neighbors, so a strict peak may be absent.',
+    ],
   },
   'binary-search-on-answer': {
     intuition:
@@ -249,7 +273,11 @@ export const details = {
   }
   return lo;
 }`,
-    tip: 'The bound assumes a constant-time test. If testing feasibility scans n items, the total time is O(n log r).',
+    tips: [
+      'The bound assumes a constant-time test. If testing feasibility scans n items, the total time is O(n log r).',
+      'Check monotonicity on the full candidate range. The square test works on positive integers, but a range from −8 to 8 can pass, fail and pass again.',
+      'Verify a returned answer x by testing x and its predecessor. If x exceeds the original lower bound, x − 1 must fail.',
+    ],
   },
   quickselect: {
     intuition:
@@ -298,6 +326,10 @@ export const details = {
     else return pivot;
   }
 }`,
-    tip: 'Random pivots give expected O(n) time. This implementation changes the original array and handles repeated values together.',
+    tips: [
+      'Random pivots give expected O(n) time. This implementation changes the original array and handles repeated values together.',
+      'After swapping a large value with the right boundary, inspect the incoming value before advancing i. It may belong in the smaller region.',
+      'To find the kth largest of n values with this one-based interface, ask for rank n − k + 1. The largest uses rank n.',
+    ],
   },
 } satisfies Record<(typeof searching)[number]['id'], LessonDetails>;

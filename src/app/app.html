@@ -68,7 +68,7 @@
       #search
       aria-keyshortcuts="/"
       aria-label="Search algorithms"
-      placeholder="Search algorithms..."
+      placeholder="Search algorithms"
       class="min-w-0 flex-1"
       [value]="query()"
       (input)="find(search.value)"
@@ -105,6 +105,7 @@
       <svg lucideMoon size="20"></svg>
     }
   </button>
+  <app-feedback />
 </header>
 <main id="content" tabindex="-1">
   @if (study.temporary()) {
@@ -114,3 +115,14 @@
   }
   <router-outlet />
 </main>
+<footer class="text-muted text-sm">
+  <div
+    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line py-6"
+  >
+    <span>Project owner <a href="https://arashfallahi.com">Arash Fallahi</a></span>
+    <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      Generated with AI
+      <a href="https://opensource.org/license/mit">MIT license</a>
+    </span>
+  </div>
+</footer>

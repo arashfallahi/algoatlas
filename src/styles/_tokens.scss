@@ -29,6 +29,7 @@
   --panel-radius: 16px;
   --control-radius: 9px;
   --shadow: 0 2px 4px #18204506;
+  --backdrop: #10122b77;
   --rail: 260px;
   --header: 72px;
 }
@@ -48,6 +49,7 @@
   --warning: #ffbf74;
   --danger: #ff90a6;
   --shadow: none;
+  --backdrop: #060715aa;
 }
 @media (width <= 680px) {
   :root {

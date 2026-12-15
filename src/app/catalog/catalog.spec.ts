@@ -16,6 +16,8 @@ describe('Catalog', () => {
     for (const lesson of topic.lessons) {
       const body = await loadDetails(lesson.id);
       expect(body.steps.length).toBeGreaterThanOrEqual(2);
+      expect(body.tips.length, lesson.id).toBeGreaterThanOrEqual(3);
+      expect(new Set(body.tips.map((tip) => tip.trim())).size, lesson.id).toBe(body.tips.length);
       for (const text of [
         lesson.summary,
         lesson.title,
@@ -27,7 +29,7 @@ describe('Catalog', () => {
         body.sample,
         body.benchmark,
         body.scenario,
-        body.tip,
+        ...body.tips,
         body.code,
         body.example,
         ...body.steps,

@@ -1,6 +1,6 @@
 # angular-algorithm
 
-**AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and an interview tip.
+**AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and three interview tips.
 
 The [curriculum audit](CONTENT-AUDIT.md) records the corrections, verification results and remaining assumptions for all 12 topics.
 
@@ -10,14 +10,25 @@ Developed with Node.js 26.15, npm 12.2, Angular 22 and Tailwind CSS 4. Use the l
 
 | Command | Purpose |
 | --- | --- |
-| `npm run verify` | Lint, type-check lesson examples, run tests once and create the production build |
+| `npm run verify` | Lint, type-check lesson examples, run the Function and Angular tests once and create the production build |
 | `npm run lint` | Check Angular, TypeScript and template accessibility conventions |
 | `npm run format` | Format application sources and tools with Prettier |
 | `npm run check:examples` | Type-check each displayed implementation, sample expression and benchmark factory together in isolation |
 | `npm test` | Run Angular unit tests with Vitest in watch mode |
-| `npm run build` | Build into `dist/angular-algorithm/browser` |
+| `npm run test:feedback` | Test the Pages Function with simulated Turnstile and Resend responses, without credentials or email delivery |
+| `npm run build` | Build into `dist/angular-algorithm/browser` and package license notices |
 
-For static hosting, serve the contents of the browser directory and configure an index.html fallback for client routes. Fonts and icons are packaged locally. The app uses no account or external API.
+For static hosting, serve the contents of the browser directory and configure an index.html fallback for client routes. Fonts and icons are packaged locally. All study features work without an account or a backend. Feedback requires the Pages Function described below. The dialog reports that feedback is unavailable on the Angular dev server or a static-only host.
+
+## Feedback on Cloudflare Pages
+
+The **Feedback** button opens a dialog on every page. Visitors can send a comment of up to 2,000 characters, a rating from 1 to 5 stars, or both. Opening the dialog requests the public Turnstile site key from `GET /api/feedback` and loads Cloudflare’s verification script on demand.
+
+Each submission triggers [a Pages Function](functions/api/feedback.js) that verifies the Turnstile token and sends the page path, rating and comment through Resend. The app keeps no feedback database.
+
+### Deployment
+
+Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Existing deployments need two additional settings, `FEEDBACK_FROM_EMAIL` and `FEEDBACK_TO_EMAIL`. Set both in the Pages dashboard and redeploy.
 
 ## Using the library
 
@@ -43,6 +54,7 @@ The standalone, zoneless application uses strict template checks, signal inputs 
 | --- | --- |
 | `app.*` | Navigation shell, routes, application providers and deep-link tests |
 | `catalog/` | Lesson interfaces, topic registry, searchable metadata and lazy lesson content |
+| `feedback/` | Feedback dialog, star rating and on-demand Turnstile verification |
 | `library/` | Browse, search, topic filters, progress overview, cards and schematic illustrations |
 | `lesson/` | Reading view, code copy, next lesson and completion action |
 | `playground/` | Code editors, per-lesson drafts, QuickJS worker, benchmark instrumentation, shared growth chart and example tests |
@@ -55,10 +67,16 @@ The library, bookmarks, progress and topic routes share a browsing component. A 
 ## Extend the curriculum
 
 1. Add metadata to `src/app/catalog/lessons/<topic>.ts`. Pick a unique kebab-case ID. Saved progress and deep links use that ID. Array order controls the next lesson.
-2. Add the same key to `<topic>.details.ts`. Include assumptions, a worked example, a complete TypeScript snippet, a runnable sample and a challenge. State the meaning of each complexity variable and qualify average or amortized bounds. Supply six increasing sizes, a benchmark factory that prepares fresh inputs and a model consistent with the scenario. Set `upperBoundModel` when plotting a loose search bound.
+2. Add the same key to `<topic>.details.ts`. Include assumptions, a worked example, a complete TypeScript snippet, a runnable sample and a challenge. Give at least three distinct interview tips in `tips`. Use concrete edge cases, trade-offs or follow-up questions. State the meaning of each complexity variable and qualify average or amortized bounds. Supply six increasing sizes, a benchmark factory that prepares fresh inputs and a model consistent with the scenario. Set `upperBoundModel` when plotting a loose search bound.
 3. For a new topic, register its icon, metadata and dynamic imports for lesson content and demos in `catalog/catalog.ts`. Topic navigation and counts derive from this registry. Choose its diagram and palette in `library/diagram.*`.
 4. Add the ID to `visualizers/traces/<topic>.ts`. Write a pure function that records an initial example, intermediate steps and the final result. Use `frame`, `row`, `bars`, `grid` and `graph` from `visualizers/trace.ts` to snapshot state as the algorithm runs. Add a test for the intermediate decisions and the result. The demo player loads only the selected topic and handles playback for both the library and the lesson.
 5. Add an independently worked answer to `playground/execute.spec.ts`. Use `runExample` from `playground/example-testing.ts` in tests for boundary inputs. Check that the diagram, caption, worked example and playground describe consistent decisions and results.
 6. Run `npm run verify`. The type check compiles the examples. The tests execute them in QuickJS, compare their printed answers and exercise every benchmark size. Follow the [browser checks](CONTENT-AUDIT.md#browser-checks) for rendering and interaction.
 
 See [DESIGN.md](DESIGN.md) for styling, accessibility and responsive conventions.
+
+## Ownership and license
+
+[Arash Fallahi](https://arashfallahi.com) owns and maintains AlgoAtlas. AI generated the application and its lesson content. The [MIT license](LICENSE) applies to the extent the project owner holds rights to grant. Copyright protection for AI output varies by jurisdiction. For example, the [U.S. Copyright Office](https://www.copyright.gov/newsnet/2025/1060.html) requires sufficient human authorship.
+
+MIT allows reuse and modification, including commercial use, with the copyright and permission notices preserved in copies or substantial portions. The footer credit is optional for downstream projects. Third-party libraries, icons and fonts retain their own licenses. The production build includes the project and third-party notices in `licenses.txt`.

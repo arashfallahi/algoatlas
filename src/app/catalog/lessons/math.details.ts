@@ -34,7 +34,11 @@ export const details = {
   }
   return a;
 }`,
-    tip: 'For safe integer inputs, n is the larger magnitude. Agree on a convention for gcd(0, 0). This implementation returns 0.',
+    tips: [
+      'For safe integer inputs, n is the larger magnitude. Agree on a convention for gcd(0, 0). This implementation returns 0.',
+      'To find the greatest common divisor of a list, combine one value at a time starting from zero. Stop early at 1 because no later value can change that result.',
+      'For positive integers a and b, compute their least common multiple as (a / gcd(a, b)) × b. Dividing first keeps the intermediate values smaller.',
+    ],
   },
   'sieve-of-eratosthenes': {
     intuition:
@@ -72,7 +76,11 @@ export const details = {
   }
   return primes;
 }`,
-    tip: 'For repeated primality queries, retain the composite table and handle numbers below 2 separately. Each lookup then takes constant time.',
+    tips: [
+      'For repeated primality queries, retain the composite table and handle numbers below 2 separately. Each lookup then takes constant time.',
+      'After handling 2, test only odd candidates. For an odd prime p, step from p² by 2p to skip even multiples that 2 already crossed out.',
+      'If the full table is too large, sieve one block at a time using primes up to √n. For each prime p, start at the first multiple in the block that is at least p².',
+    ],
   },
   'fast-exponentiation': {
     intuition:
@@ -106,7 +114,11 @@ export const details = {
   }
   return product;
 }`,
-    tip: 'Assume a safe integer exponent and a nonzero base for negative powers. Arithmetic halving avoids narrowing large exponents to 32 bits.',
+    tips: [
+      'Assume a safe integer exponent and a nonzero base for negative powers. Arithmetic halving avoids narrowing large exponents to 32 bits.',
+      'Read 13 in binary as 1101. The set bits select powers 1, 4 and 8, so the product uses three factors even though the loop runs four times.',
+      'Agree on what to return for 0⁰. This function returns 1 because the zero exponent skips the loop and leaves the initial product untouched.',
+    ],
   },
   'prime-factorization': {
     intuition:
@@ -139,7 +151,11 @@ export const details = {
   if (n > 1) factors.push(n);
   return factors;
 }`,
-    tip: 'The result can contain up to log₂ n factors. The extra working memory stays constant when the output is excluded.',
+    tips: [
+      'The result can contain up to log₂ n factors. The extra working memory stays constant when the output is excluded.',
+      'For input 1, the result is an empty list. Start a product check at 1 so multiplying the returned factors reconstructs even this input.',
+      'Once you divide out every factor of 2, try only odd divisors. The remaining number stays odd after every successful division.',
+    ],
   },
   'count-set-bits': {
     intuition:
@@ -173,7 +189,11 @@ export const details = {
   }
   return count;
 }`,
-    tip: 'JavaScript bitwise operations on numbers use only 32 bits. This loop takes at most 32 iterations for that fixed width.',
+    tips: [
+      'JavaScript bitwise operations on numbers use only 32 bits. This loop takes at most 32 iterations for that fixed width.',
+      'Try −1. Its 32-bit representation has all 32 bits set. After the first removal the word is negative, so a loop guarded by word > 0 would stop too soon.',
+      'To count the bit positions where two words differ, count the set bits in their XOR. For 5 and 3, 0101 XOR 0011 gives 0110, or two differences.',
+    ],
   },
   'power-of-two': {
     intuition:
@@ -200,7 +220,11 @@ export const details = {
   }
   return (n & (n - 1)) === 0;
 }`,
-    tip: 'Zero also gives zero after this bit operation. Test it explicitly, and remember that 1 is 2⁰.',
+    tips: [
+      'Zero also gives zero after this bit operation. Test it explicitly, and remember that 1 is 2⁰.',
+      'Keep the integer check before the bitwise operation. An input of 8.5 would be truncated to 8, and 7.5 to 7, making the AND test pass.',
+      'For larger integers, use BigInt throughout the test. Require n > 0n and check whether (n & (n − 1n)) equals 0n.',
+    ],
   },
   'single-number': {
     intuition:
@@ -229,7 +253,11 @@ export const details = {
   for (const value of values) result ^= value;
   return result;
 }`,
-    tip: 'This version expects signed 32-bit integers. If several values appear an odd number of times, their XOR survives together.',
+    tips: [
+      'This version expects signed 32-bit integers. If several values appear an odd number of times, their XOR survives together.',
+      'Zero is a valid result. Both [5, 0, 5] and an empty array return 0 here, so check the input contract before interpreting the answer.',
+      'If exactly two distinct values occur once and all others occur twice, split the array by any set bit of the combined XOR. Each group now has one unpaired value.',
+    ],
   },
   'missing-number': {
     intuition:
@@ -261,7 +289,11 @@ export const details = {
   }
   return result >>> 0;
 }`,
-    tip: 'Duplicates violate the cancellation argument. Ask whether uniqueness is guaranteed before choosing this approach.',
+    tips: [
+      'Duplicates violate the cancellation argument. Ask whether uniqueness is guaranteed before choosing this approach.',
+      'The empty array represents the range containing just 0. No iterations run, so the initial length already gives the missing value.',
+      'For a range starting at 1 and ending at n + 1, start the accumulator at n + 1 and pair each entry with i + 1. This covers every expected value once.',
+    ],
   },
   'reverse-bits': {
     intuition:
@@ -292,6 +324,10 @@ export const details = {
   }
   return result >>> 0;
 }`,
-    tip: 'A loop that stops when the input reaches zero skips the leading zeros. Those zeros still need to move to the end of the reversed word.',
+    tips: [
+      'A loop that stops when the input reaches zero skips the leading zeros. Those zeros still need to move to the end of the reversed word.',
+      'Check that the number of set bits stays the same. A word with one bit set at position k should move it to position 31 − k, counting from zero.',
+      'For many reversals, precompute the reverse of each possible byte in a 256-entry table. Reverse the order of the four bytes and look up each one.',
+    ],
   },
 } satisfies Record<(typeof math)[number]['id'], LessonDetails>;

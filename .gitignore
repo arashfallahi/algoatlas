@@ -8,6 +8,9 @@
 
 # Node
 /node_modules
+/.wrangler
+.dev.vars*
+.env*
 npm-debug.log
 yarn-error.log
 

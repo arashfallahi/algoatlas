@@ -58,7 +58,11 @@ function preorder(root: Tree | null): number[] {
   }
   return values;
 }`,
-    tip: 'Preorder can serialize a binary tree if you also record missing children. The stack holds at most one pending sibling per level of height h, plus the next node.',
+    tips: [
+      'Preorder can serialize a binary tree if you also record missing children. The stack holds at most one pending sibling per level of height h, plus the next node.',
+      'To copy a tree iteratively, pair each pending node with its newly created copy. This tells you where to attach each child as you visit it.',
+      'To rebuild a tree from preorder and inorder with distinct keys, take the first preorder key as the root and split inorder there.',
+    ],
   },
   'inorder-traversal': {
     intuition:
@@ -103,7 +107,11 @@ function inorder(node: Tree | null): number[] {
   }
   return values;
 }`,
-    tip: 'Inorder gives sorted keys in a binary search tree. The stack holds at most h nodes for tree height h, excluding the output.',
+    tips: [
+      'Inorder gives sorted keys in a binary search tree. The stack holds at most h nodes for tree height h, excluding the output.',
+      'To find the kth smallest key, count pops and stop at k. Check what to return if the stack empties too soon.',
+      'For a descending iterator, follow right children first and resume on the left after each pop.',
+    ],
   },
   'postorder-traversal': {
     intuition:
@@ -145,7 +153,11 @@ function postorder(root: Tree | null): number[] {
   visit(root);
   return values;
 }`,
-    tip: 'Use postorder when a parent needs results from both children, as in subtree size or height calculations. The recursion stack uses O(h) space for a tree of height h, excluding output.',
+    tips: [
+      'Use postorder when a parent needs results from both children, as in subtree size or height calculations. The recursion stack uses O(h) space for a tree of height h, excluding output.',
+      'To simulate the recursive calls, push a return marker for the parent, then its right and left children. Record the parent when the marker comes off.',
+      'For repeated subtree sums, return each sum to its parent. Rescanning every subtree can take quadratic time on a chain.',
+    ],
   },
   'level-order-traversal': {
     intuition:
@@ -190,7 +202,11 @@ function levels(root: Tree | null): number[][] {
   }
   return result;
 }`,
-    tip: 'Working memory depends on the maximum width w. The returned array adds O(n) storage.',
+    tips: [
+      'Working memory depends on the maximum width w. The returned array adds O(n) storage.',
+      'For a right-side view, keep the last value of each row. This also works when the rightmost node comes from a left subtree.',
+      'With a single queue, save its current length before adding children. Process exactly that many nodes to keep the levels separate.',
+    ],
   },
   'tree-depth': {
     intuition:
@@ -233,7 +249,11 @@ function depth(node: Tree | null): number {
   if (!node) return 0;
   return 1 + Math.max(depth(node.left), depth(node.right));
 }`,
-    tip: 'A chain of n nodes has height h = n and may overflow the call stack. An explicit stack avoids that limit.',
+    tips: [
+      'A chain of n nodes has height h = n and may overflow the call stack. An explicit stack avoids that limit.',
+      'Clarify whether depth counts edges or nodes. For a nonempty tree, the edge count is one less than this function returns.',
+      'For minimum depth, handle a missing child separately. A node with one child must follow that child to reach a leaf.',
+    ],
   },
   'bst-lookup': {
     intuition:
@@ -279,7 +299,11 @@ function lookup(node: Tree | null, target: number): Tree | null {
   }
   return null;
 }`,
-    tip: 'Lookup follows one path of at most h nodes. A balanced tree has logarithmic height, but inserting sorted keys into an ordinary binary search tree can create a chain of n nodes.',
+    tips: [
+      'Lookup follows one path of at most h nodes. A balanced tree has logarithmic height, but inserting sorted keys into an ordinary binary search tree can create a chain of n nodes.',
+      'For a failed search, remember the last node and the branch taken. That empty link is the insertion point.',
+      'To find the smallest key at least as large as the target, save each larger key before moving left. Keep the last candidate if the search misses.',
+    ],
   },
   'validate-bst': {
     intuition:
@@ -329,7 +353,11 @@ function valid(node: Tree | null, low = -Infinity, high = Infinity): boolean {
     && valid(node.left, low, node.value)
     && valid(node.right, node.value, high);
 }`,
-    tip: 'Confirm the duplicate-key policy first. This version requires distinct finite keys and uses a stack of height h.',
+    tips: [
+      'Confirm the duplicate-key policy first. This version requires distinct finite keys and uses a stack of height h.',
+      'An alternative check compares each inorder key with the previous one. Carry that previous value across subtree boundaries.',
+      'Use open bounds directly. Subtracting one from a parent key would wrongly reject a left child such as 4.5 under 5.',
+    ],
   },
   'lowest-common-ancestor': {
     intuition:
@@ -373,7 +401,11 @@ function lca(node: Tree | null, a: Tree, b: Tree): Tree | null {
   const right = lca(node.right, a, b);
   return left && right ? node : left ?? right;
 }`,
-    tip: 'Both targets must exist. Compare node references so duplicate values do not create false matches. The call stack uses O(h) space for a tree of height h.',
+    tips: [
+      'Both targets must exist. Compare node references so duplicate values do not create false matches. The call stack uses O(h) space for a tree of height h.',
+      'If either of two distinct targets can be absent, return a match count with the candidate. Keep searching below a matched node to check for the other target.',
+      'For distinct keys in a search tree, walk down while both targets lie on the same side. Stop at a target or the first split.',
+    ],
   },
   'heap-insertion': {
     intuition:
@@ -412,7 +444,11 @@ function lca(node: Tree | null, a: Tree, b: Tree): Tree | null {
     i = parent;
   }
 }`,
-    tip: 'A heap orders parents against children only. Siblings can occur in either order. The bound assumes capacity for the new item.',
+    tips: [
+      'A heap orders parents against children only. Siblings can occur in either order. The bound assumes capacity for the new item.',
+      'To reduce writes, hold the new key aside, slide larger parents down one slot and place the key once at the end.',
+      'If all keys arrive together, build the heap from the last parent up. Most parents are near the leaves, so this takes linear time.',
+    ],
   },
   'trie-insertion': {
     intuition:
@@ -466,6 +502,10 @@ function lca(node: Tree | null, a: Tree, b: Tree): Tree | null {
     return node.terminal;
   }
 }`,
-    tip: 'For length L and a fixed alphabet, insertion can allocate L nodes. Lookup uses constant extra memory. For prefix queries, accept any fully traversed path.',
+    tips: [
+      'For length L and a fixed alphabet, insertion can allocate L nodes. Lookup uses constant extra memory. For prefix queries, accept any fully traversed path.',
+      'Inserting the empty string marks the root as a word. An empty trie already has that root, so its terminal flag matters.',
+      'When deleting “car” from a trie that also holds “cat”, prune the r branch and stop at a because it still has a child.',
+    ],
   },
 } satisfies Record<(typeof trees)[number]['id'], LessonDetails>;

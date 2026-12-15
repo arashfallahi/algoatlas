@@ -41,7 +41,11 @@ function schedule(meetings: Meeting[]): Meeting[] {
   }
   return result;
 }`,
-    tip: 'The exchange argument is that moving the first meeting of an optimal schedule to an earlier finish preserves every later choice. Weighted meetings need a different approach.',
+    tips: [
+      'The exchange argument is that moving the first meeting of an optimal schedule to an earlier finish preserves every later choice. Weighted meetings need a different approach.',
+      'Test the earliest-start rule on [1, 6], [2, 3] and [4, 5]. Taking the first meeting blocks both shorter meetings, which fit together.',
+      'If two available meetings finish together, either leaves exactly the same time for later meetings. This is why the sort only compares finish times.',
+    ],
   },
   'huffman-coding': {
     intuition:
@@ -86,7 +90,11 @@ function schedule(meetings: Meeting[]): Meeting[] {
   }
   return bits;
 }`,
-    tip: 'This calculates the cost assuming a known message length, so one symbol needs zero bits. To generate actual codes, retain both children of each parent and label the branches 0 and 1.',
+    tips: [
+      'This calculates the cost assuming a known message length, so one symbol needs zero bits. To generate actual codes, retain both children of each parent and label the branches 0 and 1.',
+      'Compare the two queue fronts again after each removal. For [1, 2, 4, 8], the new parent of weight 3 joins 4 in the second merge.',
+      'Check the bit count by multiplying each frequency by its leaf depth and adding the products. For [2, 3, 7] the depths are 2, 2 and 1, giving 17.',
+    ],
   },
   'jump-game': {
     intuition:
@@ -121,7 +129,11 @@ function schedule(meetings: Meeting[]): Meeting[] {
   }
   return false;
 }`,
-    tip: 'Reachable positions form a continuous prefix because shorter jumps are allowed. Requiring exactly the stated jump length changes the problem.',
+    tips: [
+      'Reachable positions form a continuous prefix because shorter jumps are allowed. Requiring exactly the stated jump length changes the problem.',
+      'On [2, 2, 0, 0], taking the longest first jump lands on a zero. Jumping just one position first lets you reach the end from index 1.',
+      'Compare [0] with [0, 1]. In the first case you already occupy the destination. In the second, index 1 lies outside the reachable prefix.',
+    ],
   },
   'gas-station': {
     intuition:
@@ -163,7 +175,11 @@ function schedule(meetings: Meeting[]): Meeting[] {
   }
   return total >= 0 && gas.length > 0 ? start : -1;
 }`,
-    tip: 'Every discarded intermediate start would lose the nonnegative surplus accumulated before it. This argument assumes an unlimited tank and equal-length arrays.',
+    tips: [
+      'Every discarded intermediate start would lose the nonnegative surplus accumulated before it. This argument assumes an unlimited tank and equal-length arrays.',
+      'Keep the reset test strict. With gas [1] and cost [1], an empty tank at the finish is valid. Resetting on zero would move the start past the array.',
+      'Multiple starts can work. With net gains [1, −1, 1, −1], both indices 0 and 2 complete the loop. Check the balances when testing a returned index.',
+    ],
   },
   'fractional-knapsack': {
     intuition:
@@ -204,7 +220,11 @@ function fractional(items: Item[], capacity: number): number {
   }
   return value;
 }`,
-    tip: 'Assume positive weights, nonnegative values and nonnegative capacity. The proof relies on exchanging equal portions of weight. Indivisible items require a different strategy such as 0/1 knapsack.',
+    tips: [
+      'Assume positive weights, nonnegative values and nonnegative capacity. The proof relies on exchanging equal portions of weight. Indivisible items require a different strategy such as 0/1 knapsack.',
+      'At most one item can be split in this scan. As soon as you take a fraction, the remaining capacity drops to zero.',
+      'Equal densities let you break ties freely. If two items each pay 4 per unit and together weigh at least 3 units, any 3 units from them earn 12.',
+    ],
   },
   'assign-cookies': {
     intuition:
@@ -240,6 +260,10 @@ function fractional(items: Item[], capacity: number): number {
   }
   return count;
 }`,
-    tip: 'A cookie smaller than the smallest remaining requirement cannot help anyone. Assigning the smallest sufficient cookie saves larger ones for stricter requirements.',
+    tips: [
+      'A cookie smaller than the smallest remaining requirement cannot help anyone. Assigning the smallest sufficient cookie saves larger ones for stricter requirements.',
+      'Keep duplicate sizes. Two children who each need 2 can both eat when given [2, 2]. A set would discard a usable cookie.',
+      'If the interviewer wants the assignments, pair each size and requirement with its original index before sorting. Record both indices on each match.',
+    ],
   },
 } satisfies Record<(typeof greedy)[number]['id'], LessonDetails>;

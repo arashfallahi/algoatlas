@@ -1,0 +1,74 @@
+:host {
+  display: inline-flex;
+  margin-left: 12px;
+}
+.trigger {
+  color: var(--brand);
+}
+@media (width <= 900px) {
+  :host {
+    margin-left: 0;
+  }
+  .trigger {
+    width: 38px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    span {
+      display: none;
+    }
+  }
+}
+dialog {
+  width: min(440px, 100% - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 4vw, 24px);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+textarea {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  resize: vertical;
+  min-height: 6rem;
+  &::placeholder {
+    color: var(--muted);
+  }
+}
+.stars {
+  label {
+    width: 40px;
+    height: 44px;
+    color: var(--muted);
+    cursor: pointer;
+    &:has(:focus-visible) {
+      outline: 2px solid var(--brand);
+      border-radius: var(--control-radius);
+    }
+  }
+  .filled {
+    color: var(--brand);
+    svg {
+      fill: currentColor;
+    }
+  }
+  @media (hover: hover) {
+    &:has(label:hover) label {
+      color: var(--muted);
+      svg {
+        fill: none;
+      }
+      &:hover,
+      &:has(~ label:hover) {
+        color: var(--brand);
+        svg {
+          fill: currentColor;
+        }
+      }
+    }
+  }
+}
+[role='alert'] {
+  color: var(--danger);
+}

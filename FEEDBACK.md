@@ -1,0 +1,75 @@
+# Set up feedback email on Cloudflare Pages
+
+**Upgrading an existing deployment?** Add `FEEDBACK_FROM_EMAIL` and `FEEDBACK_TO_EMAIL` in [step 3](#3-set-the-pages-variables-and-secrets), then redeploy. The Function has no fallback addresses. Missing settings disable feedback while the study app remains available.
+
+The [Pages Function](functions/api/feedback.js) runs whenever the dialog submits a `POST /api/feedback` request. It [validates the Turnstile token](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) and immediately calls [Resend’s email API](https://resend.com/docs/api-reference/emails/send-email). This request is the trigger. You can run the feature without a separate Worker, queue, database or webhook.
+
+## 1. Prepare Resend
+
+1. In [Resend Domains](https://resend.com/domains), check that the sender’s domain is verified. For a new domain, add the [DNS records Resend provides](https://resend.com/docs/dashboard/domains/introduction) and wait for verification.
+2. Choose one sender on that domain and one destination inbox. The destination can use a different domain.
+3. In [Resend API Keys](https://resend.com/api-keys), create a sending key for AlgoAtlas restricted to the verified domain, or use an existing key with the appropriate [permissions](https://resend.com/docs/dashboard/api-keys/introduction). Save the key securely for step 3.
+
+## 2. Configure Pages and Turnstile
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**. Select the Pages project or connect this Git repository to a new Pages project.
+2. Use the repository root, build command `npm run build` and output directory `dist/angular-algorithm/browser`. Pages compiles the root [`functions/` directory](https://developers.cloudflare.com/pages/functions/get-started/) alongside the Angular build. [`public/_routes.json`](public/_routes.json) limits Function invocations to `/api/feedback`. Use Git integration or Wrangler because [dashboard drag and drop](https://developers.cloudflare.com/pages/get-started/direct-upload/) skips the Functions directory.
+3. Open **Turnstile → Add widget**. Choose **Managed**, add the production hostname and any other hostnames where feedback should work, then create the widget. Enter hostnames without a scheme or path, such as `algoatlas.pages.dev`. Copy the matching [site key and secret key](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/).
+
+## 3. Set the Pages variables and secrets
+
+Open **Workers & Pages → your Pages project → Settings → Variables and Secrets**. Select **Production**. Choose **Add** for each row, enter its name and value, select **Encrypt** for secrets, then save. Cloudflare exposes [both types of settings](https://developers.cloudflare.com/pages/functions/bindings/#environment-variables) to the Function through `env`.
+
+| Name | Cloudflare setting | Value |
+| --- | --- | --- |
+| `FEEDBACK_FROM_EMAIL` | Text | One sender on your verified Resend domain, e.g. `contact@example.org` |
+| `FEEDBACK_TO_EMAIL` | Text or encrypted secret | One destination inbox, e.g. `feedback@example.org` |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Text | Public key from the Turnstile widget |
+| `TURNSTILE_SECRET_KEY` | Encrypted secret | Secret key from the same widget |
+| `RESEND_API_KEY` | Encrypted secret | Resend key from step 1 |
+
+Replace the example addresses. Enter each as a single bare address without a display name, angle brackets, quotes or a list. Choose encryption for the recipient if you want to hide its value in the dashboard. Only the public site key is returned to the browser. The Function ignores any sender or recipient supplied by visitors.
+
+Configure **Preview** separately if needed. For a preview that exercises Resend without emailing the production inbox, use [`delivered@resend.dev`](https://resend.com/docs/dashboard/emails/send-test-emails) as the recipient. Use a Turnstile widget that permits the preview hostname.
+
+## 4. Deploy and verify
+
+1. Deploy again after adding or changing any setting. In a Git-connected project, retry the deployment or push a new commit. No Angular source edits are needed to change either address.
+2. Open `/api/feedback` on the deployed site. A configured Function returns HTTP 200 and JSON containing only `siteKey`. This checks configuration without sending an email.
+3. Open a lesson and select **Feedback**. Submit a distinctive comment and a rating once. A production submission sends a real message. **Feedback sent** means Resend accepted the request.
+4. In [Resend Emails](https://resend.com/emails), look for one message titled **AlgoAtlas feedback**. Check the sender, recipient and delivery status. In the destination inbox, confirm the lesson path, rating and comment. A Resend test recipient simulates delivery and has no inbox to check.
+
+The email excludes search queries, URL fragments, playground code and study progress. On failure the dialog keeps the draft in memory and requests a fresh Turnstile token. Retrying the same draft on the same page reuses a [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) to prevent duplicate emails within 24 hours.
+
+## Local checks
+
+Run `npm run test:feedback` for automated Function tests with simulated providers. These tests require no credentials and send no email.
+
+For a browser test with [Wrangler](https://developers.cloudflare.com/pages/functions/local-development/), create an ignored `.dev.vars` file in the repository root. Replace the sample values with development credentials and a sender on your verified domain. Keep the test recipient to simulate delivery through Resend.
+
+```dotenv
+FEEDBACK_FROM_EMAIL=contact@example.org
+FEEDBACK_TO_EMAIL=delivered@resend.dev
+PUBLIC_TURNSTILE_SITE_KEY=your_development_site_key
+TURNSTILE_SECRET_KEY=your_development_widget_secret
+RESEND_API_KEY=your_development_resend_key
+```
+
+Use a separate Turnstile widget that allows `localhost`. [Cloudflare’s dummy tokens](https://developers.cloudflare.com/turnstile/troubleshooting/testing/#dummy-token-behavior) return a fixed hostname and omit the action, so they fail the Function’s hostname and `feedback` action checks. Keep `.dev.vars` out of version control.
+
+```sh
+npm run build
+npx wrangler@4 pages dev dist/angular-algorithm/browser
+```
+
+Open the printed local port using `localhost` and repeat the checks in step 4. The Angular dev server started by `npm start` serves only the UI.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| `GET /api/feedback` returns HTML or 404 | Confirm Pages deployed the root `functions/` directory and the output includes `_routes.json`. |
+| HTTP 503 | Check all five values in the active environment. Empty settings and malformed addresses disable the endpoint. Redeploy after saving. |
+| HTTP 403 | Submit from the same origin. Check the widget hostname, key pair and `feedback` action. Reopen the form for a fresh token. |
+| HTTP 502 | Check Turnstile availability, the Resend key, sending permissions, verified domain and provider logs. Retry after a timeout. |
+| Success but no email | Check the active environment’s recipient, the Resend delivery event and spam folder. Replace any test recipient before going live. |

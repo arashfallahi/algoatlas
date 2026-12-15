@@ -34,7 +34,11 @@ export const details = {
   }
   return true;
 }`,
-    tip: 'This scan compares code points in well-formed Unicode text. A visible symbol such as a letter with a combining accent can contain several code points. Agree on normalization, case and punctuation first.',
+    tips: [
+      'This scan compares code points in well-formed Unicode text. A visible symbol such as a letter with a combining accent can contain several code points. Agree on normalization, case and punctuation first.',
+      'Test “😀a😀” to catch code that advances by a single UTF-16 unit. Each matching emoji occupies two units, leaving just the center a.',
+      'If one deletion is allowed, branch at the first mismatch. Check the remaining range once without its left character and once without its right character.',
+    ],
   },
   'anagram-check': {
     intuition:
@@ -71,7 +75,11 @@ export const details = {
   }
   return true;
 }`,
-    tip: 'A fixed array of 26 counters is enough for lowercase English letters. This map can also count Unicode code points.',
+    tips: [
+      'A fixed array of 26 counters is enough for lowercase English letters. This map can also count Unicode code points.',
+      'If the comparison ignores spaces or accents, apply the agreed text transformations to both inputs before checking their lengths.',
+      'A count of zero means the last copy was already used. Replacing the count check with counts.has(c) works only if you delete each exhausted key.',
+    ],
   },
   'longest-unique-substring': {
     intuition:
@@ -109,7 +117,11 @@ export const details = {
   }
   return best;
 }`,
-    tip: 'Using Math.max keeps the left edge from moving backward. Storage grows with k distinct code points.',
+    tips: [
+      'Using Math.max keeps the left edge from moving backward. Storage grows with k distinct code points.',
+      'Test “aa” to catch a truthiness check on prev. The first a sits at index zero and still forces the left boundary to move.',
+      'To return the actual substring, save its start and length when the best improves. Slice a code point array using those positions. String slicing uses UTF-16 offsets.',
+    ],
   },
   'longest-common-prefix': {
     intuition:
@@ -148,7 +160,11 @@ export const details = {
   }
   return first;
 }`,
-    tip: 'Different emoji can share the first half of a UTF-16 pair. Comparing whole code points keeps the result from ending halfway through a pair.',
+    tips: [
+      'Different emoji can share the first half of a UTF-16 pair. Comparing whole code points keeps the result from ending halfway through a pair.',
+      'For words arriving one at a time, compare each new word with the prefix found so far. Once the prefix is empty, no later word can lengthen it.',
+      'If the words are already sorted lexicographically by code point, compare just the first and last. Every word between them must share their common prefix.',
+    ],
   },
   'group-anagrams': {
     intuition:
@@ -190,7 +206,11 @@ export const details = {
   }
   return [...groups.values()];
 }`,
-    tip: 'Separate counts to distinguish signatures like [1, 11] and [11, 1]. The space estimate treats each count as one word and stores references to input strings.',
+    tips: [
+      'Separate counts to distinguish signatures like [1, 11] and [11, 1]. The space estimate treats each count as one word and stores references to input strings.',
+      'Use a string key for the counts. JavaScript maps treat two separately allocated arrays as distinct keys even when every entry matches.',
+      'Check the order with [“tea”, “tan”, “eat”]. The first group stays first when “eat” joins “tea”, and its members keep their input order.',
+    ],
   },
   'expand-around-center': {
     intuition:
@@ -241,7 +261,11 @@ export const details = {
   }
   return s.slice(start, end);
 }`,
-    tip: 'Trying only character centers misses even-length palindromes such as “abba”. This scan assumes well-formed Unicode text. In “😀😀aba”, the three code points of “aba” beat the two emoji.',
+    tips: [
+      'Trying only character centers misses even-length palindromes such as “abba”. This scan assumes well-formed Unicode text. In “😀😀aba”, the three code points of “aba” beat the two emoji.',
+      'To count palindromic substrings by position, count every single character once and add one for every successful pair expansion. “aaa” gives 3 + 2 + 1 = 6.',
+      'Save the winning boundaries and slice once. Copying every successful expansion on a long run of identical letters can push the total copying cost to O(n³).',
+    ],
   },
   kmp: {
     intuition:
@@ -283,7 +307,11 @@ export const details = {
   }
   return -1;
 }`,
-    tip: 'Each fallback reduces j. Since j grows at most once per text position, the nested loop still takes linear time.',
+    tips: [
+      'Each fallback reduces j. Since j grows at most once per text position, the nested loop still takes linear time.',
+      'For overlapping matches, record each start and resume with j = prefix[j − 1]. Searching “aaaa” for “aa” then finds starts 0, 1 and 2.',
+      'To search text in chunks, carry the matched length and total processed length across chunk boundaries. A match can begin in one chunk and finish in the next.',
+    ],
   },
   'rabin-karp': {
     intuition:
@@ -337,6 +365,10 @@ export const details = {
   }
   return -1;
 }`,
-    tip: 'With few collisions the scan takes O(n + m) time. Frequent collisions force repeated character checks, giving the worst-case bound.',
+    tips: [
+      'With few collisions the scan takes O(n + m) time. Frequent collisions force repeated character checks, giving the worst-case bound.',
+      'For a pattern of length m, the outgoing character has weight base raised to m − 1. Check m = 1 first, where the weight must be one.',
+      'To search for many patterns of the same length, group them by hash. Each window needs just one hash lookup, then an exact check against the matching group.',
+    ],
   },
 } satisfies Record<(typeof strings)[number]['id'], LessonDetails>;

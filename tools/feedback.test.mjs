@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { onRequest } from '../functions/api/feedback.js';
+
+const origin = 'https://algoatlas.pages.dev';
+const endpoint = origin + '/api/feedback';
+const env = {
+  PUBLIC_TURNSTILE_SITE_KEY: 'public-key',
+  TURNSTILE_SECRET_KEY: 'verification-secret',
+  RESEND_API_KEY: 'email-secret',
+  FEEDBACK_FROM_EMAIL: '  notifier@example.org ',
+  FEEDBACK_TO_EMAIL: ' owner@example.org  ',
+};
+const feedback = {
+  id: 'b6f89649-fcd1-4b24-a624-e4c7e45c060f',
+  message: '  Could you explain i < j?\nThanks!  ',
+  page: '/lessons/bubble-sort',
+  rating: 4,
+  token: 'challenge-token',
+};
+const verified = { success: true, action: 'feedback', hostname: 'algoatlas.pages.dev' };
+
+beforeEach((t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
+      return Response.json(verified);
+    }
+    if (url === 'https://api.resend.com/emails') return Response.json({ id: 'email-id' });
+    throw new Error('Unexpected request');
+  });
+});
+
+function post(payload = feedback, headers = {}, bindings = env) {
+  const request = new Request(endpoint, {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json; charset=utf-8', ...headers },
+    body: payload instanceof ReadableStream ? payload : JSON.stringify(payload),
+    duplex: 'half',
+  });
+  return onRequest({ request, env: bindings });
+}
+
+test('only exposes the public site key', async () => {
+  const request = new Request(endpoint);
+  const response = await onRequest({ request, env });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await response.json(), { siteKey: env.PUBLIC_TURNSTILE_SITE_KEY });
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('requires all bindings and one bare address per email setting', async () => {
+  const invalidAddresses = [
+    'missing-domain',
+    'Owner <owner@example.org>',
+    'two words@example.org',
+    'one@example.org,two@example.org',
+    'one@example.org\r\nBcc: two@example.org',
+  ];
+  for (const key of Object.keys(env)) {
+    const invalid = [undefined, '', ' '];
+    if (key.endsWith('_EMAIL')) invalid.push(...invalidAddresses);
+    for (const value of invalid) {
+      const bindings = { ...env, [key]: value };
+      const response = await onRequest({ request: new Request(endpoint), env: bindings });
+      assert.equal(response.status, 503, key);
+      assert.deepEqual(await response.json(), { ok: false });
+      assert.equal((await post(feedback, {}, bindings)).status, 503, key);
+    }
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('rejects invalid requests before contacting either provider', async () => {
+  const request = new Request(endpoint, { method: 'DELETE' });
+  assert.equal((await onRequest({ request, env })).status, 405);
+  assert.equal((await post(feedback, { Origin: 'https://example.com' })).status, 403);
+  assert.equal((await post(feedback, { 'Content-Type': 'text/plain' })).status, 415);
+  assert.equal((await post(feedback, { 'Content-Length': '20000' })).status, 413);
+  const chunks = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(10000));
+      controller.enqueue(new Uint8Array(10000));
+      controller.close();
+    },
+  });
+  assert.equal((await post(chunks)).status, 413);
+  assert.equal((await post(new Blob(['{']).stream())).status, 400);
+  assert.equal((await post(null)).status, 400);
+  for (const invalid of [
+    { rating: null, message: '  ' },
+    ...[0, 6, 3.5, '4', false].map((rating) => ({ rating })),
+    { message: 'a'.repeat(2001) },
+    { message: 42 },
+    { page: '/?q=private' },
+    { page: '//bad.example' },
+    { id: 'invalid' },
+    { token: ' ' },
+    { token: 'x'.repeat(2049) },
+  ]) {
+    assert.equal((await post({ ...feedback, ...invalid })).status, 400);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('requires a successful challenge for this hostname and action', async () => {
+  for (const invalid of [{ success: false }, { hostname: 'example.com' }, { action: 'contact' }]) {
+    fetch.mock.mockImplementationOnce(async () => Response.json({ ...verified, ...invalid }));
+    assert.equal((await post()).status, 403);
+  }
+  assert.equal(fetch.mock.callCount(), 3);
+});
+
+test('verifies first and sends plain text using only the trimmed dashboard addresses', async () => {
+  const response = await post({
+    ...feedback,
+    from: 'spoofed@example.org',
+    to: 'someone@example.org',
+    subject: 'override',
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.equal(fetch.mock.callCount(), 2);
+  const [[verificationUrl, verification], [mailUrl, mail]] = fetch.mock.calls.map(
+    (c) => c.arguments,
+  );
+  assert.equal(verificationUrl, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  assert.equal(verification.method, 'POST');
+  assert.deepEqual(JSON.parse(verification.body), {
+    secret: env.TURNSTILE_SECRET_KEY,
+    response: feedback.token,
+  });
+  assert.equal(mailUrl, 'https://api.resend.com/emails');
+  assert.equal(mail.method, 'POST');
+  assert.equal(mail.headers.Authorization, 'Bearer ' + env.RESEND_API_KEY);
+  assert.equal(mail.headers['Idempotency-Key'], 'algoatlas-feedback/' + feedback.id);
+  assert.deepEqual(JSON.parse(mail.body), {
+    from: 'notifier@example.org',
+    to: ['owner@example.org'],
+    subject: 'AlgoAtlas feedback',
+    text: 'Page · /lessons/bubble-sort\n4/5 stars\n\nCould you explain i < j?\nThanks!',
+  });
+});
+
+test('accepts a rating or comment alone', async () => {
+  for (const input of [
+    { rating: 1, message: '' },
+    { rating: 5, message: ' ' },
+    { rating: null, message: 'م'.repeat(2000) },
+  ]) {
+    const response = await post({ ...feedback, id: crypto.randomUUID(), page: '/', ...input });
+    assert.equal(response.status, 200);
+  }
+});
+
+test('fails safely on network errors, provider rejection or missing email confirmation', async () => {
+  fetch.mock.mockImplementationOnce(async () => {
+    throw new Error('Timed out');
+  });
+  assert.equal((await post()).status, 502);
+  assert.equal(fetch.mock.callCount(), 1);
+  for (const response of [new Response('private error', { status: 429 }), Response.json({})]) {
+    fetch.mock.mockImplementationOnce(async () => response, fetch.mock.callCount() + 1);
+    const result = await post();
+    assert.equal(result.status, 502);
+    assert.deepEqual(await result.json(), { ok: false });
+  }
+});

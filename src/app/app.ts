@@ -23,12 +23,14 @@ import {
 } from '@lucide/angular';
 import { map } from 'rxjs';
 import { entries, topics } from './catalog/catalog';
+import { Feedback } from './feedback/feedback';
 import { StudyState } from './study/study-state';
 
 @Component({
   selector: 'app-root',
   imports: [
     RouterOutlet,
+    Feedback,
     RouterLink,
     RouterLinkActive,
     NgTemplateOutlet,
@@ -46,7 +48,6 @@ import { StudyState } from './study/study-state';
 })
 export class App {
   private readonly router = inject(Router);
-  private readonly drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('search');
   protected readonly study = inject(StudyState);
   protected readonly topics = topics;
@@ -77,8 +78,7 @@ export class App {
       event.ctrlKey ||
       event.altKey ||
       (event.target instanceof HTMLElement &&
-        (event.target.isContentEditable || event.target.matches('input,textarea,select'))) ||
-      this.drawer().nativeElement.open
+        (event.target.isContentEditable || event.target.closest('input,textarea,select,dialog')))
     )
       return;
     event.preventDefault();

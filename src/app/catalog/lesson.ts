@@ -26,5 +26,5 @@ export interface LessonDetails {
   readonly steps: readonly string[];
   readonly example: string;
   readonly code: string;
-  readonly tip: string;
+  readonly tips: readonly string[];
 }

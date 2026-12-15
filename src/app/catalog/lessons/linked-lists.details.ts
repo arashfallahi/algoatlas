@@ -47,7 +47,11 @@ function reverseList(head: ListNode | null): ListNode | null {
   }
   return prev;
 }`,
-    tip: 'Save the original next pointer first. Once the link is reversed, the rest of the input is reachable only through that saved pointer.',
+    tips: [
+      'Save the original next pointer first. Once the link is reversed, the rest of the input is reachable only through that saved pointer.',
+      'The original head becomes the tail. Check that its next link is null after the first iteration and stays null.',
+      'Reverse the result again as a test. You should recover the original node references in their original order, even with repeated values.',
+    ],
   },
   'middle-node': {
     intuition:
@@ -88,7 +92,11 @@ function middle(head: ListNode | null): ListNode | null {
   }
   return slow;
 }`,
-    tip: 'This returns the second middle node for an even length. Start fast at head?.next to favor the first middle instead.',
+    tips: [
+      'This returns the second middle node for an even length. Start fast at head?.next to favor the first middle instead.',
+      'At exit, a non-null fast pointer sits on the last node of an odd-length list. A null fast pointer indicates even length.',
+      'If you need to split before the returned middle, keep the previous slow node. Its next link is the one to cut.',
+    ],
   },
   'cycle-detection': {
     intuition:
@@ -133,7 +141,11 @@ function hasCycle(head: ListNode | null): boolean {
   }
   return false;
 }`,
-    tip: 'Compare node references. Equal values can appear at distinct positions even in a list without a cycle.',
+    tips: [
+      'Compare node references. Equal values can appear at distinct positions even in a list without a cycle.',
+      'Compare the pointers only after they move. They start together even on an acyclic list.',
+      'To measure the cycle length, keep one pointer at the meeting node. Count the links until the other pointer returns there.',
+    ],
   },
   'cycle-entry': {
     intuition:
@@ -184,7 +196,11 @@ function cycleEntry(head: ListNode | null): ListNode | null {
   }
   return null;
 }`,
-    tip: 'At the first meeting, fast has traveled twice as far as slow. Their distance difference equals slow’s distance and spans a whole number of laps.',
+    tips: [
+      'At the first meeting, fast has traveled twice as far as slow. Their distance difference equals slow’s distance and spans a whole number of laps.',
+      'Once the pointers meet, move both at the same speed during the entry search. Keeping the two-step jump can make them meet elsewhere in the loop.',
+      'To remove the loop, walk from the entry until a node points back to it. Set that link to null to preserve every reachable node.',
+    ],
   },
   'merge-sorted-lists': {
     intuition:
@@ -240,7 +256,11 @@ function mergeLists(a: ListNode | null, b: ListNode | null): ListNode | null {
   tail.next = a ?? b;
   return dummy.next;
 }`,
-    tip: 'Reusing input nodes saves space and changes their links. Confirm that the caller permits mutation.',
+    tips: [
+      'Reusing input nodes saves space and changes their links. Confirm that the caller permits mutation.',
+      'Ask whether the inputs can share a tail. Reusing the same node twice can form a cycle, so this version requires disjoint lists.',
+      'For k sorted lists, keep one head from each nonempty list in a min-heap. Replace each extracted node with its successor if it has one.',
+    ],
   },
   'remove-nth-from-end': {
     intuition:
@@ -293,7 +313,11 @@ function removeFromEnd(head: ListNode | null, k: number): ListNode | null {
   if (trail.next) trail.next = trail.next.next;
   return dummy.next;
 }`,
-    tip: 'Test k = 1 and k equal to the list length. These cases reveal most off-by-one errors.',
+    tips: [
+      'Test k = 1 and k equal to the list length. These cases reveal most off-by-one errors.',
+      'With this k-link gap, stop when the leader is on the tail. Moving it to null would put the trailer on the node you meant to bypass.',
+      'If the caller needs the removed node, save it before the bypass and clear its next link afterward so it no longer retains the suffix.',
+    ],
   },
   'list-intersection': {
     intuition:
@@ -338,7 +362,11 @@ function intersection(a: ListNode | null, b: ListNode | null): ListNode | null {
   }
   return p;
 }`,
-    tip: 'Both pointers cover the same combined length n + m if no shared node exists. Reference equality distinguishes a shared tail from identical values.',
+    tips: [
+      'Disjoint lists of equal length reach null together on the first pass. Compare node references to distinguish a shared tail from identical values.',
+      'If two nonempty acyclic lists end at different nodes, they are disjoint. After a shared node, every next link is shared too.',
+      'Switch heads only on the step after reaching null. Skipping the null state removes the stopping point for disjoint lists.',
+    ],
   },
   'reorder-list': {
     intuition:
@@ -403,7 +431,11 @@ function reorder(head: ListNode | null): void {
     back = nextBack;
   }
 }`,
-    tip: 'Detach the halves before weaving them. A leftover link between them can create a cycle in the final list.',
+    tips: [
+      'Detach the halves before weaving them. A leftover link between them can create a cycle in the final list.',
+      'In a nonempty list of length n, the node originally at zero-based index floor(n / 2) becomes the tail. Check that its next link is null.',
+      'For a version that must preserve the input, collect the values once and read alternately from the two ends into a new list.',
+    ],
   },
   'lru-cache': {
     intuition:
@@ -485,6 +517,10 @@ class LruCache {
     }
   }
 }`,
-    tip: 'Each get or put changes a fixed number of links. The map provides average constant-time lookup, and the previous link lets you remove a known node without a scan.',
+    tips: [
+      'Each get or put changes a fixed number of links. The map provides average constant-time lookup, and the previous link lets you remove a known node without a scan.',
+      'Capacity zero is valid here. Every put immediately evicts its own entry, and the sentinel should link back to itself in both directions.',
+      'Clarify which reads refresh recency. A separate peek operation can inspect the map without promoting a key.',
+    ],
   },
 } satisfies Record<(typeof linkedLists)[number]['id'], LessonDetails>;

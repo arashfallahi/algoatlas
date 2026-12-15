@@ -41,7 +41,11 @@ export const details = {
   }
   return dist;
 }`,
-    tip: 'Mark vertices when adding them to the queue to prevent duplicate work. Minimum hops also minimizes cost when every edge has the same positive weight.',
+    tips: [
+      'Mark vertices when adding them to the queue to prevent duplicate work. Minimum hops also minimizes cost when every edge has the same positive weight.',
+      'To recover a shortest path, save the vertex that first discovered each neighbor. Follow those links back from the target and reverse the path.',
+      'For distances to the nearest source in an undirected graph, enqueue every source at distance zero before processing the first one.',
+    ],
   },
   'depth-first-search': {
     intuition:
@@ -81,7 +85,11 @@ export const details = {
   visit(start);
   return order;
 }`,
-    tip: 'To cover a disconnected graph, start another traversal from every still-unseen vertex. Deep graphs may require an explicit stack.',
+    tips: [
+      'To cover a disconnected graph, start another traversal from every still-unseen vertex. Deep graphs may require an explicit stack.',
+      'For directed cycle detection, distinguish active calls from completed ones. An edge back to an active ancestor closes a cycle.',
+      'To reproduce the recursive visit order iteratively, store each vertex with its next neighbor index. Resume there when a child finishes.',
+    ],
   },
   'topological-sort': {
     intuition:
@@ -125,7 +133,11 @@ export const details = {
   }
   return order.length === graph.length ? order : null;
 }`,
-    tip: 'In Kahn’s algorithm, multiple ready vertices imply multiple valid orders whenever the graph is acyclic.',
+    tips: [
+      'In Kahn’s algorithm, multiple ready vertices imply multiple valid orders whenever the graph is acyclic.',
+      'An unfinished job can depend on a cycle without belonging to it. In A → B → A with B → C, all three remain blocked.',
+      'For the alphabetically first valid schedule, use a min-heap of ready jobs. A newly ready job can precede one already waiting.',
+    ],
   },
   dijkstra: {
     intuition:
@@ -171,7 +183,11 @@ function dijkstra(graph: Edge[][], start: number): number[] {
     }
   }
 }`,
-    tip: 'This version scans the vertices to choose the next one. An indexed binary heap reduces the bound to O((V + E) log V) on sparse graphs.',
+    tips: [
+      'This version scans the vertices to choose the next one. An indexed binary heap reduces the bound to O((V + E) log V) on sparse graphs.',
+      'For a single destination, stop when you settle it. In the example, stopping when B first receives a cost would return 9 instead of 5.',
+      'To reconstruct a route, update the predecessor whenever a distance strictly improves. Equal-cost updates on zero-weight cycles can create loops in those links.',
+    ],
   },
   'bellman-ford': {
     intuition:
@@ -216,7 +232,11 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
   }
   return edges.some(([u, v, w]) => dist[u] + w < dist[v]) ? null : dist;
 }`,
-    tip: 'An unreachable negative cycle leaves the source’s distances unchanged. Returning early after an unchanged pass avoids unnecessary work.',
+    tips: [
+      'An unreachable negative cycle leaves the source’s distances unchanged. Returning early after an unchanged pass avoids unnecessary work.',
+      'Edge order affects the number of passes. On a chain, scanning from the source can propagate all distances in one pass, while scanning backward advances one edge per pass.',
+      'To find a negative cycle anywhere in the graph, add a new source with a zero-cost edge to every original vertex.',
+    ],
   },
   'floyd-warshall': {
     intuition:
@@ -260,7 +280,11 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
   }
   return d.some((row, i) => row[i] < 0) ? null : d;
 }`,
-    tip: 'Keep k in the outer loop. Each pass builds on paths already allowed to use all preceding intermediate vertices. Preserve any negative self-loop on the input diagonal.',
+    tips: [
+      'Keep k in the outer loop. Each pass builds on paths already allowed to use all preceding intermediate vertices. Preserve any negative self-loop on the input diagonal.',
+      'When converting an edge list into the matrix, keep the cheapest parallel edge for each ordered pair. Input order should never decide the cost.',
+      'To recover routes, keep a second matrix of first hops. When going through k improves i → j, copy the first hop of i → k.',
+    ],
   },
   'union-find': {
     intuition:
@@ -324,7 +348,11 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
     return true;
   }
 }`,
-    tip: 'Initialization takes O(n). Each operation costs at most O(log n), with near-constant amortized time from path shortening and union by size.',
+    tips: [
+      'Initialization takes O(n). Each operation costs at most O(log n), with near-constant amortized time from path shortening and union by size.',
+      'To count components, start at n and subtract one only when union returns true. Repeated edges then leave the count unchanged.',
+      'Read the size at find(x). Once a root becomes a child, its old size entry can be stale.',
+    ],
   },
   kruskal: {
     intuition:
@@ -378,7 +406,11 @@ function kruskal(n: number, edges: Edge[]): number | null {
   }
   return groups <= 1 ? cost : null;
 }`,
-    tip: 'The implementation returns null for disconnected graphs. To compute the cost of a minimum spanning forest instead, return the accumulated cost in every case.',
+    tips: [
+      'The implementation returns null for disconnected graphs. To compute the cost of a minimum spanning forest instead, return the accumulated cost in every case.',
+      'Stop as soon as the component count reaches one. Every remaining edge would connect vertices already in the same tree.',
+      'Equal weights can give several optimal trees. In a triangle of unit edges, any two edges give the same total cost.',
+    ],
   },
   prim: {
     intuition:
@@ -426,6 +458,10 @@ function kruskal(n: number, edges: Edge[]): number | null {
   }
   return total;
 }`,
-    tip: 'Use a symmetric weight matrix with infinity for missing edges. Each priority is the cost of one edge connecting to the tree. Dijkstra’s priorities measure a full path from the source.',
+    tips: [
+      'Use a symmetric weight matrix with infinity for missing edges. Each priority is the cost of one edge connecting to the tree. Dijkstra’s priorities measure a full path from the source.',
+      'To return the actual tree, record which inside vertex offered each improved cost. Commit that edge only when its outside endpoint joins.',
+      'Negative weights are valid here. Even a negative edge must cross from the current tree to an outside vertex to be eligible.',
+    ],
   },
 } satisfies Record<(typeof graphs)[number]['id'], LessonDetails>;

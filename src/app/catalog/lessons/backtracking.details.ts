@@ -40,7 +40,11 @@ export const details = {
   visit(0);
   return result;
 }`,
-    tip: 'The path and recursion stack need O(n) space. Copying all 2ⁿ subsets accounts for O(n × 2ⁿ) time and output space.',
+    tips: [
+      'The path and recursion stack need O(n) space. Copying all 2ⁿ subsets accounts for O(n × 2ⁿ) time and output space.',
+      'Save a copy at each leaf. If you push the path itself, every result points to the same array, which is empty after the final pop.',
+      'For subsets of exactly k elements, stop a branch when the path is already too long or when taking every remaining element would still fall short.',
+    ],
   },
   permutations: {
     intuition:
@@ -82,7 +86,11 @@ export const details = {
   visit(0);
   return result;
 }`,
-    tip: 'Copying n! arrangements costs O(n × n!) output space beyond the O(n) workspace. For duplicate inputs, skip choices that repeat the same value at a given depth.',
+    tips: [
+      'Copying n! arrangements costs O(n × n!) output space beyond the O(n) workspace. For duplicate inputs, skip choices that repeat the same value at a given depth.',
+      'Start the loop at j = i. Swapping an element with itself keeps the current value in place and explores all orders of the remaining suffix.',
+      'Ask whether the output must be sorted. Even on [1, 2, 3], the final two orders here are [3, 2, 1] and [3, 1, 2].',
+    ],
   },
   'combination-sum': {
     intuition:
@@ -128,7 +136,11 @@ export const details = {
   visit(0, target);
   return result;
 }`,
-    tip: 'Use k distinct positive integers. D is the target divided by the smallest candidate, rounded down. At each node, scan up to k candidates or copy up to D numbers. Workspace excludes the returned combinations.',
+    tips: [
+      'Use k distinct positive integers. D is the target divided by the smallest candidate, rounded down. At each node, scan up to k candidates or copy up to D numbers. Workspace excludes the returned combinations.',
+      'With [7, 2] and target 4, skipping 7 still lets you find [2, 2]. Sort the candidates first if you want to break at the first oversized value.',
+      'Reject zero as a reusable candidate. Choosing it would repeat the same index and remainder indefinitely, even for a target of 1.',
+    ],
   },
   'n-queens': {
     intuition:
@@ -171,7 +183,11 @@ export const details = {
   }
   return visit(0);
 }`,
-    tip: 'Unique columns bound the number of partial arrangements by O(n!). Each call scans n columns, and the diagonal checks prune many branches early.',
+    tips: [
+      'Unique columns bound the number of partial arrangements by O(n!). Each call scans n columns, and the diagonal checks prune many branches early.',
+      'Trace the top-right square. Its row minus column is 1 − n, so adding n gives index 1. The bottom-left square uses index 2n − 1.',
+      'Use mirror symmetry to count faster. Double the total from first-row placements in the left half. For odd n, add the center column’s count once.',
+    ],
   },
   'word-search': {
     intuition:
@@ -213,7 +229,11 @@ export const details = {
   }
   return board.some((row, r) => row.some((_, c) => visit(r, c, 0)));
 }`,
-    tip: 'For R rows, C columns and word length L, the first move has four options. Later moves have at most three because the previous cell is occupied.',
+    tips: [
+      'For R rows, C columns and word length L, the first move has four options. Later moves have at most three because the previous cell is occupied.',
+      'Count letters on the board before exploring paths. If a word needs three As and the board has only two, no arrangement can work.',
+      'If the final letter is rarer than the first, try searching backward. Every valid path can be traversed in reverse because moves work both ways.',
+    ],
   },
   sudoku: {
     intuition:
@@ -274,6 +294,10 @@ export const details = {
   }
   return false;
 }`,
-    tip: 'Check the initial clues for duplicates before using this in-place solver. With E empty squares, choosing the square with the fewest legal digits can greatly reduce branching.',
+    tips: [
+      'Check the initial clues for duplicates before using this in-place solver. With E empty squares, choosing the square with the fewest legal digits can greatly reduce branching.',
+      'To keep the puzzle unchanged, copy each row before solving. Copying just the outer array still lets a successful search overwrite the original cells.',
+      'To test uniqueness, keep searching after the first solution and undo every trial. Stop as soon as you find a second solution.',
+    ],
   },
 } satisfies Record<(typeof backtracking)[number]['id'], LessonDetails>;

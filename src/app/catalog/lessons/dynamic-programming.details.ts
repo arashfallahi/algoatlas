@@ -27,7 +27,11 @@ export const details = {
   for (let i = 0; i < n; i++) [a, b] = [b, a + b];
   return a;
 }`,
-    tip: 'This assumes a nonnegative integer and fixed-width arithmetic. F(79) exceeds the safe integer range of JavaScript numbers. Use BigInt for larger exact results.',
+    tips: [
+      'This assumes a nonnegative integer and fixed-width arithmetic. F(79) exceeds the safe integer range of JavaScript numbers. Use BigInt for larger exact results.',
+      'If you only need the last digit, take each sum modulo 10. At index 7 the pair (13, 21) becomes (3, 1), so the answer is 3.',
+      'For many queries in arbitrary order, store the sequence up to the largest requested index once. Each later lookup takes O(1) time.',
+    ],
   },
   'climbing-stairs': {
     intuition:
@@ -57,7 +61,11 @@ export const details = {
   }
   return current;
 }`,
-    tip: 'Counting the empty sequence once makes the recurrence work at step two. With more allowed step sizes, sum the counts from all valid predecessors.',
+    tips: [
+      'Counting the empty sequence once makes the recurrence work at step two. With more allowed step sizes, sum the counts from all valid predecessors.',
+      'Ask whether order matters. For three stairs, this recurrence counts [1, 2] and [2, 1] as separate routes.',
+      'For a broken stair, set its count to zero and keep the previous count. If stair 2 is broken, the only way to reach stair 3 is [1, 2].',
+    ],
   },
   'house-robber': {
     intuition:
@@ -90,7 +98,11 @@ export const details = {
   }
   return best;
 }`,
-    tip: 'For houses arranged in a ring, solve twice. Exclude the first house in one run and the last in the other. Handle a single house separately.',
+    tips: [
+      'For houses arranged in a ring, solve twice. Exclude the first house in one run and the last in the other. Handle a single house separately.',
+      'Starting both totals at zero allows skipping every house. For [−4, −2] this returns 0. If one choice is required, the answer is −2.',
+      'To recover the chosen houses, save the prefix totals and walk backward. Skip one house on a tie. When the total rises, record that house and step back two.',
+    ],
   },
   'coin-change': {
     intuition:
@@ -126,7 +138,11 @@ export const details = {
   }
   return best[amount] === Infinity ? -1 : best[amount];
 }`,
-    tip: 'Use k positive integer denominations and a nonnegative integer amount A. Greedy selection can miss an optimal solution.',
+    tips: [
+      'Use k positive integer denominations and a nonnegative integer amount A. Greedy selection can miss an optimal solution.',
+      'Record the coin whenever it improves a table entry. For a reachable target, repeatedly subtract the recorded coin until the amount reaches zero.',
+      'If the greatest common divisor of the coins fails to divide the target, return −1 early. Divisibility alone is inconclusive. Coins [4, 6] still cannot make 2.',
+    ],
   },
   knapsack: {
     intuition:
@@ -164,7 +180,11 @@ function knapsack(items: Item[], capacity: number): number {
   }
   return best[capacity];
 }`,
-    tip: 'Use positive integer weights and capacity W. Descending order ensures a smaller capacity still holds the previous item’s result. Ascending order would allow reuse.',
+    tips: [
+      'Use positive integer weights and capacity W. Descending order ensures a smaller capacity still holds the previous item’s result. Ascending order would allow reuse.',
+      'If the bag must be filled exactly, initialize only weight zero to 0. Use negative infinity for every other weight so unreachable totals stay distinguishable.',
+      'Before allocating the table, cap the capacity at the sum of all item weights. With weights [2, 3] and capacity 1000, six entries cover every possible load.',
+    ],
   },
   'longest-increasing-subsequence': {
     intuition:
@@ -204,7 +224,11 @@ function knapsack(items: Item[], capacity: number): number {
   }
   return tails.length;
 }`,
-    tip: 'The final tails may come from different subsequences. To return an actual sequence, record predecessor indices when updating each tail.',
+    tips: [
+      'The final tails may come from different subsequences. To return an actual sequence, record predecessor indices when updating each tail.',
+      'Trace [2, 3, 1]. The final tails are [1, 3], even though 1 comes after 3 in the input. The original pair [2, 3] still proves length 2.',
+      'To make an array strictly increasing with the fewest deletions, keep a longest increasing subsequence. An array of length n needs n − lis(values) deletions.',
+    ],
   },
   'longest-common-subsequence': {
     intuition:
@@ -244,7 +268,11 @@ function knapsack(items: Item[], capacity: number): number {
   }
   return prev[b.length];
 }`,
-    tip: 'For strings of lengths m and n, use the shorter string as the second argument to reduce working memory. Subsequence characters need only keep their order.',
+    tips: [
+      'For strings of lengths m and n, use the shorter string as the second argument to reduce working memory. Subsequence characters need only keep their order.',
+      'To make both strings equal using deletions, keep a common subsequence of length L in each. Taking the longest one minimizes the cost to m + n − 2L deletions.',
+      'For a common substring, reset the cell to zero on a mismatch and track the largest cell anywhere in the table. The best match may end before either string does.',
+    ],
   },
   'edit-distance': {
     intuition:
@@ -284,6 +312,10 @@ function knapsack(items: Item[], capacity: number): number {
   }
   return prev[b.length];
 }`,
-    tip: 'This computes Levenshtein distance for m and n UTF-16 code units. Keeping the full table makes it easier to trace the actual edits.',
+    tips: [
+      'This computes Levenshtein distance for m and n UTF-16 code units. Keeping the full table makes it easier to trace the actual edits.',
+      'If the question asks whether the distance is at most k, reject pairs whose lengths differ by more than k. Each edit changes length by at most one.',
+      'Read the neighbors as edits to the source string. Moving right inserts a character, moving down deletes one and moving diagonally matches or replaces one.',
+    ],
   },
 } satisfies Record<(typeof dynamicProgramming)[number]['id'], LessonDetails>;
