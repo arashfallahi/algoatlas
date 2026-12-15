@@ -109,7 +109,7 @@ export const details = {
     analysis:
       'For n sorted entries, each iteration roughly halves the unknown interval, so finding the insertion index costs O(log n) time. Only indices change, using O(1) auxiliary space. Inserting a value there could still require O(n) shifts.',
     challenge:
-      'Try [3, 3, 3] with targets 2 and 3. The upper bounds should be 0 and 3, even though neither position contains a value greater than 3.',
+      'Try [3, 3, 3] with targets 2 and 3. Index 0 holds the first value greater than 2. No value exceeds 3, so its upper bound is the array length, 3.',
     sample: 'upperBound([1, 3, 3, 8], 3)',
     benchmark: `(n: number) => {
   const a = Array.from({ length: n }, (_, i) => Math.floor(i / 2));
@@ -220,36 +220,35 @@ export const details = {
     analysis:
       'For r possible integers, halving the range makes O(log r) calls to the test. The square comparison takes O(1) time and space, giving O(log r) total time and O(1) auxiliary space here. More expensive tests add their own time per call and working memory.',
     challenge:
-      'Try firstFeasible(1, 8, x => x * x >= 64), then raise 64 to 65. Both calls return 8, but the second range has no feasible value. Add a check of the upper bound before starting.',
+      'Try firstFeasible(1, 8, x => x * x >= 64), then raise 64 to 65. The first call returns 8 and the second returns null. Why would skipping the initial check make both return 8?',
     sample: 'firstFeasible(1, 8, x => x * x >= 20)',
     benchmark: `(n: number) => {
   const feasible = (x: number) => x * x >= n;
   return () => firstFeasible(1, n, feasible);
 }`,
     sizes: [8, 16, 32, 64, 128, 256],
-    model: (n) => Math.log2(n),
+    model: (n) => Math.log2(n) + 1,
     scenario:
       'Search the n integers from 1 to n for the smallest one whose square reaches n. The test costs constant time.',
     steps: [
-      'Define a test that changes from false to true only once as a candidate increases.',
-      'Choose integer bounds with a feasible upper bound. Let r be the number of candidate values.',
+      'Use safe integer bounds and a monotone test. Once a candidate passes, every larger candidate must pass too.',
+      'Return null for an empty range or a failing upper bound. Otherwise the r candidates include at least one solution.',
       'Keep a feasible midpoint as the new upper bound. For an infeasible one, move the lower bound past it.',
       'Once the bounds meet, the smallest feasible answer is known.',
     ],
     example:
-      'Find the smallest integer with square at least 20 on [1, 8]. Test 4, 6, then 5. Their squares 16, 36 and 25 make 5 the first feasible answer.',
+      'Find the smallest integer with square at least 20 on [1, 8]. First check that 8² = 64 qualifies. Test 4, 6, then 5. Their squares 16, 36 and 25 make 5 the first feasible answer.',
     code: `function firstFeasible(
   lo: number, hi: number, feasible: (x: number) => boolean
-): number {
+): number | null {
+  if (lo > hi || !feasible(hi)) return null;
   while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
+    const mid = lo + Math.floor((hi - lo) / 2);
     if (feasible(mid)) hi = mid;
     else lo = mid + 1;
   }
   return lo;
-}
-
-firstFeasible(1, 8, x => x * x >= 20);`,
+}`,
     tip: 'The bound assumes a constant-time test. If testing feasibility scans n items, the total time is O(n log r).',
   },
   quickselect: {
@@ -275,7 +274,7 @@ firstFeasible(1, 8, x => x * x >= 20);`,
       'Repeat on the only region that can contain the desired index.',
     ],
     example:
-      'For [6, 1, 4, 3] and k = 2, pivot 4 separates [1, 3] from 6. The second smallest value lies in the smaller group and is 3.',
+      'For [6, 1, 4, 3] and k = 2, choosing 4 as the pivot gives [3, 1, 4, 6]. The smaller group [3, 1] still needs partitioning. Its larger value, 3, is second overall.',
     code: `function quickselect(a: number[], k: number): number {
   if (!Number.isInteger(k) || k < 1 || k > a.length) {
     throw new RangeError('Invalid rank');

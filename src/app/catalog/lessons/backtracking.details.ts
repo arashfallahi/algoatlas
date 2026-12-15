@@ -86,7 +86,7 @@ export const details = {
   },
   'combination-sum': {
     intuition:
-      'Use this search for unordered sums with unlimited reuse of positive candidates. Restricting the next choice to the current or a later index assigns each combination a unique index order. Each choice reduces the remaining target, so every branch eventually stops.',
+      'Use distinct positive integer candidates and a nonnegative integer target. Restricting the next choice to the current or a later index allows unlimited reuse and gives each combination a unique index order. Each choice reduces the remaining target, so every branch eventually stops.',
     analysis:
       'With k candidates and depth bound D = floor(target / smallest value), each node has at most k children. The sum of node counts through depth D is bounded by (k + 1)ᴰ. Scanning k candidates or copying up to D entries gives O((k + 1)ᴰ × (k + D)) time. The path and stack need O(D + 1) space beyond the answers.',
     challenge:
@@ -99,6 +99,7 @@ export const details = {
 }`,
     sizes: [2, 3, 4, 5, 6, 7],
     model: (n) => 4 ** n * (3 + n),
+    upperBoundModel: true,
     scenario:
       'Keep three candidates [2, 3, 5] and set the target to 2n so D = n. The model is a loose upper bound because ordered indices prune many branches.',
     steps: [
@@ -140,6 +141,7 @@ export const details = {
     benchmark: '(n: number) => () => queens(n)',
     sizes: [2, 3, 4, 5, 6, 7],
     model: (n) => n * Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1),
+    upperBoundModel: true,
     scenario:
       'Count all placements on an n × n board. Diagonal conflicts prune the search below the factorial upper bound.',
     steps: [
@@ -175,10 +177,10 @@ export const details = {
     intuition:
       'Use path backtracking when neighboring letters must form a word without reusing any square. The marked cells are exactly the prefix of the current attempt. Unmarking on return lets a different prefix reuse the same square without allowing a repeated visit within one path.',
     analysis:
-      'For R rows, C columns and word length L, there are R × C starts, up to four initial moves and at most three viable moves afterward. This bounds time by O(R × C × 3ᴸ). The visited grid takes O(R × C) space, and the path depth cannot exceed the number of cells plus one failed call.',
+      'On a rectangular board of R rows and C columns, use one UTF-16 code unit per cell. For word length L there are R × C starts, up to four initial moves and at most three viable moves afterward. This bounds time by O(R × C × 3ᴸ). The visited grid takes O(R × C) space, and the path depth cannot exceed the number of cells plus one failed call.',
     challenge:
-      'On a board with rows AB and DC, search for ABA and then ABCD. Expect false and true. Trace why the first search cannot return to its starting A.',
-    sample: "wordSearch([['A', 'B'], ['D', 'C']], 'ABC')",
+      'On the sample board, search for ABA and then ABDA. Expect false and true. Trace why the first search cannot return to its starting A.',
+    sample: "wordSearch([['A', 'B', 'C'], ['B', 'D', 'A']], 'ABC')",
     benchmark: `(n: number) => {
   const board = Array.from({ length: 3 }, () => Array<string>(4).fill('A'));
   const word = 'A'.repeat(n - 1) + 'B';
@@ -186,6 +188,7 @@ export const details = {
 }`,
     sizes: [1, 2, 3, 4, 5, 6],
     model: (n) => 12 * 3 ** n,
+    upperBoundModel: true,
     scenario:
       'Increase word length n on a fixed 3 × 4 board of A cells. A missing final B forces failure, though boundaries reduce branching.',
     steps: [
@@ -195,7 +198,7 @@ export const details = {
       'Unmark the cell on return so other paths can use it.',
     ],
     example:
-      'For rows “AB” and “DC”, the word “ABC” follows right then down. “ABA” fails because the original A cannot be reused.',
+      'For rows “ABC” and “BDA”, start at the top left A. Moving down reaches a B with no neighboring C. Unmark that B, return to A and move right twice to spell “ABC”.',
     code: `function wordSearch(board: string[][], word: string): boolean {
   if (word.length === 0) return true;
   const used = board.map(row => row.map(() => false));
@@ -218,12 +221,12 @@ export const details = {
     analysis:
       'With E empty cells and at most nine candidate digits per cell, the search has an O(9ᴱ) upper time bound on a fixed 9 × 9 board. Row, column and box checks have constant size. In-place updates leave only the O(E + 1) recursion stack as auxiliary storage.',
     challenge:
-      'Remove the 5 from the first row of the sample as well. Check that the solver restores [5, 3] at the start of the row and leaves all original clues unchanged.',
+      'Replace the 4 in the first row of the sample with 0. Check that the solver restores [5, 3, 4] at the start of the row and leaves all original clues unchanged.',
     sample: `(() => {
   const board = [
-    '504678912', '672195348', '198342567',
+    '004678912', '672195348', '198342567',
     '859761423', '426853791', '713924856',
-    '961537284', '287419635', '345286179',
+    '961537284', '287419635', '045286179',
   ].map(row => [...row].map(Number));
   return solve(board) ? board[0] : null;
 })()`,
@@ -236,6 +239,7 @@ export const details = {
 }`,
     sizes: [1, 2, 3, 4, 5, 6],
     model: (n) => 9 ** n,
+    upperBoundModel: true,
     scenario:
       'Remove n diagonal clues from a valid 9 × 9 grid. Each blank is forced, so these runs are much easier than the worst-case 9ⁿ bound.',
     steps: [
@@ -245,7 +249,7 @@ export const details = {
       'Stop at the first complete board or return false after exhausting the choices.',
     ],
     example:
-      'If a row is missing 3 and 7 but the first blank’s column already contains 7, try 3. If this leaves no legal choice later, backtrack to an earlier decision.',
+      'The first row lacks 3 and 5. Trying 3 in the first cell leaves only 5 for the second cell, but its column already contains 5. Backtrack and place 5 then 3. The last row now needs 3 in its first cell.',
     code: `function solve(board: number[][], index = 0): boolean {
   while (index < 81 && board[Math.floor(index / 9)][index % 9]) index++;
   if (index === 81) return true;

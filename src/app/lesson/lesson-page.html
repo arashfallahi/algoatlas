@@ -33,13 +33,14 @@
     <summary class="text-sm text-brand font-medium">How to read Big O</summary>
     <div class="mt-3 text-sm">
       <p>
-        Big O describes how a resource grows with the input size. For an array of n items, doubling
-        n roughly doubles a linear scan, O(n). Binary search, O(log n), needs only one more
-        comparison because it halves the remaining search area each time.
+        Big O gives an upper bound on how a resource grows as the input gets larger. Doubling the
+        length of an array doubles the work of a full scan, O(n). Binary search, O(log n), needs at
+        most one extra midpoint check in the worst case because each check halves the range.
       </p>
       <p class="mt-2">
         Time counts operations. Extra space counts working memory, including recursive calls. Bounds
-        describe the worst case unless qualified. For graphs, V counts vertices and E counts edges.
+        describe the worst case unless qualified. The chart models the inputs described below it,
+        which can be easier than the worst case. For graphs, V counts vertices and E counts edges.
       </p>
     </div>
   </details>
@@ -59,7 +60,7 @@
     <h2>Time complexity</h2>
     <p class="mt-3">{{ details().analysis }}</p>
     <figure class="mt-6">
-      <app-growth-chart [lesson]="details()" [bound]="item.time" />
+      <app-growth-chart [lesson]="details()" />
       <figcaption class="mt-3 text-sm text-muted">{{ details().scenario }}</figcaption>
     </figure>
   </section>

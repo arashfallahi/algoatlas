@@ -25,8 +25,8 @@ function layout(graph: Graph) {
     return {
       x1: a.x - uy * offset,
       y1: a.y + ux * offset,
-      x2: b.x - uy * offset - ux * 24,
-      y2: b.y + ux * offset - uy * 24,
+      x2: b.x - uy * offset - ux * (graph.directed ? 24 : 21),
+      y2: b.y + ux * offset - uy * (graph.directed ? 24 : 21),
       angle: (Math.atan2(dy, dx) * 180) / Math.PI,
       x: (a.x + b.x) / 2,
       y: (a.y + b.y) / 2,
@@ -47,7 +47,7 @@ function layout(graph: Graph) {
     description:
       'Nodes ' +
       labels.join(', ') +
-      '. Links ' +
+      (graph.directed ? '. Directed links ' : '. Undirected links ') +
       (edges.map((edge) => edge.label).join(', ') || 'none'),
   };
 }

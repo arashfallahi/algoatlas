@@ -6,7 +6,7 @@ export const details = {
     intuition:
       'Use an inward scan to check whether a sequence has mirror symmetry. All pairs outside the current boundaries have already matched. The remaining middle segment determines the result, and a center of zero or one character is automatically symmetric.',
     analysis:
-      'For n UTF-16 code units, the scan makes at most floor(n / 2) pair comparisons, giving O(n) worst-case time. An immediate mismatch costs O(1). The two indices use O(1) space without a reversed copy.',
+      'For n Unicode code points, the scan makes at most floor(n / 2) pair comparisons, giving O(n) worst-case time. An immediate mismatch costs O(1). Each code point occupies one or two UTF-16 units, so tracking the two offsets takes O(1) space.',
     challenge:
       'Try “abba”, “Abba” and the empty string. Expect true, false and true. To ignore case, convert both sides to the same case before comparing.',
     sample: "isPalindrome('radar')",
@@ -18,22 +18,23 @@ export const details = {
     model: (n) => n,
     scenario: 'Check a palindrome of n identical letters. All mirrored pairs must be compared.',
     steps: [
-      'Place one index at the beginning and the other at the end.',
-      'Reject the string as soon as the two characters differ.',
-      'Advance both indices inward until they meet or cross. All pairs now match.',
+      'Start with the entire string between left (inclusive) and right (exclusive). Read one code point at a time from the left.',
+      'Stop when only the center remains. Otherwise move right back by the width of the current code point. Its mirror must have the same width.',
+      'Reject a mismatch. After a match, advance left by the same width and continue.',
     ],
     example:
       'In “radar”, the two r characters match, then the two a characters match. The center d needs no partner.',
     code: `function isPalindrome(s: string): boolean {
-  let left = 0, right = s.length - 1;
-  while (left < right) {
-    if (s[left] !== s[right]) return false;
-    left++;
-    right--;
+  let left = 0, right = s.length;
+  for (const char of s) {
+    if (left + char.length >= right) break;
+    right -= char.length;
+    if (s.codePointAt(right) !== char.codePointAt(0)) return false;
+    left += char.length;
   }
   return true;
 }`,
-    tip: 'Agree on case, punctuation and character units first. Indexing JavaScript strings directly compares UTF-16 code units.',
+    tip: 'This scan compares code points in well-formed Unicode text. A visible symbol such as a letter with a combining accent can contain several code points. Agree on normalization, case and punctuation first.',
   },
   'anagram-check': {
     intuition:
@@ -41,7 +42,7 @@ export const details = {
     analysis:
       'Scanning two strings of length n takes O(n) average time with expected constant-time map operations. The counters need O(k) space for k distinct code points in the first string. The initial length check measures UTF-16 units, while the loops iterate over code points.',
     challenge:
-      'Compare “aab” with “abb”. A set of letters would match, but the second b exhausts its supply and the result should be false.',
+      'Compare “aab” with “abb”. A set of letters would match, but the first b exhausts its supply. The second b makes the result false.',
     sample: "areAnagrams('listen', 'silent')",
     benchmark: `(n: number) => {
   const a = 'ab'.repeat(n / 2);
@@ -114,7 +115,7 @@ export const details = {
     intuition:
       'Use a column scan to find the shared beginning of several strings, especially when they may diverge early. After column i matches, every word shares the reference word through that position. The first missing or differing character rules out every longer prefix.',
     analysis:
-      'For n words of maximum length m, checking all columns can require O(n × m) time when all words agree. A mismatch can end the scan in the first column. The loop indices and reference use O(1) space beyond the returned prefix.',
+      'For n words of maximum length m in Unicode code points, checking all columns can require O(n × m) time when all words agree. A mismatch can end the scan in the first column. The loop indices and reference use O(1) space beyond the returned prefix.',
     challenge:
       'Try [“code”, “co”, “coder”]. The answer is “co”. Add an empty word and verify that the common prefix becomes empty.',
     sample: "commonPrefix(['flower', 'flow', 'flight'])",
@@ -128,22 +129,26 @@ export const details = {
       'Compare n copies of the nine-letter word “algorithm”. All nine columns are visited, so the model grows linearly with word count.',
     steps: [
       'Handle an empty list by returning an empty string.',
-      'Take the first word as a reference and compare its current character across all n words.',
-      'Stop at the first mismatch or shorter word. Return the matching portion of the reference.',
+      'Take the first word as a reference. Compare the next Unicode code point at the same offset in every word.',
+      'Stop at a mismatch or shorter word and return the shared prefix. After each match, advance by the full width of the code point.',
     ],
     example:
       'For “flower”, “flow” and “flight”, the first two columns agree. The third contains o and i, so the common prefix is “fl”.',
     code: `function commonPrefix(words: string[]): string {
   if (!words.length) return '';
   const first = words[0];
-  for (let i = 0; i < first.length; i++) {
+  let offset = 0;
+  for (const char of first) {
     for (let j = 1; j < words.length; j++) {
-      if (words[j][i] !== first[i]) return first.slice(0, i);
+      if (words[j].codePointAt(offset) !== char.codePointAt(0)) {
+        return first.slice(0, offset);
+      }
     }
+    offset += char.length;
   }
   return first;
 }`,
-    tip: 'Here m is the maximum word length and auxiliary space excludes the returned prefix. The search stops as soon as one word differs.',
+    tip: 'Different emoji can share the first half of a UTF-16 pair. Comparing whole code points keeps the result from ending halfway through a pair.',
   },
   'group-anagrams': {
     intuition:
@@ -173,7 +178,11 @@ export const details = {
   const groups = new Map<string, string[]>();
   for (const word of words) {
     const counts = Array<number>(26).fill(0);
-    for (const c of word) counts[c.charCodeAt(0) - 97]++;
+    for (const c of word) {
+      const index = c.charCodeAt(0) - 97;
+      if (index < 0 || index >= 26) throw new RangeError('Expected a–z');
+      counts[index]++;
+    }
     const key = counts.join(',');
     const group = groups.get(key) ?? [];
     group.push(word);
@@ -187,9 +196,9 @@ export const details = {
     intuition:
       'Use center expansion to find an exact palindromic substring while keeping working memory small. Every palindrome has one middle character or a gap at its center. For each center, the first mismatched pair prevents every larger palindrome there, so checking the maximal expansion at each center is sufficient.',
     analysis:
-      'For n UTF-16 code units, there are O(n) centers and each can grow by O(n) pairs. Identical characters give O(n²) total time. The scan stores only boundaries and the best interval, using O(1) auxiliary space beyond the returned substring.',
+      'For n Unicode code points, there are O(n) centers and each can grow by O(n) pairs. Identical characters give O(n²) total time. The scan tracks lengths in code points and boundaries in UTF-16 units, using O(1) auxiliary space beyond the returned substring.',
     challenge:
-      'Try “babad”. Both “bab” and “aba” have length 3. This implementation keeps “bab” because it updates only on a strictly longer match. Change > to >= and check which tie wins.',
+      'Try “babad”. Both “bab” and “aba” have length 3. This implementation keeps “bab” because it updates only on a strictly longer match. Change length > best to length >= best and check which tie wins.',
     sample: "longestPalindrome('cbbd')",
     benchmark: `(n: number) => {
   const s = 'a'.repeat(n);
@@ -201,32 +210,38 @@ export const details = {
       'Expand around every center in n identical letters. Each expansion continues until a boundary, producing quadratic work.',
     steps: [
       'Try a single character as a center for odd lengths and a gap for even lengths.',
-      'Move outward while the two characters match and both indices are valid.',
-      'Use the last valid boundaries to update the best palindrome.',
+      'Keep the palindrome between left (inclusive) and right (exclusive). Read the next code point on the right. A matching code point on the left must have the same width of one or two UTF-16 units.',
+      'Expand by that width on each side while pairs match. Compare candidates by their number of code points.',
       'Slice out the best match once, after all centers have been tested.',
     ],
     example:
       'In “cbbd”, expand around the gap between the two b characters. The next pair c and d differs, leaving “bb” as the longest palindrome.',
     code: `function longestPalindrome(s: string): string {
-  let start = 0, best = 0;
-  function expand(left: number, right: number) {
-    while (left >= 0 && right < s.length && s[left] === s[right]) {
-      left--;
-      right++;
+  let start = 0, end = 0, best = 0;
+  function expand(left: number, right: number, length: number) {
+    while (left > 0 && right < s.length) {
+      const next = s.codePointAt(right)!;
+      const width = next > 0xffff ? 2 : 1;
+      if (s.codePointAt(left - width) !== next) break;
+      left -= width;
+      right += width;
+      length += 2;
     }
-    const length = right - left - 1;
     if (length > best) {
-      start = left + 1;
+      start = left;
+      end = right;
       best = length;
     }
   }
-  for (let i = 0; i < s.length; i++) {
-    expand(i, i);
-    expand(i, i + 1);
+  let offset = 0;
+  for (const char of s) {
+    expand(offset, offset + char.length, 1);
+    offset += char.length;
+    expand(offset, offset, 0);
   }
-  return s.slice(start, start + best);
+  return s.slice(start, end);
 }`,
-    tip: 'Trying only character centers misses even-length palindromes such as “abba”. Space excludes the returned substring.',
+    tip: 'Trying only character centers misses even-length palindromes such as “abba”. This scan assumes well-formed Unicode text. In “😀😀aba”, the three code points of “aba” beat the two emoji.',
   },
   kmp: {
     intuition:
@@ -246,8 +261,8 @@ export const details = {
     scenario:
       'Search n copies of a for a pattern of length n / 2 ending in b. Repeated near matches exercise the fallback table.',
     steps: [
-      'For each of the m pattern positions, store the length of the longest proper prefix that also ends at that position.',
-      'Scan the n text characters while tracking how many consecutive pattern characters match.',
+      'At each pattern position i, consider the substring from 0 through i. Store the length of its longest proper prefix that is also a suffix. A proper prefix excludes the full substring.',
+      'Scan the text while tracking how much of the pattern matches. Both lengths and the returned index count UTF-16 code units.',
       'On a mismatch, use the prefix table to keep the longest viable suffix. Retry the current character.',
       'Once all m characters match, subtract m from the next text index to obtain the starting position.',
     ],
@@ -285,11 +300,14 @@ export const details = {
   return () => rabinKarp(text, pattern);
 }`,
     sizes: [8, 16, 24, 32, 40, 48],
-    model: (n) => n * (n / 2),
+    model: (n) => {
+      const m = n / 2;
+      return m + (n - m + 1) * (m - 1);
+    },
     scenario:
-      'Use n identical characters and a pattern of length n / 2. Its final two character codes force a hash collision and a late mismatch in every window.',
+      'Use n identical characters and a pattern of length m = n / 2. The final two codes force a hash collision in every window. After m initialization steps, each of the n − m + 1 windows needs m − 1 character comparisons to reject it.',
     steps: [
-      'Hash the pattern of length m and the first m characters of the text of length n.',
+      'Measure n and m in UTF-16 code units. Hash the pattern of length m and the first m units of the text of length n.',
       'When hashes match, verify each character to rule out collisions.',
       'Remove the outgoing character’s weighted contribution, shift the hash by one place and add the incoming character.',
       'Repeat until a verified match appears or no windows remain.',
@@ -308,7 +326,11 @@ export const details = {
     hash = (hash * base + text.charCodeAt(i)) % mod;
   }
   for (let i = 0; i <= n - m; i++) {
-    if (hash === target && text.startsWith(pattern, i)) return i;
+    if (hash === target) {
+      let j = 0;
+      while (j < m && text[i + j] === pattern[j]) j++;
+      if (j === m) return i;
+    }
     if (i + m === n) break;
     const out = (text.charCodeAt(i) * power) % mod;
     hash = ((hash - out + mod) * base + text.charCodeAt(i + m)) % mod;

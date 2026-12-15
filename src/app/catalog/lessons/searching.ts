@@ -21,7 +21,8 @@ export const searching = [
     id: 'lower-bound',
     title: 'Lower Bound',
     difficulty: 'Easy',
-    summary: 'Locate the first value greater than or equal to a target in a sorted array.',
+    summary:
+      'Find the first index in a sorted array with a value at least the target, or return the array length.',
     time: 'O(log n)',
     space: 'O(1)',
   },

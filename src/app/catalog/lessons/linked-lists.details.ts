@@ -146,7 +146,7 @@ function hasCycle(head: ListNode | null): boolean {
   const entry: ListNode = { value: 2, next: null };
   entry.next = { value: 3, next: { value: 4, next: entry } };
   const head = { value: 1, next: entry };
-  return cycleEntry(head)?.value;
+  return cycleEntry(head)?.value ?? null;
 })()`,
     benchmark: `(n: number) => {
   const nodes: ListNode[] = Array.from({ length: n },
@@ -217,7 +217,7 @@ function cycleEntry(head: ListNode | null): ListNode | null {
     steps: [
       'Create a temporary head so the first append follows the same rule as later appends.',
       'Compare the heads of two disjoint sorted lists of lengths n and m.',
-      'Link the smaller node to the output, advance its input pointer and move the output tail.',
+      'Append the smaller head, choosing the left one on a tie. Advance its input pointer before detaching the new output tail from the remaining input.',
       'Attach the unconsumed list once one input reaches null.',
     ],
     example: 'Given 1 → 4 and 2 → 3, take 1, then 2, then 3. Attach 4 to get 1 → 2 → 3 → 4.',
@@ -235,6 +235,7 @@ function mergeLists(a: ListNode | null, b: ListNode | null): ListNode | null {
       b = b.next;
     }
     tail = tail.next;
+    tail.next = null;
   }
   tail.next = a ?? b;
   return dummy.next;
@@ -326,7 +327,7 @@ function removeFromEnd(head: ListNode | null, k: number): ListNode | null {
       'After traversing both prefixes the pointers align. Return their first common node, or null if both lists end together.',
     ],
     example:
-      'Lists A → B → X → Y and C → X → Y share the same X and Y nodes. After switching heads, both pointers reach X together.',
+      'Lists A → B → X → Y and C → X → Y share the same X and Y nodes. After switching heads, both pointers reach X together. The sample uses 1 → 2 → 3 → 4 and 5 → 3 → 4 and checks that the result is the shared node with value 3.',
     code: `type ListNode = { value: number; next: ListNode | null };
 
 function intersection(a: ListNode | null, b: ListNode | null): ListNode | null {
@@ -430,7 +431,7 @@ function reorder(head: ListNode | null): void {
       'Time one successful read of the oldest entry in a full cache of capacity n. Filling the cache is setup.',
     steps: [
       'Index each key by its node in a hash map. Keep nodes in a circular doubly linked list with one permanent sentinel.',
-      'The sentinel’s next node is the most recently used entry. Its previous node is the least recently used entry.',
+      'In a nonempty cache, the sentinel’s next node is the most recently used entry. Its previous node is the least recently used entry. The diagram shows the same sentinel at both ends, marked H and T.',
       'On a successful read, unlink the node and move it to the front. Return undefined for a missing key.',
       'On a write, update or create the node and move it to the front. If the size exceeds capacity k, remove the last node from both structures.',
     ],

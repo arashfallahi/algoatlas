@@ -41,7 +41,29 @@ describe('Demo player', () => {
     await fixture.whenStable();
     expect(el.querySelector('a')?.getAttribute('href')).toBe('/lessons/sudoku');
     expect(el.querySelectorAll('.matrix span')).toHaveLength(81);
+    const board = el.querySelector('.matrix')?.parentElement?.getAttribute('aria-label');
+    expect(board).toContain('Row 1.');
+    expect(board).toContain('Row 9.');
     expect(position()).toBe(0);
+  });
+
+  it('draws proportional histogram bars, including the zero sentinel', async () => {
+    const { el } = await setup('largest-histogram-rectangle');
+    const heights = [...el.querySelectorAll<HTMLElement>('.bar i')].map((bar) =>
+      parseFloat(bar.style.height),
+    );
+    expect(heights).toHaveLength(6);
+    [2, 1, 5, 6, 2, 0].forEach((value, i) => expect(heights[i]).toBeCloseTo((value * 100) / 6));
+  });
+
+  it('describes the highlighted directed edge and its weight', async () => {
+    const { el, change } = await setup('dijkstra');
+    change('input', '2', 'input');
+    const graph = el.querySelector('app-trace-graph [role="img"]');
+    expect(graph?.getAttribute('aria-label')).toContain(
+      'Directed links A to B weight 9 highlighted',
+    );
+    expect(graph?.querySelectorAll('.edge.active path')).toHaveLength(1);
   });
 
   it('starts on demand, pauses and supports stepping and scrubbing both ways', async () => {

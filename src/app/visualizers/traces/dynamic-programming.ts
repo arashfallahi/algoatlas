@@ -234,9 +234,9 @@ function prefixTable(task: 'lcs' | 'edits') {
       grid(
         edits ? 'Edits between prefixes' : 'Shared length by prefix',
         [
-          ['↘', '∅', ...b],
+          ['↘', 'ε', ...b],
           ...table.map((line, i) => [
-            a[i - 1] ?? '∅',
+            a[i - 1] ?? 'ε',
             ...line.map((n) => (Number.isNaN(n) ? '·' : n)),
           ]),
         ],
@@ -247,8 +247,8 @@ function prefixTable(task: 'lcs' | 'edits') {
   const frames = [
     show(
       edits
-        ? `Change “${a}” to “${b}”. Each letter added to ∅ costs one edit.`
-        : `Compare “${a}” with “${b}”. An empty prefix ∅ shares zero letters.`,
+        ? `Change “${a}” to “${b}”. From the empty string ε, insert each letter. To reach ε, delete each letter.`
+        : `Compare “${a}” with “${b}”. The empty string ε shares zero letters with every prefix.`,
     ),
   ];
   for (let i = 1; i <= a.length; i++) {
@@ -265,7 +265,9 @@ function prefixTable(task: 'lcs' | 'edits') {
         sources.push(cell(i - 1, j - 1));
       } else {
         table[i][j] = edits ? 1 + Math.min(diagonal, up, left) : Math.max(up, left);
-        action = edits ? 'Add 1 to the cheapest neighbor' : 'Keep the larger of top and left';
+        action = edits
+          ? 'Add 1 to the minimum of left, top and diagonal'
+          : 'Keep the larger of top and left';
         sources.push(cell(i - 1, j), cell(i, j - 1));
         if (edits) sources.push(cell(i - 1, j - 1));
       }

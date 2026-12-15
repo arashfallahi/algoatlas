@@ -295,10 +295,13 @@ export const traces = {
     function reverse(lo: number, hi: number, label: string) {
       while (lo < hi) {
         const [left, right] = [values[lo], values[hi]];
-        [values[lo], values[hi]] = [right, left];
         frames.push(
-          frame(`${label}. Swap ${left} and ${right}.`, bars('After swap', values, [lo, hi])),
+          frame(
+            `${label}. Swap ${left} and ${right}.`,
+            bars('Before swap', values, [lo, hi], [], [lo, hi]),
+          ),
         );
+        [values[lo], values[hi]] = [right, left];
         lo++;
         hi--;
       }
@@ -331,7 +334,7 @@ export const traces = {
       if (choose) candidate = value;
       balance += value === candidate ? 1 : -1;
       const message = choose
-        ? `No votes remain. Choose ${candidate} as the candidate.`
+        ? `The balance was zero. Choose ${candidate} as the candidate and count its first vote.`
         : value === candidate
           ? `Another ${value} raises the balance to ${balance}.`
           : `${value} cancels one vote for ${candidate}. The balance falls to ${balance}.`;

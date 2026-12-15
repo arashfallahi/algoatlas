@@ -21,7 +21,7 @@ export const backtracking = [
     id: 'combination-sum',
     title: 'Combination Sum',
     difficulty: 'Medium',
-    summary: 'List unique combinations of reusable positive integers that reach a target sum.',
+    summary: 'Find combinations that reach a target by reusing distinct positive integers.',
     time: 'O((k + 1)ᴰ × (k + D))',
     space: 'O(D + 1)',
   },

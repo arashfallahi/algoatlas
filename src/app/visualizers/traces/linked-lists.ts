@@ -390,7 +390,7 @@ function lru() {
     );
   };
   const frames = [
-    record('Cache two items. Keep the most recent key by the head H and the oldest by the tail T.'),
+    record('Capacity is 2. H and T show the same sentinel, beside the newest and oldest keys.'),
   ];
   function link(a: number, b: number) {
     next[a] = b;
@@ -408,13 +408,14 @@ function lru() {
     frames.push(record(`Store ${value} under key ${key}. Place ${key} at the front.`, [1]));
     if (values.size > 2) {
       const oldest = prev[0];
-      link(prev[oldest], 0);
-      values.delete(oldest);
       frames.push(
-        record(`Capacity exceeded. Remove the least recently used key ${oldest} from the tail.`, [
-          values.size + 1,
+        record(`Capacity exceeded. The least recently used key is ${oldest}, beside T.`, [
+          values.size,
         ]),
       );
+      link(prev[oldest], 0);
+      values.delete(oldest);
+      frames.push(record(`Remove key ${oldest} from the list and the map.`));
     }
   }
   put(1, 10);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { runExample } from '../../playground/example-testing';
 import type { Frame } from '../trace';
 import { traces as dp } from './dynamic-programming';
 import { traces as greedy } from './greedy';
@@ -46,10 +47,20 @@ describe('Dynamic programming demos', () => {
   it('builds the empty prefix and final prefix rows for both string problems', () => {
     const lengths = board(dp['longest-common-subsequence']().at(-1)!);
     const costs = board(dp['edit-distance']().at(-1)!);
-    expect(lengths[1]).toEqual(['∅', 0, 0, 0, 0]);
+    expect(lengths[1]).toEqual(['ε', 0, 0, 0, 0]);
     expect(lengths.at(-1)).toEqual(['e', 0, 1, 2, 3]);
-    expect(costs[1]).toEqual(['∅', 0, 1, 2, 3, 4]);
+    expect(costs[1]).toEqual(['ε', 0, 1, 2, 3, 4]);
     expect(costs.at(-1)).toEqual(['t', 3, 2, 2, 1, 2]);
+  });
+
+  it('distinguishes matches and mismatches when marking prefix dependencies', () => {
+    const edits = dp['edit-distance']();
+    // The table includes a header and an empty prefix on each axis.
+    expect(edits[1].views[0]).toMatchObject({ active: [14], done: [7] }); // c = c
+    expect(edits[6].views[0]).toMatchObject({ active: [21], done: [15, 20, 14] }); // a ≠ u
+    expect(board(edits[6])[3]).toEqual(['a', 2, 1, 1, '·', '·']);
+    const lengths = dp['longest-common-subsequence']();
+    expect(lengths[5].views[0]).toMatchObject({ active: [18], done: [13, 17] }); // b ≠ c
   });
 });
 
@@ -78,7 +89,18 @@ describe('Greedy demos', () => {
   });
 
   it('takes a fraction of the lowest density item', () => {
-    const end = greedy['fractional-knapsack']().at(-1)!;
+    const steps = greedy['fractional-knapsack']();
+    expect(
+      board(steps[0])
+        .slice(1)
+        .map((item) => item[2]),
+    ).toEqual([4, 6, 5]);
+    expect(
+      board(steps[1])
+        .slice(1)
+        .map((item) => item[2]),
+    ).toEqual([6, 5, 4]);
+    const end = steps.at(-1)!;
     expect(board(end).at(-1)).toEqual([30, 120, 4, 20]);
     expect(cells(end, 1)).toEqual([0, 240]);
   });
@@ -130,5 +152,53 @@ describe('Backtracking demos', () => {
         if (start[r][c] !== '·') expect(digit).toEqual(start[r][c]);
       });
     });
+    for (let r = 0; r < 9; r += 3) {
+      for (let c = 0; c < 9; c += 3) {
+        const box = solved.slice(r, r + 3).flatMap((line) => line.slice(c, c + 3));
+        expect(box.sort().join('')).toEqual('123456789');
+      }
+    }
+  });
+});
+
+describe('Worked challenges and boundary cases in the playground', () => {
+  it.each([
+    ['fibonacci', '[0, 1, 2].map(fibonacci)', '[0,1,1]'],
+    ['climbing-stairs', '[0, 1, 2, 3].map(climb)', '[1,1,2,3]'],
+    ['house-robber', 'rob([5, 6, 5])', '10'],
+    ['coin-change', '[0, 7].map(target => coinChange([2, 4], target))', '[0,-1]'],
+    ['knapsack', 'knapsack([{ weight: 2, value: 3 }], 4)', '3'],
+    ['longest-increasing-subsequence', 'lis([2, 2, 2])', '1'],
+    ['longest-common-subsequence', "lcs('abc', 'bac')", '2'],
+    ['edit-distance', "[editDistance('ab', 'ba'), editDistance('', 'abc')]", '[2,3]'],
+    ['interval-scheduling', 'schedule([[3, 4], [1, 2], [2, 3]])', '[[1,2],[2,3],[3,4]]'],
+    ['huffman-coding', '[huffmanBits([7]), huffmanBits([1, 1, 1, 1])]', '[0,8]'],
+    ['jump-game', '[canJump([]), canJump([0]), canJump([3, 2, 1, 0, 4])]', '[false,true,false]'],
+    ['gas-station', 'gasStation([1, 2, 3], [2, 2, 3])', '-1'],
+    [
+      'fractional-knapsack',
+      'fractional([{weight: 30, value: 120}, {weight: 10, value: 60}, {weight: 20, value: 100}], 15)',
+      '85',
+    ],
+    ['assign-cookies', 'assignCookies([2, 2, 3], [1, 2, 3])', '2'],
+    ['subsets', 'subsets([])', '[[]]'],
+    ['permutations', 'new Set(permutations([1, 1, 2]).map(a => a.join())).size', '3'],
+    ['combination-sum', 'combinations([3, 2], 6)', '[[3,3],[2,2,2]]'],
+    ['n-queens', '[1, 2, 3, 4].map(queens)', '[1,0,0,2]'],
+    [
+      'word-search',
+      "['ABA', 'ABDA'].map(word => wordSearch([['A', 'B', 'C'], ['B', 'D', 'A']], word))",
+      '[false,true]',
+    ],
+  ])('checks %s', async (id, expression, expected) => {
+    expect(await runExample(id, expression)).toBe(expected);
+  });
+
+  it('solves the Sudoku challenge with one extra blank exactly as the demo predicts', async () => {
+    const steps = search.sudoku();
+    const puzzle = board(steps[0]).map((line) => line.map((value) => Number(value) || 0));
+    puzzle[0][2] = 0;
+    const sample = `(() => { const board = ${JSON.stringify(puzzle)}; return solve(board) && board; })()`;
+    expect(await runExample('sudoku', sample)).toBe(JSON.stringify(board(steps.at(-1)!)));
   });
 });

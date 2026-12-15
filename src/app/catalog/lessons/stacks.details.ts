@@ -4,7 +4,7 @@ import type { stacks } from './stacks';
 export const details = {
   'valid-parentheses': {
     intuition:
-      'Use a stack when nested scopes must close from the inside out. After any valid prefix, the top is the only closing bracket allowed next. A mismatch cannot be repaired by any later character.',
+      'Use a stack when nested scopes must close from the inside out. The top holds the only closing bracket allowed next. An empty stack means no closing bracket is allowed. A mismatch cannot be repaired by any later character.',
     analysis:
       'For n brackets the scan performs at most n pushes and pops combined, giving O(n) time. A prefix of n opening brackets fills the stack, so worst-case auxiliary space is O(n).',
     challenge:
@@ -123,7 +123,7 @@ export const details = {
       'Pop the outgoing stack to return the oldest item. Keep serving this stack until it empties.',
     ],
     example:
-      'Enqueue 1 and 2. The first dequeue transfers both items and returns 1. Enqueue 3. The next dequeue still returns 2 from the outgoing stack.',
+      'Enqueue 1 and 2. The first dequeue transfers both items and returns 1. Enqueue 3. The next dequeue still returns 2 from the outgoing stack. A final transfer returns 3, giving [1, 2, 3].',
     code: `class Queue<T> {
   private incoming: T[] = [];
   private outgoing: T[] = [];
@@ -224,7 +224,7 @@ export const details = {
   }
   return result;
 }`,
-    tip: 'Clarify whether an equal value counts. For the next greater or equal value, pop only strictly smaller candidates.',
+    tip: 'For the next greater or equal value, pop only strictly smaller candidates. If −1 can itself be an answer, use a distinct marker such as null for missing values.',
   },
   'daily-temperatures': {
     intuition:
@@ -327,7 +327,7 @@ export const details = {
     scenario:
       'Use n increasing heights. The final zero closes every bar and the stack reaches its largest possible depth.',
     steps: [
-      'Keep indices of bars in nondecreasing height order.',
+      'Assume nonnegative heights and unit widths. Keep indices of bars in nondecreasing height order.',
       'When a shorter bar arrives, pop taller bars. Each popped height can extend up to the position before the current bar.',
       'Use the new stack top as the left boundary, or −1 if empty. Multiply the height by the number of bars between the boundaries.',
       'Process an extra zero-height bar at the end to close all remaining positive heights.',
@@ -344,7 +344,7 @@ export const details = {
       const left = stack.at(-1) ?? -1;
       best = Math.max(best, height * (i - left - 1));
     }
-    stack.push(i);
+    if (i < heights.length) stack.push(i);
   }
   return best;
 }`,

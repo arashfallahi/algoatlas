@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { runExample } from '../../playground/example-testing';
 import { traces as graphs } from './graphs';
 import { traces as lists } from './linked-lists';
 import { traces as trees } from './trees';
@@ -50,12 +51,28 @@ describe('Graph traces', () => {
     const union = graphs['union-find']();
     expect(values(union[3], 'Parent')).toEqual([0, 0, 0, 2]);
     expect(values(union.at(-1)!, 'Parent')).toEqual([0, 0, 0, 0]);
+    for (const step of union) {
+      const parents = values(step, 'Parent');
+      expect(step.views[0]).toMatchObject({
+        kind: 'graph',
+        directed: true,
+        edges: parents.flatMap((p, i) => (i === p ? [] : [[i, p]])),
+      });
+    }
   });
   it('skips cycle edges and counts each spanning-tree edge once', () => {
     const mst = graphs.kruskal().at(-1)!;
     expect(values(mst, 'Tree edges')).toEqual(['AB', 'BC', 'CD']);
     expect(values(mst, 'Cost')).toEqual([8]);
-    expect(values(graphs.prim().at(-1)!, 'Tree cost')).toEqual([3]);
+    const prim = graphs.prim().at(-1)!;
+    expect(values(prim, 'Tree cost')).toEqual([3]);
+    expect(values(prim, 'A · B · C')).toEqual([0, 1, 2]);
+    expect(prim.views[0]).toMatchObject({
+      highlight: [
+        [0, 2],
+        [2, 1],
+      ],
+    });
   });
 });
 
@@ -71,6 +88,9 @@ describe('Tree traces', () => {
   it('retains the lower bound inherited from an ancestor', () => {
     const result = trees['validate-bst']().at(-1)!;
     expect(values(result, 'Low · High')).toEqual([10, 15]);
+    const tree = result.views[0];
+    if (tree.kind !== 'graph') throw new Error('Expected the invalid tree');
+    expect(tree.active.map((i) => tree.nodes[i][0])).toEqual([7]);
     expect(result.message).toContain('invalid');
     expect(values(trees['bst-lookup']().at(-1)!, 'Search path')).toEqual([10, 5, 7]);
   });
@@ -80,8 +100,8 @@ describe('Tree traces', () => {
     expect(frames.map((step) => values(step, 'Heap array'))).toContainEqual([2, 1, 6, 5]);
     expect(values(frames.at(-1)!, 'Heap array')).toEqual([1, 2, 6, 5]);
   });
-  it('computes subtree depths and propagates the first common ancestor to the root', () => {
-    expect(values(trees['tree-depth']().at(-1)!, 'Depths 1–5')).toEqual([3, 2, 1, 1, 1]);
+  it('computes subtree heights and propagates the first common ancestor to the root', () => {
+    expect(values(trees['tree-depth']().at(-1)!, 'Heights 1–5')).toEqual([3, 2, 1, 1, 1]);
     expect(values(trees['lowest-common-ancestor']().at(-1)!, 'Returns 1–5')).toEqual([
       2,
       2,
@@ -142,7 +162,61 @@ describe('Linked-list traces', () => {
     const frames = lists['lru-cache']();
     expect(values(frames[2], 'Keys')).toEqual([2, 1]);
     expect(values(frames[3], 'Keys')).toEqual([1, 2]);
+    const beforeEviction = frames.at(-3)!;
+    expect(values(beforeEviction, 'Keys')).toEqual([3, 1, 2]);
+    const list = beforeEviction.views[0];
+    if (list.kind !== 'graph') throw new Error('Expected a doubly linked list');
+    expect(list.active.map((i) => list.nodes[i][0])).toEqual([2]);
+    expect(frames.at(-2)!.views[0].active).toEqual([]);
     expect(values(frames.at(-1)!, 'Keys')).toEqual([3, 1]);
     expect(values(frames.at(-1)!, 'Values')).toEqual([30, 10]);
+  });
+});
+
+describe('Network playground edge cases', () => {
+  it('distinguishes reachable and unreachable negative cycles', async () => {
+    const result = await runExample(
+      'bellman-ford',
+      `[
+        bellmanFord(3, [[0, 1, 5], [0, 2, 8], [2, 1, -6], [1, 2, 1]], 0),
+        bellmanFord(3, [[2, 1, -6], [1, 2, 1]], 0)
+      ]`,
+    );
+    expect(JSON.parse(result)).toEqual([null, [0, 'Infinity', 'Infinity']]);
+    expect(await runExample('floyd-warshall', 'floydWarshall([[-1]])')).toBe('null');
+  });
+
+  it('rejects disconnected graphs for spanning trees and cycles in prerequisites', async () => {
+    expect(await runExample('prim', 'prim([[0, Infinity], [Infinity, 0]])')).toBe('null');
+    expect(await runExample('kruskal', 'kruskal(3, [[0, 1, 1]])')).toBe('null');
+    expect(await runExample('topological-sort', 'topologicalSort([[2], [2], [3], [0]])')).toBe(
+      'null',
+    );
+  });
+
+  it('checks strict ancestor bounds, even for a key equal to a grandparent', async () => {
+    const result = await runExample(
+      'validate-bst',
+      `[7, 10, 12].map(value => valid({
+        value: 10, left: null,
+        right: { value: 15, left: { value, left: null, right: null }, right: null }
+      }))`,
+    );
+    expect(JSON.parse(result)).toEqual([false, false, true]);
+  });
+
+  it('keeps the first head on ties and appends the remaining chain', async () => {
+    const result = await runExample(
+      'merge-sorted-lists',
+      `(() => {
+        const a = { value: 1, next: { value: 3, next: null } };
+        const b = { value: 1, next: { value: 2, next: null } };
+        const head = mergeLists(a, b);
+        const values = [];
+        for (let node = head; node; node = node.next) values.push(node.value);
+        return [head === a, head.next === b, values];
+      })()`,
+    );
+    expect(JSON.parse(result)).toEqual([true, true, [1, 1, 2, 3]]);
   });
 });

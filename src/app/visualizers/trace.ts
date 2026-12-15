@@ -16,6 +16,7 @@ interface Bars extends Marks {
   readonly label: string;
   readonly values: readonly number[];
   readonly gap?: number;
+  /** These indices exchange values in the following frame. */
   readonly swap?: readonly [number, number];
 }
 

@@ -170,51 +170,57 @@ export const traces = {
   },
 
   'expand-around-center'() {
-    const text = 'cbbd';
+    const text = [...'cbbd'];
     let best = 0,
       bestStart = 0;
     const show = (message: string, active: number[]) =>
       frame(
         message,
-        row('Text', [...text], active),
-        row('Longest palindrome', [...text.slice(bestStart, bestStart + best)]),
+        row('Text', text, active),
+        row('Longest palindrome', text.slice(bestStart, bestStart + best)),
       );
     const frames = [
       show('Find the longest palindrome. Try each letter and each gap as a center.', []),
     ];
-    for (let i = 0; i < text.length; i++) {
-      for (const start of [i, i + 1]) {
-        let left = i,
-          right = start;
-        while (left >= 0 && right < text.length) {
-          if (text[left] !== text[right]) {
-            frames.push(
-              show(`“${text[left]}” differs from “${text[right]}”. Stop expanding here.`, [
-                left,
-                right,
-              ]),
-            );
-            break;
-          }
-          const length = right - left + 1;
-          if (length > best) {
-            best = length;
-            bestStart = left;
-          }
+    function expand(left: number, right: number) {
+      if (right > left) {
+        frames.push(show(`Try “${text[left]}” as a single-letter center.`, [left]));
+      }
+      while (left > 0 && right < text.length) {
+        if (text[left - 1] !== text[right]) {
           frames.push(
-            show(
-              left === right
-                ? `Try “${text[left]}” as a single-letter center.`
-                : `The letters match across the gap. Expand beyond “${text.slice(left, right + 1)}”.`,
-              range(left, right + 1),
-            ),
+            show(`“${text[left - 1]}” differs from “${text[right]}”. Stop expanding here.`, [
+              left - 1,
+              right,
+            ]),
           );
-          left--;
-          right++;
+          break;
         }
+        left--;
+        right++;
+        frames.push(
+          show(
+            `The letters match. Expand beyond “${text.slice(left, right).join('')}”.`,
+            range(left, right),
+          ),
+        );
+      }
+      if (right - left > best) {
+        bestStart = left;
+        best = right - left;
+        frames.push(
+          show(
+            `Save the longer palindrome “${text.slice(left, right).join('')}”.`,
+            range(left, right),
+          ),
+        );
       }
     }
-    const match = text.slice(bestStart, bestStart + best);
+    for (let i = 0; i < text.length; i++) {
+      expand(i, i + 1);
+      expand(i + 1, i + 1);
+    }
+    const match = text.slice(bestStart, bestStart + best).join('');
     frames.push(
       show(
         `The longest palindrome is “${match}”, centered on the gap between the two b’s.`,
@@ -227,7 +233,7 @@ export const traces = {
   kmp() {
     const text = 'ababac',
       pattern = 'abac';
-    const prefix = Array<number>(pattern.length).fill(0);
+    const prefix = [0];
     const show = (
       message: string,
       textIndices: number[] = [],
@@ -238,7 +244,11 @@ export const traces = {
         message,
         row('Text', [...text], textIndices),
         row('Pattern', [...pattern], patternIndices),
-        row('Prefix lengths', prefix, lookup),
+        row(
+          'Prefix lengths',
+          Array.from(pattern, (_, i) => prefix[i] ?? '·'),
+          lookup,
+        ),
       );
     const frames = [
       show(
@@ -249,7 +259,18 @@ export const traces = {
       ),
     ];
     for (let i = 1, j = 0; i < pattern.length; i++) {
-      while (j > 0 && pattern[i] !== pattern[j]) j = prefix[j - 1];
+      while (j > 0 && pattern[i] !== pattern[j]) {
+        const lookup = j - 1;
+        frames.push(
+          show(
+            `“${pattern[i]}” differs from “${pattern[j]}”. Fall back to prefix[${lookup}] = ${prefix[lookup]} and retry.`,
+            [],
+            [j, i],
+            [lookup],
+          ),
+        );
+        j = prefix[lookup];
+      }
       if (pattern[i] === pattern[j]) j++;
       prefix[i] = j;
       const partial = pattern.slice(0, i + 1);
@@ -257,7 +278,7 @@ export const traces = {
         show(
           j
             ? `“${partial}” starts and ends with “${pattern.slice(0, j)}”. Save length ${j}.`
-            : `“${partial}” has no matching proper prefix and suffix. Save 0.`,
+            : `“${partial}” has no nonempty proper prefix that is also a suffix. Save 0.`,
           [],
           range(0, i + 1),
           [i],
@@ -269,11 +290,11 @@ export const traces = {
         const lookup = j - 1;
         j = prefix[lookup];
         frames.push(
-          show(
-            `“${text[i]}” differs from “${pattern[lookup + 1]}”. Keep “${pattern.slice(0, j)}” and retry the same text letter.`,
-            [i],
-            range(0, j),
-            [lookup],
+          frame(
+            `“${text[i]}” differs from “${pattern[lookup + 1]}”. Keep the suffix “${pattern.slice(0, j)}” and retry the same text letter.`,
+            row('Text', [...text], [i], range(i - j, i)),
+            row('Pattern', [...pattern], [lookup + 1], range(0, j)),
+            row('Prefix lengths', prefix, [lookup]),
           ),
         );
       }
@@ -315,17 +336,29 @@ export const traces = {
     for (let i = 0; i <= text.length - m; i++) {
       if (hash === target) {
         frames.push(show('The hashes agree. Compare the letters to rule out a collision.', i));
-        if (text.startsWith(pattern, i)) {
+        let j = 0;
+        while (j < m && text[i + j] === pattern[j]) {
+          frames.push(
+            frame(
+              `Text index ${i + j} matches pattern index ${j}. Both read “${text[i + j]}”.`,
+              row('Text', [...text], [i + j], range(i, i + j)),
+              row('Pattern', [...pattern], [j], range(0, j)),
+            ),
+          );
+          j++;
+        }
+        if (j === m) {
           frames.push(show(`All three letters match “${pattern}”. Return index ${i}.`, i));
           break;
         }
+        frames.push(show('The letters differ despite equal hashes. Reject this window.', i));
       }
       if (i + m === text.length) break;
       const out = (text.charCodeAt(i) * power) % mod;
       hash = ((hash - out + mod) * base + text.charCodeAt(i + m)) % mod;
       frames.push(
         show(
-          `The hashes differed. Remove “${text[i]}”, shift by one place and add “${text[i + m]}”.`,
+          `Remove “${text[i]}”, shift by one place and add “${text[i + m]}”. Compare the new hash.`,
           i + 1,
         ),
       );

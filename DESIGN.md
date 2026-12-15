@@ -30,6 +30,14 @@ Inter is the default typeface. Use JetBrains Mono for implementations, array lab
 - Topic diagrams use a pale dotted field and a single hue. They are decorative. Keep instructional text in the lesson. Interactive charts need a textual description, playback controls and visible values.
 - The demo uses a dark indigo field, violet bars and mint comparisons. Keep a swap indicator and text explanation so color is supplementary.
 
+## Diagram accuracy
+
+- Choose card illustrations that respect the algorithm’s assumptions. A min heap needs a minimum at the root, a cycle needs a return edge and a topological ordering needs directed dependencies. Keep the card data separate from lazy lesson code.
+- Give each walkthrough a fixed example. Keep the current values, caption and highlights in the same step. A swap arc identifies the two values that exchange places in the next frame. An insertion key held outside the array leaves a visible gap.
+- Draw bar heights in proportion to their values, including zero. Keep insertion indices aligned with their values and show an explicit end position when the array length is a valid result.
+- Preserve the row boundaries of grids in text descriptions. Describe the direction, weight and highlight of each graph edge. Point arrowheads at the destination and keep opposite links distinct.
+- Label reference curves separately from the lesson’s general time bound. Use a linear input axis when the markers fit and disclose logarithmic spacing when necessary. Keep all six measurements accessible with the slider. Draw the scaled reference only when a positive measurement provides a scale.
+
 ## Responsive and interaction checks
 
 The sidebar switches to a modal drawer at 990 px. Card columns follow the available content width, with two columns below 830 px and one below 590 px. Test at 320 px, tablet width, and desktop with the rail both open and closed. Check long titles and complexity expressions. Keep the document free of horizontal overflow.

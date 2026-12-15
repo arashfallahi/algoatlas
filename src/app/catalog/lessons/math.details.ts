@@ -6,7 +6,7 @@ export const details = {
     intuition:
       'Use the greatest common divisor to reduce fractions or find the largest equal piece size that divides two lengths. Subtracting a multiple of one input from the other preserves every common divisor in both directions. Each remainder shrinks the second input until zero leaves the answer in the first.',
     analysis:
-      'Let n be the larger absolute input. Within two remainder steps the smaller nonzero magnitude at least halves, giving O(log n) time for fixed-width arithmetic. Only two numbers and a temporary pair are live, so space is O(1).',
+      'Let n be the larger absolute input. If the remainder r exceeds half the current divisor b, the next remainder is b − r, less than half of b. So within two steps the divisor at least halves or reaches zero. This gives O(log n) time for fixed-width arithmetic and O(1) space for the pair and temporary values.',
     challenge:
       'Run gcd(0, −18) and gcd(−18, 0). Both should return 18. Trace why only the first order enters the loop.',
     sample: 'gcd(48, 18)',
@@ -52,7 +52,7 @@ export const details = {
     steps: [
       'Start with every integer from 2 through n marked as potentially prime.',
       'Visit each remaining prime p up to the square root of n.',
-      'Cross out multiples of p starting at p². Each smaller multiple has a smaller prime factor and was already crossed out.',
+      'Cross out multiples of p starting at p². Every composite multiple below p² has a smaller prime factor and was crossed out earlier.',
       'Collect the numbers still marked as prime.',
     ],
     example:
@@ -76,7 +76,7 @@ export const details = {
   },
   'fast-exponentiation': {
     intuition:
-      'Choose repeated squaring when a large exponent makes one multiplication per power expensive. The product times the current base raised to the remaining exponent always equals the requested power in exact arithmetic. Removing an odd factor before halving the exponent preserves that identity.',
+      'Choose repeated squaring when a large exponent makes one multiplication per power expensive. The product times the current base raised to the remaining exponent always equals the requested power in exact arithmetic. For an odd exponent, move one copy of the base into the product before squaring the base and halving the remaining even exponent.',
     analysis:
       'For a nonzero integer exponent n, each iteration removes one binary digit of |n|, giving O(log |n|) time. Exponent zero takes constant time. The iterative version keeps only the base, exponent and running product in O(1) space.',
     challenge:
@@ -84,7 +84,7 @@ export const details = {
     sample: 'power(3, 5)',
     benchmark: '(n: number) => () => power(1.00001, n)',
     sizes: [7, 31, 127, 511, 2047, 8191],
-    model: (n) => Math.log2(n),
+    model: (n) => Math.floor(Math.log2(n)) + 1,
     scenario:
       'Use a fixed base close to 1 and grow the exponent n. Each exponent has a binary representation of all ones.',
     steps: [

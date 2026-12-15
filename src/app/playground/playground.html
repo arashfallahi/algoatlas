@@ -80,7 +80,8 @@
         </div>
       </div>
       @if(busy() && runner.measurements().length){<p class="text-xs mb-2" role="status">Last run · updating…</p>}
-      <app-growth-chart [lesson]="details()" [bound]="lesson().time" [measurements]="runner.measurements()" [metric]="metric()"/>
+      <p class="mb-2">Lesson time bound <code>{{lesson().time}}</code></p>
+      <app-growth-chart [lesson]="details()" [measurements]="runner.measurements()" [metric]="metric()"/>
       @if(runner.benchmarkError()){
         <p role="alert" class="error mt-3">Benchmark · {{runner.benchmarkError()}}</p>
       }
@@ -88,7 +89,7 @@
       <details class="mt-3">
         <summary class="text-brand font-medium">How to read this chart</summary>
         <p class="mt-2">Steps count function entries and loop iterations in your implementation. Built-in operations can hide work. Runtime shows the median of three batches in microseconds per call, excluding input setup. Small timings can be noisy or round to zero.</p>
-        <p class="mt-2">The lesson model is scaled to the peak measurement to compare shapes. It describes the original code. Six measurements can show a trend, but cannot prove a new Big O bound.</p>
+        <p class="mt-2">The model describes the original lesson scenario, which can be easier than the worst case. When measurements have a positive peak, the dashed curve scales to that peak for shape comparison. Six measurements can show a trend, but cannot prove a new Big O bound.</p>
       </details>
     </div>
     <div class="panel mt-4 challenge">

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { runExample } from '../../playground/example-testing';
 import type { Frame } from '../trace';
 import { traces } from './math';
 
@@ -9,6 +10,17 @@ function cells(step: Frame, index: number) {
 }
 
 describe('Math demos', () => {
+  it('handles signed operands, a prime square, and negative and zero exponents', async () => {
+    expect(await runExample('euclidean-gcd', '[gcd(0,-18), gcd(-18,0), gcd(0,0)]')).toBe(
+      '[18,18,0]',
+    );
+    expect(await runExample('sieve-of-eratosthenes', 'primesThrough(49).at(-1)')).toBe('47');
+    expect(await runExample('prime-factorization', 'primeFactors(49)')).toBe('[7,7]');
+    expect(await runExample('fast-exponentiation', '[power(2,-5), power(2,0)]')).toBe(
+      '[0.03125,1]',
+    );
+  });
+
   it('passes the divisor and remainder into each new Euclidean pair', () => {
     const end = traces['euclidean-gcd']().at(-1)!;
     expect(cells(end, 0)).toEqual([48, 18, 12, 6]);
@@ -45,6 +57,18 @@ describe('Math demos', () => {
 });
 
 describe('Binary demos', () => {
+  it('handles the high bit and the unsigned word boundary in the displayed code', async () => {
+    expect(
+      await runExample('count-set-bits', '[0, 0x80000000, 0xffffffff].map(countSetBits)'),
+    ).toBe('[0,1,32]');
+    expect(await runExample('power-of-two', '[0, 1, 2 ** 31, 2 ** 32].map(isPowerOfTwo)')).toBe(
+      '[false,true,true,false]',
+    );
+    expect(await runExample('reverse-bits', '[reverseBits(1), reverseBits(2 ** 31)]')).toBe(
+      '[2147483648,1]',
+    );
+  });
+
   it('clears exactly the rightmost one on each pass', () => {
     const steps = traces['count-set-bits']();
     expect(cells(steps[2], 2)).toEqual([1, 0, 0, 0]);

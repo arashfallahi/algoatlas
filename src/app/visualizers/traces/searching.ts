@@ -99,7 +99,7 @@ function insertionPoint(upper: boolean) {
   const show = (message: string, active: number[] = []) =>
     frame(
       message,
-      bars('Sorted values', values, active),
+      row('Sorted values and end position', [...values, 'end'], active),
       row(
         'Possible insertion indices',
         positions.map((i) => (i >= lo && i <= hi ? i : '·')),
@@ -228,6 +228,10 @@ function firstFeasible() {
       row('Tested squares', squares, active),
     );
   const frames = [show('Find the smallest number from 1 to 8 whose square reaches 20.')];
+  squares[hi - 1] = hi * hi;
+  frames.push(
+    show(`${hi}² = ${hi * hi} ≥ 20. The upper bound passes, so a solution exists.`, [hi - 1]),
+  );
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2);
     const square = mid * mid;
@@ -278,7 +282,9 @@ function quickselect() {
         ),
       );
     frames.push(
-      show(`Choose ${pivot} as the pivot. Group smaller, equal and larger values.`, [index]),
+      show(`This run picks ${pivot} as the pivot. Group smaller, equal and larger values.`, [
+        index,
+      ]),
     );
     let left = lo,
       i = lo,

@@ -45,7 +45,8 @@ export const math = [
     id: 'power-of-two',
     title: 'Power of Two',
     difficulty: 'Easy',
-    summary: 'Recognize a positive power of two by checking for exactly one set bit.',
+    summary:
+      'Test whether an unsigned 32-bit integer is a power of two by checking for exactly one set bit.',
     time: 'O(1)',
     space: 'O(1)',
   },

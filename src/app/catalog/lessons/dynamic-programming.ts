@@ -53,7 +53,7 @@ export const dynamicProgramming = [
     id: 'longest-common-subsequence',
     title: 'Longest Common Subsequence',
     difficulty: 'Medium',
-    summary: 'Find the longest sequence shared by two strings while allowing skipped characters.',
+    summary: 'Find the length of the longest subsequence shared by two strings.',
     time: 'O(m × n)',
     space: 'O(n)',
   },

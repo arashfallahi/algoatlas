@@ -35,8 +35,8 @@ export const details = {
     analysis:
       'With n stairs, each stair above the first costs one addition, giving O(n) time. Retaining only the last two counts uses O(1) space with fixed-width arithmetic. Very large counts can exceed the exact integer range of Number.',
     challenge:
-      'Change the input to 4. List the routes ending in a one-step move and those ending in a two-step move. Their counts should be 3 and 2, giving 5.',
-    sample: `climb(3)`,
+      'Change the input to 3. List the routes ending in a one-step move and those ending in a two-step move. Their counts should be 2 and 1, giving 3.',
+    sample: `climb(4)`,
     benchmark: `(n: number) => () => climb(n)`,
     sizes: [8, 16, 24, 32, 40, 48],
     scenario:
@@ -48,7 +48,7 @@ export const details = {
       'Add the two counts and carry just the latest pair forward.',
     ],
     example:
-      'For 3 stairs, the sequences are [1, 1, 1], [1, 2] and [2, 1]. The count is 2 + 1 = 3.',
+      'For 4 stairs, the routes are [1, 1, 1, 1], [1, 1, 2], [1, 2, 1], [2, 1, 1] and [2, 2]. Three end in a single step and two in a double step, giving 5.',
     code: `function climb(n: number): number {
   let previous = 1;
   let current = 1;
@@ -170,7 +170,7 @@ function knapsack(items: Item[], capacity: number): number {
     intuition:
       'Use this technique when a sequence can skip elements but must remain strictly increasing. Among equal-length subsequences, a smaller final value accepts every extension a larger one could. Keeping the smallest tail at each length preserves future possibilities, and their sorted order permits binary search.',
     analysis:
-      'For n inputs, each binary search explores at most n tails in O(log n) time, giving O(n log n) total time. A strictly increasing input retains n tails and takes O(n) auxiliary space. A decreasing input keeps only one tail.',
+      'For each of n values, binary search halves a range of at most n tails until it finds the insertion point. This takes O(log n) comparisons per value and O(n log n) time overall. A strictly increasing input retains n tails and takes O(n) auxiliary space. A decreasing input keeps only one tail.',
     challenge:
       'Run [2, 2, 2] and expect length 1. Change the comparison from < to <= and predict the result for a nondecreasing subsequence.',
     sample: `lis([4, 1, 5, 2, 3])`,
@@ -253,7 +253,7 @@ function knapsack(items: Item[], capacity: number): number {
       'For positive string lengths m and n, each of m × n cells compares a constant number of alternatives, giving O(m × n) time. Two rows of length n + 1 use O(n) auxiliary space. This implementation counts UTF-16 code units and assigns each edit unit cost.',
     challenge:
       'Try “ab” and “ba”. Expect 2 because exchanging two adjacent characters is not one of the allowed edits. Then try the empty string and “abc” and expect 3.',
-    sample: `editDistance('kitten', 'sitting')`,
+    sample: `editDistance('cat', 'cuts')`,
     benchmark: `(n: number) => {
   const a = 'ab'.repeat(n / 2);
   const b = 'ba'.repeat(n / 2);
@@ -270,7 +270,7 @@ function knapsack(items: Item[], capacity: number): number {
       'Read the last cell after processing all source characters.',
     ],
     example:
-      'To change “kitten” into “sitting”, replace k with s, replace e with i, then insert g. The distance is 3.',
+      'Change “cat” to “cut” by replacing a with u, then append s to get “cuts”. A single insertion cannot remove the a, so the distance is 2.',
     code: `function editDistance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {

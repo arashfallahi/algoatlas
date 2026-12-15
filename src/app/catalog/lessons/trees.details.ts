@@ -1,6 +1,21 @@
 import type { LessonDetails } from '../lesson';
 import type { trees } from './trees';
 
+// Keep all four playground traversals on the tree shown in the walkthroughs.
+const traversalTree = `{
+  value: 4,
+  left: {
+    value: 2,
+    left: { value: 1, left: null, right: null },
+    right: { value: 3, left: null, right: null },
+  },
+  right: {
+    value: 6,
+    left: { value: 5, left: null, right: null },
+    right: { value: 7, left: null, right: null },
+  },
+}`;
+
 export const details = {
   'preorder-traversal': {
     intuition:
@@ -8,8 +23,8 @@ export const details = {
     analysis:
       'Each of n nodes enters and leaves the stack once, so time is O(n). Pending siblings along a root-to-leaf path occupy O(h) space for height h. The result holds n additional values.',
     challenge:
-      'Swap the two push statements. The sample should now visit [4, 6, 2, 1]. Explain why the parent still comes first.',
-    sample: `preorder({ value: 4, left: { value: 2, left: { value: 1, left: null, right: null }, right: null }, right: { value: 6, left: null, right: null } })`,
+      'Swap the two push statements. The sample should now visit [4, 6, 7, 5, 2, 3, 1]. Explain why each parent still comes first.',
+    sample: `preorder(${traversalTree})`,
     benchmark: `(n: number) => {
   function build(i: number): Tree | null {
     if (i >= n) return null;
@@ -29,7 +44,7 @@ export const details = {
       'Repeat until the stack is empty.',
     ],
     example:
-      'Root 4 has children 2 and 6, and 2 has a left child 1. Visit 4, push 6 then 2, and explore 2 and 1 before 6. The result is [4, 2, 1, 6].',
+      'Visit 4 and push 6 then 2. Popping 2 reveals its children 1 and 3. Visit both before 6 and its children 5 and 7. The result is [4, 2, 1, 3, 6, 5, 7].',
     code: `type Tree = { value: number; left: Tree | null; right: Tree | null };
 
 function preorder(root: Tree | null): number[] {
@@ -51,8 +66,8 @@ function preorder(root: Tree | null): number[] {
     analysis:
       'The nested loops together push and pop each of n nodes once, giving O(n) time. A stack of at most h nodes follows the tree height h. Collecting all values adds O(n) output space.',
     challenge:
-      'Give node 2 a right child 3. Predict when the stack releases 4, then check for [2, 3, 4, 6].',
-    sample: `inorder({ value: 4, left: { value: 2, left: null, right: null }, right: { value: 6, left: null, right: null } })`,
+      'Remove the right child of node 2 by setting its right link to null. Predict when the stack releases 4, then check for [1, 2, 4, 5, 6, 7].',
+    sample: `inorder(${traversalTree})`,
     benchmark: `(n: number) => {
   function build(i: number): Tree | null {
     if (i >= n) return null;
@@ -71,7 +86,7 @@ function preorder(root: Tree | null): number[] {
       'Move to its right child. Repeat until both the stack and the current path are empty.',
     ],
     example:
-      'For root 4 with children 2 and 6, push 4 and 2. Visit 2, pop 4, then visit 6. The result is [2, 4, 6].',
+      'Push 4, 2 and 1. Pop 1, then 2. Visit 3 on the right of 2 before popping 4. The right subtree of 4 adds 5, 6 and 7, yielding [1, 2, 3, 4, 5, 6, 7].',
     code: `type Tree = { value: number; left: Tree | null; right: Tree | null };
 
 function inorder(node: Tree | null): number[] {
@@ -96,8 +111,8 @@ function inorder(node: Tree | null): number[] {
     analysis:
       'Each of n nodes runs one visit with constant work outside the recursive calls, giving O(n) total time. The longest active call chain has tree height h, so auxiliary space is O(h), plus n output values.',
     challenge:
-      'Visit the right child before the left. The sample should yield [6, 1, 2, 4]. Check that every parent still follows its children.',
-    sample: `postorder({ value: 4, left: { value: 2, left: { value: 1, left: null, right: null }, right: null }, right: { value: 6, left: null, right: null } })`,
+      'Visit the right child before the left. The sample should yield [7, 5, 6, 3, 1, 2, 4]. Check that every parent still follows its children.',
+    sample: `postorder(${traversalTree})`,
     benchmark: `(n: number) => {
   function build(i: number): Tree | null {
     if (i >= n) return null;
@@ -116,7 +131,7 @@ function inorder(node: Tree | null): number[] {
       'Record the current node only after both recursive calls return.',
     ],
     example:
-      'Root 4 has children 2 and 6, and 2 has a left child 1. Finish 1 before 2, visit 6, then record 4. The result is [1, 2, 6, 4].',
+      'Finish 1 and 3 before their parent 2. Then finish 5 and 7 before 6. Both subtrees are complete, so record 4 last. The result is [1, 3, 2, 5, 7, 6, 4].',
     code: `type Tree = { value: number; left: Tree | null; right: Tree | null };
 
 function postorder(root: Tree | null): number[] {
@@ -138,8 +153,8 @@ function postorder(root: Tree | null): number[] {
     analysis:
       'Mapping values and collecting children each touch all n nodes once, for O(n) time. The two adjacent rows together hold at most twice the maximum width w, giving O(w) auxiliary space. The returned rows contain n values.',
     challenge:
-      'Add a left child 4 to node 3. Even though 4 is smaller than 5, the final row should be [5, 4]. Which parents determine that order?',
-    sample: `levels({ value: 1, left: { value: 2, left: null, right: { value: 5, left: null, right: null } }, right: { value: 3, left: null, right: null } })`,
+      'Swap the values 3 and 5 in the sample tree. The final row should be [1, 5, 3, 7]. Which parents determine that order?',
+    sample: `levels(${traversalTree})`,
     benchmark: `(n: number) => {
   function build(i: number): Tree | null {
     if (i >= n) return null;
@@ -158,7 +173,7 @@ function postorder(root: Tree | null): number[] {
       'Collect each node’s children in a separate list and use it as the next level.',
     ],
     example:
-      'Root 1 has children 2 and 3. If 2 has a right child 5, the three levels are [[1], [2, 3], [5]].',
+      'Root 4 has children 2 and 6. Read the children of 2 before the children of 6. The result is [[4], [2, 6], [1, 3, 5, 7]].',
     code: `type Tree = { value: number; left: Tree | null; right: Tree | null };
 
 function levels(root: Tree | null): number[][] {
@@ -179,12 +194,20 @@ function levels(root: Tree | null): number[][] {
   },
   'tree-depth': {
     intuition:
-      'Use depth to find the longest downward path when every edge has the same cost. A path from a node to a leaf continues through exactly one child. Choosing the deeper child and counting the current node therefore gives the best possible path from that node.',
+      'Count nodes along the longest path from the root to a leaf. Each recursive call computes the height of its subtree. A leaf contributes one node. At an internal node, choose the taller child subtree and add one for the current node.',
     analysis:
       'Every one of the n nodes combines two depths in constant time, giving O(n) time. A path of height h keeps O(h) calls active. A balanced tree needs logarithmic stack space, while a chain needs linear stack space.',
     challenge:
       'Compare depth(null), a single leaf and a chain of three nodes. Expect 0, 1 and 3 because this implementation counts nodes.',
-    sample: `depth({ value: 1, left: { value: 2, left: null, right: null }, right: { value: 3, left: { value: 4, left: { value: 5, left: null, right: null }, right: null }, right: null } })`,
+    sample: `depth({
+  value: 1,
+  left: {
+    value: 2,
+    left: { value: 4, left: null, right: null },
+    right: { value: 5, left: null, right: null },
+  },
+  right: { value: 3, left: null, right: null },
+})`,
     benchmark: `(n: number) => {
   function build(i: number): Tree | null {
     if (i >= n) return null;
@@ -203,7 +226,7 @@ function levels(root: Tree | null): number[][] {
       'Take the larger result and add one for the current node.',
     ],
     example:
-      'A leaf has depth 1. A root above a leaf and a subtree of depth 3 has depth 1 + max(1, 3) = 4.',
+      'Leaves 4 and 5 give their parent 2 a subtree height of 2. The other child of the root, 3, is a leaf. The maximum depth is 1 + max(2, 1) = 3 nodes along 1 → 2 → 4 or 1 → 2 → 5.',
     code: `type Tree = { value: number; left: Tree | null; right: Tree | null };
 
 function depth(node: Tree | null): number {
@@ -219,7 +242,15 @@ function depth(node: Tree | null): number {
       'A search descends at most h nodes, where h is the tree height. That costs O(h) time, ranging from logarithmic on a balanced tree to linear on a chain. A single moving node reference needs O(1) auxiliary space.',
     challenge:
       'Replace 7 with 6 as the target. Trace the comparisons at 10, 5 and 7 before the lookup returns null.',
-    sample: `lookup({ value: 10, left: { value: 5, left: null, right: { value: 7, left: null, right: null } }, right: null }, 7)`,
+    sample: `lookup({
+  value: 10,
+  left: {
+    value: 5,
+    left: { value: 2, left: null, right: null },
+    right: { value: 7, left: null, right: null },
+  },
+  right: { value: 15, left: null, right: null },
+}, 7)`,
     benchmark: `(n: number) => {
   let root: Tree | null = null;
   for (let i = n - 1; i >= 0; i--) {
@@ -257,7 +288,19 @@ function lookup(node: Tree | null, target: number): Tree | null {
       'A valid tree requires checking every one of n keys, so worst-case time is O(n). A violation can end the search early. Each call saves two bounds and a node reference, using O(h) stack space for height h.',
     challenge:
       'Change the misplaced 7 to 12 and expect true. Then try 10 and expect false because equality with an ancestor violates the strict bound.',
-    sample: `valid({ value: 10, left: null, right: { value: 15, left: { value: 7, left: null, right: null }, right: null } })`,
+    sample: `valid({
+  value: 10,
+  left: {
+    value: 5,
+    left: { value: 2, left: null, right: null },
+    right: { value: 8, left: null, right: null },
+  },
+  right: {
+    value: 15,
+    left: { value: 7, left: null, right: null },
+    right: { value: 20, left: null, right: null },
+  },
+})`,
     benchmark: `(n: number) => {
   function build(lo: number, hi: number): Tree | null {
     if (lo >= hi) return null;
@@ -290,7 +333,7 @@ function valid(node: Tree | null, low = -Infinity, high = Infinity): boolean {
   },
   'lowest-common-ancestor': {
     intuition:
-      'Choose this search to find the nearest shared parent in an unordered hierarchy where both targets exist. A subtree with one target reports it upward. The first node with a match on each side joins the two paths. If one target contains the other, that target is already the answer.',
+      'Choose this search to find the lowest shared ancestor in an unordered tree where both targets exist. A subtree with one target reports it upward. The first node with a match on each side joins the two paths. If one target is an ancestor of the other, that target is already the answer.',
     analysis:
       'Searching both branches can visit all n nodes once, for O(n) time. Each call keeps a constant number of references, so the active path uses O(h) space for tree height h.',
     challenge:
@@ -299,7 +342,8 @@ function valid(node: Tree | null, low = -Infinity, high = Infinity): boolean {
   const a = { value: 4, left: null, right: null };
   const b = { value: 5, left: null, right: null };
   const parent = { value: 2, left: a, right: b };
-  return lca({ value: 1, left: parent, right: null }, a, b)?.value;
+  const sibling = { value: 3, left: null, right: null };
+  return lca({ value: 1, left: parent, right: sibling }, a, b)?.value;
 })()`,
     benchmark: `(n: number) => {
   const nodes = Array.from({ length: n }, (_, i): Tree => ({ value: i, left: null, right: null }));
@@ -329,7 +373,7 @@ function lca(node: Tree | null, a: Tree, b: Tree): Tree | null {
   const right = lca(node.right, a, b);
   return left && right ? node : left ?? right;
 }`,
-    tip: 'Both targets must exist. Compare node references so duplicate values do not create false matches. The stack depth is the height h.',
+    tip: 'Both targets must exist. Compare node references so duplicate values do not create false matches. The call stack uses O(h) space for a tree of height h.',
   },
   'heap-insertion': {
     intuition:

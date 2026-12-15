@@ -11,18 +11,18 @@ function layout(view: View) {
     active: view.active.includes(i),
     done: view.done.includes(i),
   }));
-  const description =
-    view.label +
-    '. ' +
-    (cells.length
-      ? cells
-          .map(
-            ({ value, active, done }, i) =>
-              (view.kind === 'bars' && i === view.gap ? 'gap' : value) +
-              (active ? ' active' : done ? ' marked' : ''),
-          )
-          .join(', ')
-      : 'Empty');
+  const labels = cells.map(
+    ({ value, active, done }, i) =>
+      (view.kind === 'bars' && i === view.gap ? 'gap' : value) +
+      (active ? ' active' : done ? ' marked' : ''),
+  );
+  const content =
+    view.kind === 'grid'
+      ? view.values
+          .map((_, i) => `Row ${i + 1}. ${labels.slice(i * columns, (i + 1) * columns).join(', ')}`)
+          .join('. ')
+      : labels.join(', ');
+  const description = view.label + '. ' + (content || 'Empty');
   if (view.kind === 'bars') {
     const max = Math.max(1, ...view.values);
     const swap = view.swap;
@@ -30,14 +30,14 @@ function layout(view: View) {
       ...cell,
       // Preserve element identity during swaps, including duplicate values.
       key: cell.value + '-' + values.slice(0, i).filter((n) => n === cell.value).length,
-      height: 7 + (Number(cell.value) * 93) / max,
+      height: (Number(cell.value) * 100) / max,
       gap: i === view.gap,
     }));
     return {
       kind: view.kind,
       columns,
       series,
-      description,
+      description: swap ? `${description}. Swap indices ${swap[0]} and ${swap[1]}.` : description,
       label: view.label,
       start: swap && ((Math.min(...swap) + 0.5) * 100) / columns,
       span: swap && (Math.abs(swap[1] - swap[0]) * 100) / columns,

@@ -322,7 +322,7 @@ export const traces = {
           ),
         );
       }
-      if (current) {
+      if (i < heights.length - 1) {
         stack.push(i);
         frames.push(show(`Push index ${i}. Height ${current} can still extend to the right.`, [i]));
       }

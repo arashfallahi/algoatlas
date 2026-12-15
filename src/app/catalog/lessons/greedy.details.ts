@@ -22,7 +22,7 @@ export const details = {
       'Sort n meetings with shuffled start times and durations between one and four units, then scan the whole list.',
     model: (n) => n * Math.log2(n),
     steps: [
-      'Sort the meetings by increasing finish time.',
+      'Use meetings with start < end. Sort them by increasing finish time.',
       'Choose the earliest finishing meeting available.',
       'Skip meetings that start before the last chosen one ends. Keep every compatible meeting in order.',
     ],
@@ -105,7 +105,7 @@ function schedule(meetings: Meeting[]): Meeting[] {
       'An array of n unit jumps forces the reachable prefix to grow one position at a time, approaching the worst-case scan.',
     model: (n) => n,
     steps: [
-      'Start with index zero as the farthest reachable position.',
+      'Use nonnegative integer jump limits. An empty array has no destination and returns false. Otherwise start at index zero.',
       'If the next index exceeds that limit, no previous jump can reach it.',
       'Otherwise extend the limit with the current index plus its jump length.',
       'Stop once the limit reaches or passes the final index.',
@@ -141,10 +141,10 @@ function schedule(meetings: Meeting[]): Meeting[] {
       'An even number n of stations alternates fuel deficits and surpluses of one unit. The function always scans the full route.',
     model: (n) => n,
     steps: [
-      'Track total fuel surplus over the whole route and the running surplus since the current start.',
+      'Start with an empty tank. Track total fuel surplus over the whole route and the running surplus since the current start.',
       'At each station add the fuel received and subtract the cost to reach the next station.',
       'When the running surplus becomes negative, discard this start and every station through the current one.',
-      'Return the next candidate if total fuel covers total cost.',
+      'Return the surviving candidate if there is at least one station and total fuel covers total cost. Otherwise return −1.',
     ],
     example:
       'For fuel [1, 2, 3] and costs [2, 2, 2], starting at index 0 fails. Starting at 1 gives running balances 0, 1 and 0, completing the trip.',
@@ -171,8 +171,8 @@ function schedule(meetings: Meeting[]): Meeting[] {
     analysis:
       'Computing each density comparison costs constant time. Sorting n items takes O(n log n) with a comparison sort and the subsequent scan visits at most n items. Copying the list uses O(n) auxiliary space even when the first item fills the capacity.',
     challenge:
-      'Reduce the sample capacity to 15. Take all 10 units of the first item and 5 units of the second, giving value 60 + 25 = 85.',
-    sample: `fractional([{ weight: 10, value: 60 }, { weight: 20, value: 100 }, { weight: 30, value: 120 }], 50)`,
+      'Reduce the sample capacity to 15. Take all 10 units worth 6 each and 5 units worth 5 each, giving value 60 + 25 = 85.',
+    sample: `fractional([{ weight: 30, value: 120 }, { weight: 10, value: 60 }, { weight: 20, value: 100 }], 50)`,
     benchmark: `(n: number) => {
   const items = Array.from({ length: n }, (_, i) => ({
     weight: 2, value: (i * 73) % n + 1
@@ -181,7 +181,7 @@ function schedule(meetings: Meeting[]): Meeting[] {
 }`,
     sizes: [16, 32, 64, 128, 256, 512],
     scenario:
-      'There are n items of weight 2 with shuffled values. Capacity n + 1 makes the final item partially used after sorting.',
+      'There are n items of weight 2 with shuffled values. For these even sizes, capacity n + 1 fits n / 2 whole items and half of the next item after sorting.',
     model: (n) => n * Math.log2(n),
     steps: [
       'Compute each item’s value per unit of weight.',
@@ -189,7 +189,7 @@ function schedule(meetings: Meeting[]): Meeting[] {
       'Take as much of each item as possible until the capacity is full or all items are used.',
     ],
     example:
-      'With (weight, value) pairs (10, 60), (20, 100), (30, 120) and capacity 50, take the first two items and two thirds of the last. The value is 240.',
+      'With (weight, value) pairs (30, 120), (10, 60), (20, 100) and capacity 50, take 10 units at 6 each, 20 at 5 and 20 at 4. The value is 60 + 100 + 80 = 240.',
     code: `type Item = { weight: number; value: number };
 
 function fractional(items: Item[], capacity: number): number {
@@ -204,7 +204,7 @@ function fractional(items: Item[], capacity: number): number {
   }
   return value;
 }`,
-    tip: 'Assume positive weights and nonnegative values. The proof relies on exchanging equal portions of weight. Indivisible items require a different strategy such as 0/1 knapsack.',
+    tip: 'Assume positive weights, nonnegative values and nonnegative capacity. The proof relies on exchanging equal portions of weight. Indivisible items require a different strategy such as 0/1 knapsack.',
   },
   'assign-cookies': {
     intuition:

@@ -52,7 +52,13 @@ describe('Array walkthroughs', () => {
 
   it('reverses the whole array before restoring both groups', () => {
     const frames = arrays['rotate-array']();
-    expect(frames[2].views[0]).toMatchObject({ values: [5, 4, 3, 2, 1] });
+    expect(frames.slice(1, -1).map((f) => f.views[0])).toMatchObject([
+      { swap: [0, 4] },
+      { swap: [1, 3] },
+      { swap: [0, 1] },
+      { swap: [2, 4] },
+    ]);
+    expect(frames[3].views[0]).toMatchObject({ values: [5, 4, 3, 2, 1] });
     expect(frames.at(-1)?.views[0]).toMatchObject({ values: [4, 5, 1, 2, 3] });
   });
 
@@ -95,7 +101,19 @@ describe('String walkthroughs', () => {
 
   it('uses the KMP prefix table to retry the same text position', () => {
     const frames = strings.kmp();
-    expect(frames.some((f) => f.views[0].active[0] === 3 && f.views[2].active[0] === 2)).toBe(true);
+    expect(frames[0].views[2]).toMatchObject({ values: [0, '·', '·', '·'] });
+    expect(frames[3].views).toMatchObject([
+      { active: [] },
+      { active: [1, 3] },
+      { values: [0, 0, 1, '·'], active: [0] },
+    ]);
+    const mismatch = frames.findIndex((f) => f.views[0].active[0] === 3);
+    expect(frames[mismatch].views).toMatchObject([
+      { active: [3], done: [2] },
+      { active: [3], done: [0] },
+      { active: [2] },
+    ]);
+    expect(frames[mismatch + 1].views[0].active).toEqual([2, 3]);
     expect(frames.at(-1)?.views).toMatchObject([
       { active: [2, 3, 4, 5] },
       { active: [0, 1, 2, 3] },
@@ -112,6 +130,20 @@ describe('String walkthroughs', () => {
         label: expect.stringContaining(String(expected)),
       });
     }
+    expect(frames.slice(-4, -1).map((f) => f.views)).toMatchObject([
+      [
+        { active: [3], done: [] },
+        { active: [0], done: [] },
+      ],
+      [
+        { active: [4], done: [3] },
+        { active: [1], done: [0] },
+      ],
+      [
+        { active: [5], done: [3, 4] },
+        { active: [2], done: [0, 1] },
+      ],
+    ]);
     expect(frames.at(-1)?.views[0].active).toEqual([3, 4, 5]);
   });
 });
@@ -147,6 +179,7 @@ describe('Stack and queue walkthroughs', () => {
   it('selects both bars under the maximal histogram rectangle', () => {
     const result = stacks['largest-histogram-rectangle']().at(-1);
     expect(result?.views[0].active).toEqual([2, 3]);
+    expect(result?.views[1]).toMatchObject({ values: [] });
     expect(result?.views[2]).toMatchObject({ values: [10] });
   });
 

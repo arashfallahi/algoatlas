@@ -11,10 +11,67 @@
       <rect class="fill" [attr.x]="24 + i * 29" y="69" width="26" height="24" rx="5" />
       <text class="white" [attr.x]="37 + i * 29" y="86">{{ v }}</text>
     }
+  } @else if (item.id === 'counting-sort' || item.id === 'radix-sort') {
+    @let counts = item.id === 'counting-sort';
+    @let labels = counts ? ['Key', 'Count'] : ['Input', 'Ones pass'];
+    @for (
+      line of counts
+        ? [
+            [-1, 0, 1, 2],
+            [1, 1, 0, 2],
+          ]
+        : [
+            [21, 12, 11],
+            [21, 11, 12],
+          ];
+      track $index;
+      let r = $index
+    ) {
+      <text [attr.x]="counts ? 38 : 45" [attr.y]="36 + r * 38">{{ labels[r] }}</text>
+      @for (n of line; track $index; let i = $index) {
+        @let x = (counts ? 72 : 93) + 32 * i;
+        <rect
+          [attr.x]="x"
+          [attr.y]="18 + r * 38"
+          width="28"
+          height="27"
+          rx="5"
+          [class.pale]="r === 1"
+        />
+        <text [attr.x]="x + 14" [attr.y]="36 + r * 38">{{ n }}</text>
+      }
+    }
+  } @else if (item.id === 'trie-insertion') {
+    <path d="M25 50H126L182 20M126 50L182 80" />
+    @for (ch of ['ε', 'c', 'a', 'r', 't']; track ch; let i = $index) {
+      @let x = [25, 75, 126, 182, 182][i];
+      @let y = [50, 50, 50, 20, 80][i];
+      <circle [attr.cx]="x" [attr.cy]="y" r="13" [class.pale]="i >= 3" />
+      <text [attr.x]="x" [attr.y]="y + 4">{{ ch }}</text>
+    }
+  } @else if (searchRow(); as search) {
+    @let step = search.values.length === 8 ? 26 : 30;
+    @let origin = 110 - ((search.values.length - 1) * step) / 2;
+    @for (v of search.values; track $index; let i = $index) {
+      @let x = origin + i * step;
+      <rect
+        [attr.x]="x - 11.5"
+        y="35"
+        rx="5"
+        width="23"
+        height="30"
+        [class.pale]="i === search.focus"
+      />
+      <text [attr.x]="x" y="55">{{ v }}</text>
+    }
+    <path
+      [attr.transform]="'translate(' + (origin + search.focus * step) + ' 0)'"
+      d="M0 10V28M-6 22L0 28 6 22 M-10 73V77H10V73"
+    />
   } @else {
-    @switch (item.topic.id) {
+    @switch (item.id === 'heap-sort' ? 'trees' : item.topic.id) {
       @case ('sorting') {
-        @for (value of [3, 6, 4, 8, 2, 7, 5, 9]; track value; let i = $index) {
+        @for (value of [1, 2, 3, 8, 4, 7, 5, 6]; track value; let i = $index) {
           <rect
             [attr.x]="17 + i * 24"
             [attr.y]="88 - value * 8"
@@ -28,31 +85,49 @@
         <path d="M97 17Q109 -1 121 17M115 15L121 17 122 11" />
       }
       @case ('graphs') {
-        <path d="M110 19L65 50 28 81M65 50L99 81M110 19L155 50 192 81M155 50L127 81M99 81H127" />
-        @for (
-          point of [
-            [110, 19],
-            [65, 50],
-            [155, 50],
-            [28, 81],
-            [99, 81],
-            [127, 81],
-            [192, 81],
-          ];
-          track $index
-        ) {
-          <circle
-            [attr.cx]="point[0]"
-            [attr.cy]="point[1]"
-            r="10.5"
-            [class.fill]="$index === 0"
-            [class.pale]="$index === 1 || $index === 2"
+        @if (item.id === 'topological-sort') {
+          <path
+            d="M37 18L96 44M92 37L96 44 88 46 M37 82L96 56M88 54L96 56 92 63 M110 50H169M162 45L169 50 162 55"
           />
+          @for (job of ['A', 'B', 'C', 'D']; track job; let i = $index) {
+            @let x = [37, 37, 110, 184][i];
+            @let y = [18, 82, 50, 50][i];
+            <circle [attr.cx]="x" [attr.cy]="y" r="13" [class.pale]="i < 2" />
+            <text [attr.x]="x" [attr.y]="y + 4">{{ job }}</text>
+          }
+        } @else {
+          <path d="M110 19L65 50 28 81M65 50L99 81M110 19L155 50 192 81M155 50L127 81M99 81H127" />
+          @for (
+            point of [
+              [110, 19],
+              [65, 50],
+              [155, 50],
+              [28, 81],
+              [99, 81],
+              [127, 81],
+              [192, 81],
+            ];
+            track $index
+          ) {
+            <circle
+              [attr.cx]="point[0]"
+              [attr.cy]="point[1]"
+              r="10.5"
+              [class.fill]="$index === 0"
+              [class.pale]="$index === 1 || $index === 2"
+            />
+          }
+          <circle cx="110" cy="19" r="4" style="stroke: none" />
         }
-        <circle cx="110" cy="19" r="4" style="stroke: none" />
       }
       @case ('trees') {
-        <path d="M110 16L60 49 31 84M60 49L89 84M110 16L160 49 189 84M160 49L131 84" />
+        <path d="M110 16L60 49 31 84M110 16L160 49" />
+        @if (tree().length >= 5) {
+          <path d="M60 49L89 84" />
+        }
+        @if (tree().length === 7) {
+          <path d="M131 84L160 49 189 84" />
+        }
         @for (
           point of [
             [110, 16],
@@ -65,16 +140,19 @@
           ];
           track $index
         ) {
-          <circle [attr.cx]="point[0]" [attr.cy]="point[1]" r="11" />
-          <text [attr.x]="point[0]" [attr.y]="point[1] + 4">
-            {{ [5, 3, 7, 2, 4, 6, 9][$index] }}
-          </text>
+          @if ($index < tree().length) {
+            <circle [attr.cx]="point[0]" [attr.cy]="point[1]" r="12" />
+            <text [attr.x]="point[0]" [attr.y]="point[1] + 4">{{ tree()[$index] }}</text>
+          }
         }
       }
       @case ('linked-lists') {
         <path
-          d="M48 50H74M68 45L74 50 68 55M96 50H122M116 45L122 50 116 55M144 50H170M164 45L170 50 164 55"
+          d="M52 50H70M64 45L70 50 64 55M100 50H118M112 45L118 50 112 55M148 50H166M160 45L166 50 160 55"
         />
+        @if (item.id === 'cycle-entry' || item.id === 'cycle-detection') {
+          <path d="M182 64V72Q182 84 170 84H98Q86 84 86 72V66M81 72L86 66 91 72" />
+        }
         @for (x of [38, 86, 134, 182]; track x) {
           <circle [attr.cx]="x" cy="50" r="14" [class.fill]="$first" [class.pale]="!$first" />
         }
@@ -108,32 +186,37 @@
           }
         }
       }
-      @default {
-        @let search = item.topic.id === 'searching';
-        @let values =
-          item.topic.id === 'strings'
-            ? ['A', 'B', 'A', 'C', 'A', 'B', 'A']
-            : item.topic.id === 'math'
-              ? [1, 0, 1, 1, 0, 0, 1]
-              : [1, 3, 5, 7, 9, 12, 16];
-        @for (v of values; track $index; let i = $index) {
-          @let chosen = search ? i === 3 : i === 1 || i === 5;
-          <rect
-            [attr.x]="7 + i * 30"
-            y="35"
-            rx="5"
-            width="26"
-            height="30"
-            [class.fill]="chosen"
-            [class.pale]="search && i < 3"
+      @case ('backtracking') {
+        <path d="M110 15L62 50 30 85M62 50L94 85M110 15L158 50 190 85M158 50L126 85" />
+        @for (
+          point of [
+            [110, 15],
+            [62, 50],
+            [158, 50],
+            [30, 85],
+            [94, 85],
+            [126, 85],
+            [190, 85],
+          ];
+          track $index
+        ) {
+          <circle
+            [attr.cx]="point[0]"
+            [attr.cy]="point[1]"
+            r="10"
+            [class.pale]="$index < 2"
+            [class.fill]="$index === 4"
           />
+        }
+        <path d="M19 69Q6 35 42 36M35 30L42 36 35 42" />
+      }
+      @default {
+        @for (v of values(); track $index; let i = $index) {
+          @let chosen = i === 1 || i === 5;
+          <rect [attr.x]="7 + i * 30" y="35" rx="5" width="26" height="30" [class.fill]="chosen" />
           <text [attr.x]="20 + i * 30" y="55" [class.white]="chosen">{{ v }}</text>
         }
-        @if (search) {
-          <path d="M110 10V28M104 22L110 28 116 22 M7 73V77H93V73 M127 73V77H213V73" />
-        } @else {
-          <path d="M50 88V73M44 79L50 73 56 79 M170 88V73M164 79L170 73 176 79M50 26V22H170V26" />
-        }
+        <path d="M50 88V73M44 79L50 73 56 79 M170 88V73M164 79L170 73 176 79M50 26V22H170V26" />
       }
     }
   }

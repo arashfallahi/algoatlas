@@ -19,7 +19,9 @@ export interface LessonDetails {
   readonly benchmark: string;
   readonly sizes: readonly number[];
   readonly scenario: string;
-  /** Proportional work for the published bound under this input scenario. */
+  /** Flag deliberately loose search bounds so learners can interpret the curve. */
+  readonly upperBoundModel?: boolean;
+  /** Reference work for the benchmark scenario, which may differ from the worst case. */
   readonly model: (n: number) => number;
   readonly steps: readonly string[];
   readonly example: string;

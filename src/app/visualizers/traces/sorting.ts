@@ -87,8 +87,8 @@ function insertion() {
     frames.push(
       frame(
         `Pick up ${key}. Compare it with the prefix on its left.`,
-        bars('Values', a, [i], range(0, i)),
-        row('Key', [key]),
+        { ...bars('Values', a, [i - 1], range(0, i - 1)), gap: i },
+        row('Key', [key], [0]),
       ),
     );
     while (j > 0 && a[j - 1] > key) {

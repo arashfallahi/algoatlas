@@ -155,24 +155,22 @@ function levelOrder() {
     if (queue.length)
       show('Collect the children in left-to-right order for the next level.', queue);
   }
-  return finish(`The three levels are ${levels.join(', ')}.`);
+  return finish(`Return the values grouped by level as [${levels.join(', ')}].`);
 }
 
 function depth() {
   const values = [1, 2, 3, 4, 5];
-  const depths: (number | string)[] = values.map(() => '·');
+  const heights: (number | string)[] = values.map(() => '·');
   const done: number[] = [];
   const record = (message: string, i: number) =>
-    frame(message, binaryTree(values, [i], done), row('Depths 1–5', depths, [i], done));
-  const frames = [
-    record('Find the longest root-to-leaf path in nodes. An empty child contributes 0.', 0),
-  ];
+    frame(message, binaryTree(values, [i], done), row('Heights 1–5', heights, [i], done));
+  const frames = [record('Measure subtree heights in nodes. An empty child contributes 0.', 0)];
   function visit(i: number): number {
     if (i >= values.length) return 0;
     const a = visit(left(i));
     const b = visit(right(i));
     const result = 1 + Math.max(a, b);
-    depths[i] = result;
+    heights[i] = result;
     frames.push(
       record(
         `At ${values[i]}, include this node and the deeper child. 1 + max(${a}, ${b}) = ${result}.`,
@@ -183,7 +181,7 @@ function depth() {
     return result;
   }
   const answer = visit(0);
-  frames.push(record(`The depth is ${answer}. A longest path runs from 1 through 2 to 4.`, 0));
+  frames.push(record(`The maximum depth is ${answer} nodes. One longest path is 1 → 2 → 4.`, 0));
   return frames;
 }
 
@@ -206,7 +204,9 @@ function lookup() {
     const current = values[i];
     path.push(i);
     if (target === current) {
-      frames.push(record(`Found ${target} in ${path.length} comparisons. Return this node.`, i));
+      frames.push(
+        record(`Found ${target} after visiting ${path.length} nodes. Return this node.`, i),
+      );
       break;
     }
     const smaller = target < current;
@@ -222,7 +222,7 @@ function lookup() {
 }
 
 function validate() {
-  const values = [10, 5, 15, 2, 7, 9, 20];
+  const values = [10, 5, 15, 2, 8, 7, 20];
   const done: number[] = [];
   const bound = (x: number) => (Number.isFinite(x) ? x : x < 0 ? '−∞' : '∞');
   const record = (message: string, i: number, low: number, high: number) =>
@@ -241,7 +241,7 @@ function validate() {
     if (value <= low || value >= high) {
       frames.push(
         record(
-          `${value} is left of 15 but also right of 10. It must exceed ${low}, so the tree is invalid.`,
+          `${value} is in the right subtree of ${low}. It must exceed ${low} even as the left child of ${high}, so the tree is invalid.`,
           i,
           low,
           high,

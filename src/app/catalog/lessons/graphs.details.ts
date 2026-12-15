@@ -6,9 +6,9 @@ export const details = {
     intuition:
       'Choose breadth-first search for minimum hops through an unweighted network. The queue visits vertices in order of increasing distance. When a vertex is first discovered, every shorter route would already have reached it from an earlier layer.',
     analysis:
-      'With V vertices and E directed adjacency entries, initializing distances takes O(V) time and scanning reachable neighbors costs at most O(E). Each vertex is enqueued once, so the queue and distance array use O(V) space.',
+      'With V vertices and E directed adjacency entries, initializing distances takes O(V) time and scanning reachable neighbors costs at most O(E). Each reachable vertex is enqueued once, so the queue and distance array use O(V) space.',
     challenge:
-      'Add an isolated vertex 4 and a back edge from 3 to 0. Check that the result is [0, 1, 1, 2, −1] and that the cycle ends.',
+      'Add an isolated vertex 4 and a back edge from 3 to 0. Check that the search terminates despite the cycle and returns [0, 1, 1, 2, −1].',
     sample: `bfs([[1, 2], [3], [], []], 0)`,
     benchmark: `(n: number) => {
   const graph = Array.from({ length: n }, (_, i) =>
@@ -89,7 +89,7 @@ export const details = {
     analysis:
       'Counting and removing incoming edges each take O(E) work across E edges. Scanning V vertices and appending each at most once gives O(V + E) time. Counts and the queue, reused as the answer, occupy O(V) space.',
     challenge:
-      'Add an edge from D back to A in the sample. With A, C and D waiting on one another, the function should return null.',
+      'Add an edge from D back to A by changing the last adjacency list to [0]. With A, C and D waiting on one another, the function should return null.',
     sample: `topologicalSort([[2], [2], [3], []])`,
     benchmark: `(n: number) => {
   const graph = Array.from({ length: n }, (_, i) =>
@@ -108,7 +108,7 @@ export const details = {
       'If fewer than V vertices were processed, a cycle prevents a complete ordering.',
     ],
     example:
-      'For A → C, B → C and C → D, process A and B in either order. Only then can C run, followed by D.',
+      'For A → C, B → C and C → D, process A and B in either order. Only then can C run, followed by D. The sample numbers A through D from 0 to 3 and returns [0, 1, 2, 3].',
     code: `function topologicalSort(graph: number[][]): number[] | null {
   const degree = Array<number>(graph.length).fill(0);
   for (const neighbors of graph) {
@@ -152,7 +152,7 @@ export const details = {
       'Repeat until no reachable vertices remain unvisited.',
     ],
     example:
-      'With A → B costing 9, A → C costing 2 and C → B costing 3, settle C before B. Going through C lowers B from 9 to 5.',
+      'With A → B costing 9, A → C costing 2 and C → B costing 3, settle C before B. Going through C lowers B from 9 to 5. The distances in vertex order A, B, C are [0, 5, 2].',
     code: `type Edge = [to: number, weight: number];
 
 function dijkstra(graph: Edge[][], start: number): number[] {
@@ -198,7 +198,7 @@ function dijkstra(graph: Edge[][], start: number): number[] {
       'If a further improvement is possible, report a reachable negative cycle.',
     ],
     example:
-      'With edges A → B costing 5, A → C costing 8 and C → B costing −6, the route through C lowers B to 2.',
+      'With edges A → B costing 5, A → C costing 8 and C → B costing −6, the route through C lowers B to 2. The distances in vertex order A, B, C are [0, 2, 8].',
     code: `type Edge = [from: number, to: number, weight: number];
 
 function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
@@ -225,7 +225,11 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
       'Each of V choices of intermediate vertex updates V² ordered pairs, so time is O(V³). Copying the input matrix preserves it and uses O(V²) additional storage. Updates reuse this copy instead of storing a table per pass.',
     challenge:
       'Add a return edge C → A with weight −8. The cycle A → B → C → A now costs −1. Expect null from the diagonal check.',
-    sample: `floydWarshall([[0, 3, 10], [Infinity, 0, 4], [Infinity, Infinity, 0]])?.[0][2]`,
+    sample: `floydWarshall([
+  [0, 3, 10],
+  [Infinity, 0, 4],
+  [Infinity, Infinity, 0],
+])?.[0][2] ?? null`,
     benchmark: `(n: number) => {
   const weights = Array.from({ length: n }, (_, i) =>
     Array.from({ length: n }, (_, j) => i === j ? 0 : (i * 3 + j * 7) % 17 + 1)
@@ -237,7 +241,7 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
       'A complete directed graph with n vertices and positive edge weights. The algorithm examines every ordered pair for each possible intermediate vertex.',
     model: (n) => n ** 3,
     steps: [
-      'Use a weight matrix with zeros on the diagonal and infinity for missing edges.',
+      'Use a square weight matrix. Set missing edges to infinity. On the diagonal use zero for the empty path, keeping any negative self-loop instead.',
       'Allow one more intermediate vertex k on each pass.',
       'For each pair i, j, compare the current route with a route through k.',
       'Check the diagonal for a negative distance, which signals a negative cycle.',
@@ -264,12 +268,13 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
     analysis:
       'Creating the parent and size arrays costs O(n) time and space for n elements. When a smaller root becomes a child, its new group has at least twice as many members. This limits depth and individual operations to O(log n) worst-case time. Repeated queries benefit from path shortening and use O(1) extra space each.',
     challenge:
-      'After joining 0 with 1 and 1 with 2, compare find(0) and find(2). Expect equal roots and false from union(0, 2).',
+      'Remove the call to union(1, 2). Predict the roots of 0 and 3 before the last union, then check that union(0, 3) returns true.',
     sample: `(() => {
-  const sets = new UnionFind(3);
+  const sets = new UnionFind(4);
   sets.union(0, 1);
+  sets.union(2, 3);
   sets.union(1, 2);
-  return sets.union(0, 2);
+  return sets.union(0, 3);
 })()`,
     benchmark: `(n: number) => {
   const sets = new UnionFind(n);
@@ -291,7 +296,7 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
       'If the roots already match, the vertices are already connected.',
     ],
     example:
-      'Union 0 with 1, then 1 with 2. A union of 0 with 2 now returns false because they share a root.',
+      'Union 0 with 1 and 2 with 3. Joining 1 and 2 then links root 2 to root 0. Calling union(0, 3) shortens the path 3 → 2 → 0 to 3 → 0 and returns false because the roots already match.',
     code: `class UnionFind {
   private parent: number[];
   private size: number[];
@@ -323,7 +328,7 @@ function bellmanFord(n: number, edges: Edge[], start: number): number[] | null {
   },
   kruskal: {
     intuition:
-      'Choose Kruskal’s algorithm for a sparse undirected network represented by an edge list. The accepted edges form a forest. The cheapest edge connecting two of its components can safely join them because any more expensive edge crossing the same cut can be exchanged for it in a spanning tree.',
+      'Choose Kruskal’s algorithm for a sparse undirected graph given as an edge list. The accepted edges form a forest. The next cheapest edge joining two components is safe. Adding it to a spanning tree that already contains the forest but lacks this edge creates a cycle. Another edge on that cycle leaves the same component and costs at least as much. Removing that edge preserves the forest and cannot increase the tree cost.',
     analysis:
       'Initializing V vertices costs O(V). Sorting E copied edges costs O(E log E), and union by size keeps root searches logarithmic in the size of each connected component, which has at most E + 1 vertices. The total is O(V + E log E) time and O(V + E) space for groups and edges.',
     challenge:
@@ -377,7 +382,7 @@ function kruskal(n: number, edges: Edge[]): number | null {
   },
   prim: {
     intuition:
-      'Choose Prim’s algorithm to connect all vertices cheaply when a dense network already has a weight matrix. For each outside vertex, the algorithm remembers its cheapest edge into the tree. The smallest of these is a safe edge across the current cut, since it can replace any more expensive crossing in a spanning tree.',
+      'Choose Prim’s algorithm for a dense undirected graph with a weight matrix. For each outside vertex, remember its cheapest edge into the growing tree. Adding the cheapest of these to a spanning tree that lacks it creates a cycle. That cycle must cross the boundary again. Removing that other crossing keeps the graph connected without increasing the cost.',
     analysis:
       'For V vertices, each of V rounds scans V candidates and then V matrix entries, so time is O(V²). The best costs and visited flags take O(V) additional space. The input matrix already occupies O(V²).',
     challenge:
@@ -416,7 +421,7 @@ function kruskal(n: number, edges: Edge[]): number | null {
     used[u] = true;
     total += best[u];
     for (let v = 0; v < n; v++) {
-      best[v] = Math.min(best[v], weights[u][v]);
+      if (!used[v]) best[v] = Math.min(best[v], weights[u][v]);
     }
   }
   return total;

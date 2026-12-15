@@ -9,7 +9,7 @@ export const details = {
       'For n items, reverse order needs (n − 1) + … + 1 comparisons, giving O(n²) time. Sorted input takes one O(n) pass. Indices, a swap flag and one pair of values use O(1) extra space.',
     challenge:
       'Trace [1, 3, 2, 4]. Count three comparisons in the first pass and two in the second, then check why the third pass is skipped.',
-    sample: 'bubbleSort([4, 2, 3, 1])',
+    sample: 'bubbleSort([4, 7, 2, 9, 5, 3, 8, 1, 6])',
     benchmark: `(n: number) => {
   const a = Array.from({ length: n }, (_, i) => n - i);
   return () => bubbleSort(a);
@@ -24,7 +24,8 @@ export const details = {
       'Shorten the next pass by one because the last value is in place.',
       'Stop as soon as a full pass makes no swaps.',
     ],
-    example: '[4, 2, 3, 1] becomes [2, 3, 1, 4] after one pass. Two more passes give [1, 2, 3, 4].',
+    example:
+      'One pass turns [4, 7, 2, 9, 5, 3, 8, 1, 6] into [4, 2, 7, 5, 3, 8, 1, 6, 9]. Leave 9 in place and repeat on the shorter prefix to get [1, 2, 3, 4, 5, 6, 7, 8, 9].',
     code: `function bubbleSort(a: number[]): number[] {
   for (let end = a.length - 1; end > 0; end--) {
     let swapped = false;

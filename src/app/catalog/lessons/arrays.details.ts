@@ -6,7 +6,7 @@ export const details = {
     intuition:
       'Use opposing pointers to find a sum in a sorted array without allocating a lookup table. A sum below the target rules out the left endpoint even with its largest remaining partner. A sum above the target similarly rules out the right endpoint, so every discarded position is safe to skip.',
     analysis:
-      'Each unsuccessful comparison moves one pointer inward. For n sorted elements that means at most n − 1 comparisons, or O(n) time, and two indices take O(1) space. Sorting unsorted input first would add work and might change the original indices.',
+      'Each unsuccessful comparison moves one pointer inward. For n ≥ 1 sorted elements that means at most n − 1 pair sums, or O(n) time. Two indices take O(1) space. Sorting unsorted input first would add work and might change the original indices.',
     challenge:
       'Try target 6 on [3] and [3, 3]. The expected answers are [] and [0, 1]. Check why changing the loop guard to left <= right breaks the first case.',
     sample: 'pairSum([1, 3, 5, 9], 8)',
@@ -95,7 +95,7 @@ export const details = {
     steps: [
       'Store zero at index 0 for the empty prefix.',
       'At index i + 1 store the previous prefix plus the value at i.',
-      'To sum indices from start through end − 1, subtract prefix[start] from prefix[end].',
+      'For integer indices 0 ≤ start ≤ end ≤ n, subtract prefix[start] from prefix[end]. This includes start and excludes end. An empty range sums to zero.',
     ],
     example:
       'For [4, 2, 7, 1], the prefix array is [0, 4, 6, 13, 14]. Indices 1 through 2 sum to 13 − 4 = 9.',
@@ -104,10 +104,14 @@ export const details = {
   for (let i = 0; i < a.length; i++) {
     prefix.push(prefix[i] + a[i]);
   }
-  return (start: number, end: number) => prefix[end] - prefix[start];
-}
-
-rangeSums([4, 2, 7, 1])(1, 3);`,
+  return (start: number, end: number) => {
+    if (!Number.isInteger(start) || !Number.isInteger(end) ||
+        start < 0 || start > end || end >= prefix.length) {
+      throw new RangeError('Invalid range');
+    }
+    return prefix[end] - prefix[start];
+  };
+}`,
     tip: 'The O(n) setup pays off across many queries. If values change frequently, consider a Fenwick tree.',
   },
   'two-sum': {
@@ -131,7 +135,8 @@ rangeSums([4, 2, 7, 1])(1, 3);`,
       'Subtract the current value from the target and look up this complement.',
       'Return both indices if the complement exists. Otherwise store the current value and continue.',
     ],
-    example: 'For [5, 2, 8, 1] and target 10, the lookup for 8 finds the earlier 2. Return [1, 2].',
+    example:
+      'For [5, 2, 8, 1] and target 10, read 8 at index 2. Look up 10 − 8 = 2 and find it at index 1. Return [1, 2].',
     code: `function twoSum(a: number[], target: number): number[] {
   const seen = new Map<number, number>();
   for (let i = 0; i < a.length; i++) {
@@ -314,13 +319,14 @@ function mergeIntervals(input: Interval[]): Interval[] {
     scenario:
       'Rotate n ascending values by one quarter of their length. All three reversals run on every input.',
     steps: [
-      'Reduce the integer shift modulo the array length, handling an empty input separately.',
+      'Check that the shift is a safe integer. Return an empty input unchanged. Otherwise normalize the shift to a value from 0 through n − 1.',
       'Reverse the entire array to bring the last k items to the front in reverse order.',
       'Reverse the first k items and the remaining items separately to restore each group’s order.',
     ],
     example:
       'Rotate [1, 2, 3, 4, 5] right by 2. Reverse to [5, 4, 3, 2, 1], then reverse each group to get [4, 5, 1, 2, 3].',
     code: `function rotateRight(a: number[], k: number): number[] {
+  if (!Number.isSafeInteger(k)) throw new RangeError('Invalid shift');
   const n = a.length;
   if (!n) return a;
   k = ((k % n) + n) % n;

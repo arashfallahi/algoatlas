@@ -99,7 +99,10 @@ function combinations() {
       row('Remaining / solutions', [left, saved.length]),
     );
   const frames = [
-    show('Sum to 7. A value can be used again, but later choices cannot go backward.', 7),
+    show(
+      'Sum to 7. We can reuse each value. Keep the candidate indices in nondecreasing order.',
+      7,
+    ),
   ];
   function visit(start: number, left: number) {
     if (!left) {
@@ -107,10 +110,10 @@ function combinations() {
       frames.push(show(`Save ${saved.at(-1)}. The remaining target is zero.`, 0));
       return;
     }
-    if (choices[start] > left) {
+    if (choices.slice(start).every((choice) => choice > left)) {
       frames.push(
         show(
-          `No allowed value fits. Even ${choices[start]} exceeds the remaining ${left}.`,
+          `Every allowed value exceeds the remaining ${left}. Backtrack.`,
           left,
           range(start, choices.length),
         ),
@@ -152,7 +155,7 @@ function queens() {
     frame(
       message,
       grid(
-        'Queens and blocked squares',
+        'Queens and conflicts in the next row',
         range(0, size).map((r) =>
           range(0, size).map((c) =>
             columns[r] === c ? 'Q' : r === columns.length && !safe(c) ? '×' : '·',
@@ -164,7 +167,9 @@ function queens() {
       row('Boards found', [solutions.length]),
     );
   const frames = [
-    show('Place four queens, one in each row. A × marks an unsafe square in the next row.'),
+    show(
+      'Place one queen per row. Count rows and columns from 0. A × marks an unsafe square in the next row.',
+    ),
   ];
   function visit(r: number) {
     if (r === size) {
