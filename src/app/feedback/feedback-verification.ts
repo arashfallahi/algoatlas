@@ -8,7 +8,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { StudyState } from '../study/study-state';
 
 interface Turnstile {
   render(
@@ -16,13 +15,12 @@ interface Turnstile {
     options: {
       sitekey: string;
       action: string;
-      appearance: 'interaction-only';
-      theme: 'light' | 'dark';
-      size: 'compact';
+      'response-field': false;
       retry: 'never';
       callback: (token: string) => void;
       'expired-callback': () => void;
-      'error-callback': () => boolean;
+      'error-callback': (code: string) => boolean;
+      'unsupported-callback': () => void;
     },
   ): string;
   remove(id: string): void;
@@ -57,65 +55,82 @@ function loadTurnstile(): Promise<Turnstile> {
   selector: 'app-feedback-verification',
   host: { class: 'contents' },
   template: `
-    <div [hidden]="state() === 'ready'" class="text-sm text-muted text-center">
-      <div #widget class="flex justify-center"></div>
-      @if (state() === 'unavailable') {
+    <div #widget class="absolute"></div>
+    @if (unavailable()) {
+      <div class="text-sm text-muted text-center">
         <p role="alert">Feedback is temporarily unavailable.</p>
         <button type="button" class="text-brand underline p-1" (click)="verify()">Try again</button>
-      } @else if (state() === 'checking') {
-        <p role="status">Checking your connection…</p>
-      }
-    </div>
+      </div>
+    }
   `,
 })
 export class FeedbackVerification {
   readonly verified = output<string>();
-  protected readonly state = signal<'checking' | 'ready' | 'unavailable'>('checking');
+  protected readonly unavailable = signal(false);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('widget');
-  private readonly study = inject(StudyState);
   private readonly destroyRef = inject(DestroyRef);
-  private removeWidget?: () => void;
+  private dispose?: () => void;
 
   constructor() {
     afterNextRender(() => void this.verify());
-    this.destroyRef.onDestroy(() => this.removeWidget?.());
+    this.destroyRef.onDestroy(() => this.dispose?.());
   }
 
   async verify() {
-    this.removeWidget?.();
-    this.removeWidget = undefined;
-    this.state.set('checking');
+    this.dispose?.();
+    this.unavailable.set(false);
+    let active = true;
+    let timer: number | undefined;
+    let removeWidget: (() => void) | undefined;
+    this.dispose = () => {
+      active = false;
+      clearTimeout(timer);
+      removeWidget?.();
+    };
+    const fail = () => {
+      if (!active) return;
+      active = false;
+      clearTimeout(timer);
+      this.verified.emit('');
+      this.unavailable.set(true);
+    };
+    // A blocked iframe may never call back, even after the script has loaded.
+    const waitForToken = () => {
+      if (!active) return;
+      clearTimeout(timer);
+      this.verified.emit('');
+      timer = window.setTimeout(fail, 20000);
+    };
     try {
       const response = await fetch('/api/feedback', { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Feedback unavailable');
       const { siteKey } = await response.json();
       if (typeof siteKey !== 'string' || !siteKey) throw new Error('Missing site key');
-      if (this.destroyRef.destroyed) return;
+      if (!active) return;
       const turnstile = await loadTurnstile();
-      if (this.destroyRef.destroyed) return;
+      if (!active) return;
+      waitForToken();
       const id = turnstile.render(this.container().nativeElement, {
         sitekey: siteKey,
         action: 'feedback',
-        appearance: 'interaction-only',
-        theme: this.study.dark() ? 'dark' : 'light',
-        size: 'compact',
+        'response-field': false,
         retry: 'never',
-        callback: (token) => this.update('ready', token),
-        'expired-callback': () => this.update('checking'),
-        'error-callback': () => {
-          this.update('unavailable');
+        callback: (token) => {
+          if (!active) return;
+          clearTimeout(timer);
+          this.verified.emit(token);
+        },
+        'expired-callback': waitForToken,
+        'unsupported-callback': fail,
+        'error-callback': (code) => {
+          console.warn('Feedback Turnstile error', code);
+          fail();
           return true;
         },
       });
-      this.removeWidget = () => turnstile.remove(id);
+      removeWidget = () => turnstile.remove(id);
     } catch {
-      this.update('unavailable');
+      fail();
     }
-  }
-
-  private update(state: 'ready' | 'checking' | 'unavailable', token = '') {
-    if (this.destroyRef.destroyed) return;
-    this.state.set(state);
-    this.verified.emit(token);
   }
 }

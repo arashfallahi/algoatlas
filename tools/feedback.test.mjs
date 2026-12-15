@@ -21,6 +21,8 @@ const feedback = {
 const verified = { success: true, action: 'feedback', hostname: 'algoatlas.pages.dev' };
 
 beforeEach((t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'warn', () => {});
   t.mock.method(globalThis, 'fetch', async (url) => {
     if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
       return Response.json(verified);
@@ -111,6 +113,17 @@ test('requires a successful challenge for this hostname and action', async () =>
   assert.equal(fetch.mock.callCount(), 3);
 });
 
+test('reports an invalid Turnstile secret only in the Function logs', async () => {
+  fetch.mock.mockImplementationOnce(async () =>
+    Response.json({ success: false, 'error-codes': ['invalid-input-secret'] }),
+  );
+  const result = await post();
+  assert.equal(result.status, 403);
+  assert.deepEqual(await result.json(), { ok: false });
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.deepEqual(console.error.mock.calls[0].arguments, ['Feedback Turnstile secret rejected']);
+});
+
 test('verifies first and sends plain text using only the trimmed dashboard addresses', async () => {
   const response = await post({
     ...feedback,
@@ -126,12 +139,15 @@ test('verifies first and sends plain text using only the trimmed dashboard addre
   );
   assert.equal(verificationUrl, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
   assert.equal(verification.method, 'POST');
+  assert.equal(verification.redirect, 'manual');
   assert.deepEqual(JSON.parse(verification.body), {
     secret: env.TURNSTILE_SECRET_KEY,
     response: feedback.token,
   });
   assert.equal(mailUrl, 'https://api.resend.com/emails');
   assert.equal(mail.method, 'POST');
+  assert.equal(mail.redirect, 'manual');
+  assert.equal(mail.headers['User-Agent'], 'AlgoAtlas/1.0');
   assert.equal(mail.headers.Authorization, 'Bearer ' + env.RESEND_API_KEY);
   assert.equal(mail.headers['Idempotency-Key'], 'algoatlas-feedback/' + feedback.id);
   assert.deepEqual(JSON.parse(mail.body), {
@@ -140,6 +156,24 @@ test('verifies first and sends plain text using only the trimmed dashboard addre
     subject: 'AlgoAtlas feedback',
     text: 'Page · /lessons/bubble-sort\n4/5 stars\n\nCould you explain i < j?\nThanks!',
   });
+});
+
+test('rejects redirects from either provider without following them or exposing upstream data', async () => {
+  for (const provider of ['turnstile', 'resend']) {
+    const calls = fetch.mock.callCount() + (provider === 'resend' ? 1 : 0);
+    fetch.mock.mockImplementationOnce(
+      async () => Response.redirect('https://example.org/private', 307),
+      calls,
+    );
+    const response = await post();
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { ok: false });
+    assert.equal(fetch.mock.callCount(), calls + 1);
+    assert.deepEqual(console.error.mock.calls.at(-1).arguments, [
+      'Feedback provider rejected request',
+      { provider, status: 307 },
+    ]);
+  }
 });
 
 test('accepts a rating or comment alone', async () => {

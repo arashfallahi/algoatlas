@@ -2,19 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Feedback } from './feedback';
 
+interface WidgetOptions {
+  callback: (token: string) => void;
+  'expired-callback': () => void;
+  'unsupported-callback': () => void;
+}
+
 describe('Feedback', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
 
   function setup() {
-    const render = vi.fn(
-      (_element: HTMLElement, options: { callback: (token: string) => void }) => {
-        options.callback(crypto.randomUUID());
-        return 'widget';
-      },
-    );
+    const render = vi.fn((_element: HTMLElement, options: WidgetOptions) => {
+      options.callback(crypto.randomUUID());
+      return 'widget';
+    });
     const remove = vi.fn();
     vi.stubGlobal('turnstile', { render, remove });
     const request = vi.fn(async (_url: string, init?: RequestInit) =>
@@ -49,7 +54,15 @@ describe('Feedback', () => {
     const { fixture, dialog, open, send, stars, enter, request, render } = setup();
     expect(request).not.toHaveBeenCalled();
     await open();
-    expect(render.mock.calls[0][1]).toMatchObject({ sitekey: 'public', action: 'feedback' });
+    const options = render.mock.calls[0][1];
+    expect(options).toMatchObject({
+      sitekey: 'public',
+      action: 'feedback',
+      'response-field': false,
+    });
+    expect(options).not.toHaveProperty('size');
+    expect(options).not.toHaveProperty('appearance');
+    expect(dialog.querySelector('a[href="/privacy"]')?.getAttribute('target')).toBe('_blank');
     expect(stars).toHaveLength(5);
     enter('  ');
     expect(send.disabled).toBe(true);
@@ -61,6 +74,47 @@ describe('Feedback', () => {
     expect(send.disabled).toBe(true);
     enter('A small suggestion');
     expect(send.disabled).toBe(false);
+    options['expired-callback']();
+    fixture.detectChanges();
+    expect(send.disabled).toBe(true);
+    options.callback('refreshed-token');
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+  });
+
+  it('keeps verification silent and offers a retry if the iframe never responds', async () => {
+    vi.useFakeTimers();
+    const { fixture, open, dialog, render, remove, enter, comment, send } = setup();
+    render.mockImplementationOnce(() => 'stalled');
+    await open();
+    enter('Keep this draft');
+    expect(send.disabled).toBe(true);
+    expect(dialog.querySelector('app-feedback-verification')?.textContent?.trim()).toBe('');
+    vi.advanceTimersByTime(20000);
+    fixture.detectChanges();
+    expect(dialog.querySelector('[role="alert"]')).toBeTruthy();
+    dialog.querySelector<HTMLButtonElement>('app-feedback-verification button')!.click();
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    fixture.detectChanges();
+    expect(remove).toHaveBeenCalledWith('stalled');
+    expect(comment.value).toBe('Keep this draft');
+    expect(send.disabled).toBe(false);
+    render.mock.calls[0][1]['expired-callback']();
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+  });
+
+  it('disables submission on unsupported browsers even if a late token arrives', async () => {
+    const { fixture, open, dialog, render, send, enter } = setup();
+    render.mockImplementationOnce(() => 'unsupported');
+    await open();
+    enter('A comment');
+    const options = render.mock.calls[0][1];
+    options['unsupported-callback']();
+    options.callback('late-token');
+    fixture.detectChanges();
+    expect(dialog.querySelector('[role="alert"]')).toBeTruthy();
+    expect(send.disabled).toBe(true);
   });
 
   it('preserves the draft, refreshes the token and reuses the request ID after a failure', async () => {

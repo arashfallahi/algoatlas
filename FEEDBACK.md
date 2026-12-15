@@ -14,7 +14,9 @@ The [Pages Function](functions/api/feedback.js) runs whenever the dialog submits
 
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**. Select the Pages project or connect this Git repository to a new Pages project.
 2. Use the repository root, build command `npm run build` and output directory `dist/angular-algorithm/browser`. Pages compiles the root [`functions/` directory](https://developers.cloudflare.com/pages/functions/get-started/) alongside the Angular build. [`public/_routes.json`](public/_routes.json) limits Function invocations to `/api/feedback`. Use Git integration or Wrangler because [dashboard drag and drop](https://developers.cloudflare.com/pages/get-started/direct-upload/) skips the Functions directory.
-3. Open **Turnstile → Add widget**. Choose **Managed**, add the production hostname and any other hostnames where feedback should work, then create the widget. Enter hostnames without a scheme or path, such as `algoatlas.pages.dev`. Copy the matching [site key and secret key](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/).
+3. In **Turnstile**, open the existing widget or create one. Choose [**Invisible** mode](https://developers.cloudflare.com/turnstile/concepts/widget/). Allow `algoatlas.arashfallahi.com` and any other hostnames where feedback should work. Enter hostnames without a scheme or path. Copy the matching [site key and secret key](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/).
+
+Invisible mode runs without a visible challenge or loading indicator. Keep the link to [Cloudflare’s Turnstile Privacy Addendum](https://www.cloudflare.com/en-gb/turnstile-privacy-policy/) in the [AlgoAtlas privacy policy](src/app/privacy/privacy.html). Visitors can open `/privacy` from the footer or feedback dialog.
 
 ## 3. Set the Pages variables and secrets
 
@@ -35,7 +37,7 @@ Configure **Preview** separately if needed. For a preview that exercises Resend 
 ## 4. Deploy and verify
 
 1. Deploy again after adding or changing any setting. In a Git-connected project, retry the deployment or push a new commit. No Angular source edits are needed to change either address.
-2. Open `/api/feedback` on the deployed site. A configured Function returns HTTP 200 and JSON containing only `siteKey`. This checks configuration without sending an email.
+2. Open `/api/feedback` on the deployed site. HTTP 200 and JSON containing only `siteKey` confirm that all five values are present and the two addresses pass the format check. This request contacts neither provider. It cannot verify the widget key pair, hostname, Resend permissions or sender domain.
 3. Open a lesson and select **Feedback**. Submit a distinctive comment and a rating once. A production submission sends a real message. **Feedback sent** means Resend accepted the request.
 4. In [Resend Emails](https://resend.com/emails), look for one message titled **AlgoAtlas feedback**. Check the sender, recipient and delivery status. In the destination inbox, confirm the lesson path, rating and comment. A Resend test recipient simulates delivery and has no inbox to check.
 
@@ -66,10 +68,15 @@ Open the printed local port using `localhost` and repeat the checks in step 4. T
 
 ## Troubleshooting
 
+Open the browser’s Network panel and start [streaming the Pages Function logs](https://developers.cloudflare.com/pages/functions/debugging-and-logging/) for the active deployment before reproducing a failure. Look for `GET` when the dialog opens and `POST` after pressing **Send feedback**. The Function logs the failing provider and HTTP status for upstream rejections. Avoid sharing request bodies, tokens or secrets.
+
 | Symptom | What to check |
 | --- | --- |
 | `GET /api/feedback` returns HTML or 404 | Confirm Pages deployed the root `functions/` directory and the output includes `_routes.json`. |
 | HTTP 503 | Check all five values in the active environment. Empty settings and malformed addresses disable the endpoint. Redeploy after saving. |
-| HTTP 403 | Submit from the same origin. Check the widget hostname, key pair and `feedback` action. Reopen the form for a fresh token. |
-| HTTP 502 | Check Turnstile availability, the Resend key, sending permissions, verified domain and provider logs. Retry after a timeout. |
+| GET succeeds but Send stays disabled after entering a rating or comment | Check the console for a [Turnstile error code](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/). `110200` means the hostname is unauthorized. `200500` means the iframe failed to load. Allow scripts and frames from `challenges.cloudflare.com`, then use **Try again**. |
+| POST returns 403 | Check the same-origin request, Turnstile secret, hostname and `feedback` action. The token must be fresh. Resend has not been called. |
+| POST returns 502 | Check the Function log for `turnstile` or `resend`. If Resend returned 403, check [the API key, domain and recipient restrictions](https://resend.com/docs/api-reference/errors). A timeout can leave delivery uncertain. Retry the same draft to reuse its idempotency key. |
 | Success but no email | Check the active environment’s recipient, the Resend delivery event and spam folder. Replace any test recipient before going live. |
+
+The Function uses [manual redirects](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch) and rejects non-2xx responses from both providers. Older Workers runtimes throw before sending a request with `redirect: 'error'`. Direct requests to Resend must also include a [User-Agent header](https://resend.com/docs/api-reference/introduction#user-agent).

@@ -35,6 +35,11 @@ export const routes: Routes = [
     title: 'My Progress · AlgoAtlas',
   },
   {
+    path: 'privacy',
+    loadComponent: () => import('./privacy/privacy').then((m) => m.Privacy),
+    title: 'Privacy policy · AlgoAtlas',
+  },
+  {
     path: 'topics/:topic',
     loadComponent: library,
     data: { view: 'topic' },

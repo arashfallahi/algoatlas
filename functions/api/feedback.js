@@ -1,4 +1,8 @@
 const maxBytes = 16 * 1024;
+const providers = {
+  turnstile: 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+  resend: 'https://api.resend.com/emails',
+};
 const singleAddress = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -27,16 +31,25 @@ function validFeedback(data) {
   );
 }
 
-async function postJson(url, payload, headers = {}) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
-    body: JSON.stringify(payload),
-    redirect: 'error',
-    signal: AbortSignal.timeout(6000),
-  });
-  if (!response.ok) throw new Error('Upstream request failed');
-  return response.json();
+async function postJson(provider, payload, headers = {}) {
+  let response;
+  try {
+    response = await fetch(providers[provider], {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(payload),
+      // Older Workers runtimes reject redirect: 'error' before sending the request.
+      // Return redirects to the non-2xx check without forwarding credentials.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(6000),
+    });
+    if (response.ok) return await response.json();
+    console.error('Feedback provider rejected request', { provider, status: response.status });
+  } catch {
+    // Error messages and response bodies may contain private data.
+    console.error('Feedback provider failed', { provider, stage: response ? 'decode' : 'fetch' });
+  }
+  return null;
 }
 
 export async function onRequest({ request, env }) {
@@ -80,36 +93,35 @@ export async function onRequest({ request, env }) {
   }
   if (!validFeedback(data)) return reply(400);
 
-  try {
-    const verified = await postJson('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      secret,
-      response: data.token,
-    });
-    if (
-      verified.success !== true ||
-      verified.action !== 'feedback' ||
-      verified.hostname !== url.hostname
-    ) {
-      return reply(403);
+  const verified = await postJson('turnstile', { secret, response: data.token });
+  if (!verified) return reply(502);
+  if (verified.success !== true) {
+    const codes = verified['error-codes'];
+    if (Array.isArray(codes) && codes.includes('invalid-input-secret')) {
+      console.error('Feedback Turnstile secret rejected');
     }
-
-    const rating = data.rating === null ? 'Unrated' : `${data.rating}/5 stars`;
-    const sent = await postJson(
-      'https://api.resend.com/emails',
-      {
-        from,
-        to: [recipient],
-        subject: 'AlgoAtlas feedback',
-        text: [`Page · ${data.page}`, rating, '', data.message.trim() || 'No comment'].join('\n'),
-      },
-      {
-        Authorization: `Bearer ${apiKey}`,
-        'Idempotency-Key': `algoatlas-feedback/${data.id}`,
-      },
-    );
-    if (typeof sent.id !== 'string' || !sent.id.trim()) return reply(502);
-    return reply(200, { ok: true });
-  } catch {
-    return reply(502);
+    return reply(403);
   }
+  if (verified.action !== 'feedback' || verified.hostname !== url.hostname) {
+    console.warn('Feedback Turnstile action or hostname mismatch');
+    return reply(403);
+  }
+
+  const rating = data.rating === null ? 'Unrated' : `${data.rating}/5 stars`;
+  const sent = await postJson(
+    'resend',
+    {
+      from,
+      to: [recipient],
+      subject: 'AlgoAtlas feedback',
+      text: [`Page · ${data.page}`, rating, '', data.message.trim() || 'No comment'].join('\n'),
+    },
+    {
+      Authorization: `Bearer ${apiKey}`,
+      'User-Agent': 'AlgoAtlas/1.0',
+      'Idempotency-Key': `algoatlas-feedback/${data.id}`,
+    },
+  );
+  if (typeof sent?.id !== 'string' || !sent.id.trim()) return reply(502);
+  return reply(200, { ok: true });
 }

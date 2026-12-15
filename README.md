@@ -42,7 +42,7 @@ For static hosting, serve the contents of the browser directory and configure an
 
 ## Feedback on Cloudflare Pages
 
-The **Feedback** button opens a dialog on every page. Visitors can send a comment of up to 2,000 characters, a rating from 1 to 5 stars, or both. Opening the dialog requests the public Turnstile site key from `GET /api/feedback` and loads Cloudflare’s verification script on demand.
+The **Feedback** button opens a dialog on every page. Visitors can send a comment of up to 2,000 characters, a rating from 1 to 5 stars, or both. Opening the dialog requests the public Turnstile site key from `GET /api/feedback` and loads Cloudflare’s Invisible widget in the background. The footer and dialog link to the [privacy policy](src/app/privacy/privacy.html) at `/privacy`, including Cloudflare’s Turnstile Privacy Addendum.
 
 Each submission triggers [a Pages Function](functions/api/feedback.js) that verifies the Turnstile token and sends the page path, rating and comment through Resend. The app keeps no feedback database.
 
@@ -89,6 +89,7 @@ The standalone, zoneless application uses strict template checks, signal inputs 
 | `app.*` | Navigation shell, routes, application providers and deep-link tests |
 | `catalog/` | Lesson interfaces, topic registry, searchable metadata and lazy lesson content |
 | `feedback/` | Feedback dialog, star rating and on-demand Turnstile verification |
+| `privacy/` | Privacy policy for local study data and feedback |
 | `library/` | Browse, search, topic filters, progress overview, cards and schematic illustrations |
 | `lesson/` | Reading view, code copy, next lesson and completion action |
 | `playground/` | Code editors, per-lesson drafts, QuickJS worker, benchmark instrumentation, shared growth chart and example tests |

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from './app.routes';
 import { loadDetails } from './catalog/catalog';
 
-describe('Lesson routing', () => {
+describe('App routing', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes, withComponentInputBinding())],
@@ -29,5 +29,16 @@ describe('Lesson routing', () => {
         'Algorithm Library',
       );
     }
+  });
+  it('links to Cloudflare’s Turnstile Privacy Addendum from the privacy policy', async () => {
+    const harness = await RouterTestingHarness.create('/privacy');
+    const policy = harness.routeNativeElement!;
+    expect(policy.querySelector('h1')?.textContent).toBe('Privacy policy');
+    const link = policy.querySelector<HTMLAnchorElement>(
+      'a[href="https://www.cloudflare.com/en-gb/turnstile-privacy-policy/"]',
+    );
+    expect(link?.textContent).toContain('Turnstile Privacy Addendum');
+    expect(link?.target).toBe('_blank');
+    expect(link?.textContent).toContain('opens in a new tab');
   });
 });

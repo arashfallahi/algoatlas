@@ -68,7 +68,7 @@
           #comment
           id="feedback-comment"
           class="block w-full p-3 text-sm"
-          placeholder="What should we keep, fix or add?"
+          placeholder="What do you think of AlgoAtlas?"
           rows="5"
           maxlength="2000"
           [value]="message()"
@@ -85,6 +85,13 @@
       <button class="btn primary" type="submit" [disabled]="!canSend()" aria-live="polite">
         {{ sending() ? 'Sending…' : 'Send feedback' }}
       </button>
+      <a
+        class="justify-self-center text-sm text-brand underline underline-offset-2"
+        href="/privacy"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Privacy policy<span class="sr-only"> (opens in a new tab)</span></a
+      >
     </form>
   }
 </dialog>
