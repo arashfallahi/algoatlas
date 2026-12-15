@@ -1,11 +1,29 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { onRequest } from './functions/api/feedback.js';
 
 const output = 'dist/angular-algorithm/browser';
 const read = (file) => readFileSync(output + '/' + file, 'utf8');
 
-assert.match(read('index.html'), /<base href="\/">/);
+const html = read('index.html');
+assert.match(html, /<base href="\/"\s*\/?>/);
+// Inline script loaders and event handlers are blocked by the static Pages policy.
+assert.doesNotMatch(html, /<script\b(?![^>]*\ssrc=)|\son[a-z]+\s*=/i);
+const headers = read('_headers');
+assert.match(headers, /^\/\*\s*$/m);
+const policy = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/im)?.[1];
+assert.ok(policy, 'Missing Pages content security policy');
+const directives = policy.split(';').map((directive) => directive.trim());
+for (const required of [
+  "default-src 'none'",
+  "frame-ancestors 'none'",
+  "worker-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
+  'frame-src https://challenges.cloudflare.com',
+]) {
+  assert(directives.includes(required), 'Check CSP directive: ' + required);
+}
 assert.match(read('licenses.txt'), /MIT License/);
 assert.deepEqual(JSON.parse(read('_routes.json')), {
   version: 1,
@@ -14,8 +32,13 @@ assert.deepEqual(JSON.parse(read('_routes.json')), {
 });
 
 // A root 404 disables Pages' built-in SPA fallback. A Worker overrides Functions.
-for (const path of ['404.html', '_worker.js', '.dev.vars', '.env']) {
+for (const path of ['404.html', '_worker.js']) {
   assert(!existsSync(output + '/' + path), 'Unexpected Pages asset: ' + path);
+}
+
+// Check every output directory even if an asset bypasses Angular's copy exclusions.
+for (const path of readdirSync(output, { recursive: true })) {
+  assert(!/^\.(env|dev\.vars)/i.test(basename(path)), 'Environment file in Pages output: ' + path);
 }
 
 // Exercise configuration discovery without contacting Turnstile or Resend.

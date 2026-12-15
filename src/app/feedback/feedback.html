@@ -76,10 +76,12 @@
           (input)="message.set(comment.value)"
         ></textarea>
       </div>
-      @if (error()) {
+      @if (rateLimited()) {
+        <p role="alert" class="text-sm">Too many attempts. Please try again in a moment.</p>
+      } @else if (error()) {
         <p role="alert" class="text-sm">{{ error() }}</p>
       }
-      @if (open()) {
+      @if (open() && !rateLimited()) {
         <app-feedback-verification (verified)="token.set($event)" />
       }
       <button class="btn primary" type="submit" [disabled]="!canSend()" aria-live="polite">

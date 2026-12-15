@@ -47,8 +47,64 @@ test('only exposes the public site key', async () => {
   const response = await onRequest({ request, env });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.match(response.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
   assert.deepEqual(await response.json(), { siteKey: env.PUBLIC_TURNSTILE_SITE_KEY });
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+function stubCaches(t, open) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+  Object.defineProperty(globalThis, 'caches', { value: { open }, configurable: true });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'caches', original);
+    else delete globalThis.caches;
+  });
+}
+
+test('limits valid POSTs per IP and minute without caching feedback or blocking configuration', async (t) => {
+  const entries = new Map();
+  const client = { 'CF-Connecting-IP': '192.0.2.1' };
+  let now = Date.UTC(2026, 11, 15, 11, 0, 15);
+  t.mock.method(Date, 'now', () => now);
+  const cache = {
+    match: (url) => entries.get(url)?.clone(),
+    put: (url, response) => entries.set(url, response),
+  };
+  stubCaches(t, async () => cache);
+  assert.equal((await post(null, client)).status, 400);
+  assert.equal(entries.size, 0);
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await post({ ...feedback, id: crypto.randomUUID() }, client)).status, 200);
+  }
+  const result = await post(feedback, client);
+  assert.equal(result.status, 429);
+  assert.equal(result.headers.get('Retry-After'), '45');
+  assert.equal(result.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await result.json(), { ok: false });
+  assert.equal(fetch.mock.callCount(), 10);
+  assert.equal(entries.size, 1);
+  const [[url, value]] = entries;
+  assert.match(url, /^https:\/\/algoatlas\.pages\.dev\/api\/feedback\/[a-f0-9]{64}$/);
+  assert.equal(await value.clone().text(), '5');
+  assert.equal(value.headers.get('Cache-Control'), 'max-age=45');
+  const request = new Request(endpoint, { headers: client });
+  assert.equal((await onRequest({ request, env })).status, 200);
+  assert.equal((await post(feedback, { 'CF-Connecting-IP': '192.0.2.2' })).status, 200);
+  now += 45000;
+  assert.equal((await post(feedback, client)).status, 200);
+  assert.equal(entries.size, 3);
+});
+
+test('still requires Turnstile during a rate limit cache outage', async (t) => {
+  stubCaches(t, async () => {
+    throw new Error('Cache unavailable');
+  });
+  fetch.mock.mockImplementationOnce(async () => Response.json({ success: false }));
+  const response = await post(feedback, { 'CF-Connecting-IP': '192.0.2.1' });
+  assert.equal(response.status, 403);
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(console.warn.mock.callCount(), 1);
 });
 
 test('requires all bindings and one bare address per email setting', async () => {

@@ -35,8 +35,8 @@ Use the Node.js version in [.node-version](.node-version) and npm. Use the local
 | `npm run check:examples` | Type-check each displayed implementation, sample expression and benchmark factory together in isolation |
 | `npm test` | Run Angular unit tests with Vitest in watch mode |
 | `npm run test:feedback` | Test the Pages Function with simulated Turnstile and Resend responses, without credentials or email delivery |
-| `npm run build` | Build into `dist/angular-algorithm/browser` and check the packaged notices, routing and Function configuration |
-| `npm run pages:dev` | Build and serve the static app and Function locally using Wrangler 4 |
+| `npm run build` | Build into `dist/angular-algorithm/browser` and check the notices, security headers, asset exclusions, routing and Function configuration |
+| `npm run pages:dev` | Build and serve the static app and Function locally with the project's pinned Wrangler version |
 
 For static hosting, serve the contents of the browser directory and configure an index.html fallback for client routes. Fonts and icons are packaged locally. All study features work without an account or a backend. Feedback requires the Pages Function described below. The dialog reports that feedback is unavailable on the Angular dev server or a static-only host.
 
@@ -48,7 +48,7 @@ Each submission triggers [a Pages Function](functions/api/feedback.js) that veri
 
 ### Deployment
 
-Connect the private GitHub repository to **Cloudflare Pages** and use these build settings.
+Connect the [public GitHub repository](https://github.com/arashfallahi/algoatlas) to **Cloudflare Pages** and use these build settings. The `private` flag in `package.json` prevents accidental npm publication.
 
 | Setting | Value |
 | --- | --- |
@@ -63,6 +63,13 @@ Pages reads [.node-version](.node-version) for the build. Remove any conflicting
 After deployment, open `/lessons/bubble-sort` and refresh it directly. Check that `/api/feedback` returns JSON with the public site key when configured, or HTTP 503 without credentials. Lessons and the playground remain available in either case. Configure production and preview credentials separately. Never put secrets in Angular files or the build output.
 
 Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Existing deployments need two additional settings, `FEEDBACK_FROM_EMAIL` and `FEEDBACK_TO_EMAIL`. Set both in the Pages dashboard and redeploy.
+
+### Security controls
+
+- [Static response headers](public/_headers) prevent framing and restrict scripts, workers and connections. The policy allows Turnstile scripts and frames, WebAssembly for QuickJS and inline styles for Angular and the editor. The build disables critical CSS inlining to avoid an inline script loader. Pages Functions set their own response headers.
+- Keep secrets in Pages settings or an ignored local `.dev.vars` file. Angular excludes `.env*` and `.dev.vars*` from copied assets. The build checks the entire published directory for those files. The [feedback limit](FEEDBACK.md#submission-limits) uses a temporary counter at the Cloudflare edge.
+- Submit changes to `main` through pull requests. The [verification workflow](.github/workflows/verify.yml) runs `npm ci` and `npm run verify` with read-only repository access. The required check is **AlgoAtlas verification**. Keep force pushes and branch deletion disabled on `main`.
+- Git records the commit email in public history. To keep your address private, configure your [GitHub noreply address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address) with `git config --local user.email` before committing.
 
 ## Using the library
 
@@ -120,12 +127,12 @@ AlgoAtlas follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Th
 | Minor | Backward-compatible features | Add a lesson or a playground control |
 | Major | Incompatible changes | Require a new feedback setting that breaks existing deployments |
 
-To prepare a release on `main`, follow these steps.
+To prepare a release, start a branch from the latest `main`.
 
 1. Run `npm version patch --no-git-tag-version`, substituting `minor` or `major` as appropriate. This updates `package.json` and `package-lock.json` together.
 2. Update the release badge and changelog, then run `npm run verify`.
-3. Commit both package files and the documentation together. Create an annotated Git tag on that commit using `v` followed by the version in `package.json`.
-4. Push the branch and tag together with `git push --atomic origin main <tag>`, replacing `<tag>` with the new tag name.
+3. Commit both package files and the documentation together. Open a pull request and merge it after verification passes.
+4. Create an annotated Git tag on the merged release commit using `v` followed by the version in `package.json`. Push it with `git push origin <tag>`, replacing `<tag>` with the new tag name.
 
 ## License and reuse
 

@@ -1,5 +1,11 @@
 # AlgoAtlas changelog
 
+## Unreleased
+
+- Limit repeated feedback attempts at the Cloudflare edge and keep drafts available during cooldowns.
+- Add browser security headers, exclude environment files throughout the published directory and pin the local Wrangler dependency.
+- Run the project verification suite on GitHub for pull requests, merge groups and pushes to `main`.
+
 ## [1.0.0](https://github.com/arashfallahi/algoatlas/tree/v1.0.0) - 2026-12-15
 
 The first stable release includes 100 algorithm lessons across 12 topics. Existing lesson links, bookmarks and completion records continue to work.

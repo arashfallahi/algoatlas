@@ -43,6 +43,12 @@ Configure **Preview** separately if needed. For a preview that exercises Resend 
 
 The email excludes search queries, URL fragments, playground code and study progress. On failure the dialog keeps the draft in memory and requests a fresh Turnstile token. Retrying the same draft on the same page reuses a [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) to prevent duplicate emails within 24 hours.
 
+## Submission limits
+
+The Pages Function counts validly formatted submissions before calling Turnstile or Resend. It allows five attempts per IP address per minute at each Cloudflare location. Additional attempts receive HTTP 429 with a `Retry-After` delay in seconds. Opening the form does not count. The dialog keeps the draft and refreshes verification after the delay. Only the visitor can submit again.
+
+The [Cloudflare Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/) stores only a count under a keyed identifier that changes each minute. It expires at the minute boundary. The limit is approximate because concurrent increments can overlap and caches are local to each data center. If the cache or Cloudflare visitor IP is unavailable, the Function still requires a valid Turnstile token. No extra Pages binding is required.
+
 ## Local checks
 
 Run `npm run test:feedback` for automated Function tests with simulated providers. These tests require no credentials and send no email.
@@ -60,8 +66,7 @@ RESEND_API_KEY=your_development_resend_key
 Use a separate Turnstile widget that allows `localhost`. [Cloudflare’s dummy tokens](https://developers.cloudflare.com/turnstile/troubleshooting/testing/#dummy-token-behavior) return a fixed hostname and omit the action, so they fail the Function’s hostname and `feedback` action checks. Keep `.dev.vars` out of version control.
 
 ```sh
-npm run build
-npx wrangler@4 pages dev dist/angular-algorithm/browser
+npm run pages:dev
 ```
 
 Open the printed local port using `localhost` and repeat the checks in step 4. The Angular dev server started by `npm start` serves only the UI.
@@ -76,6 +81,7 @@ Open the browser’s Network panel and start [streaming the Pages Function logs]
 | HTTP 503 | Check all five values in the active environment. Empty settings and malformed addresses disable the endpoint. Redeploy after saving. |
 | GET succeeds but Send stays disabled after entering a rating or comment | Check the console for a [Turnstile error code](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/). `110200` means the hostname is unauthorized. `200500` means the iframe failed to load. Allow scripts and frames from `challenges.cloudflare.com`, then use **Try again**. |
 | POST returns 403 | Check the same-origin request, Turnstile secret, hostname and `feedback` action. The token must be fresh. Resend has not been called. |
+| POST returns 429 | Wait for the cooldown and retry once. Visitors sharing a public IP address also share a limit at the same Cloudflare location. |
 | POST returns 502 | Check the Function log for `turnstile` or `resend`. If Resend returned 403, check [the API key, domain and recipient restrictions](https://resend.com/docs/api-reference/errors). A timeout can leave delivery uncertain. Retry the same draft to reuse its idempotency key. |
 | Success but no email | Check the active environment’s recipient, the Resend delivery event and spam folder. Replace any test recipient before going live. |
 

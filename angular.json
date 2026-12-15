@@ -27,13 +27,17 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["**/.env*", "**/.dev.vars*"]
               }
             ],
             "styles": ["src/tailwind.css", "src/styles.scss"]
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "styles": { "inlineCritical": false }
+              },
               "budgets": [
                 {
                   "type": "initial",

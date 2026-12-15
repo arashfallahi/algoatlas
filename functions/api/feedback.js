@@ -7,9 +7,60 @@ const singleAddress = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function reply(status, body = { ok: false }) {
-  const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+  // Pages applies _headers only to static assets.
+  const headers = {
+    'Cache-Control': 'no-store',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+    'Strict-Transport-Security': 'max-age=31536000',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+  };
   if (status === 405) headers.Allow = 'GET, POST';
   return Response.json(body, { status, headers });
+}
+
+// Best-effort per-location limit. The Pages Cache API does not provide atomic increments.
+async function retryAfter(request, secret) {
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (!ip || !globalThis.caches) return 0;
+  const now = Math.floor(Date.now() / 1000);
+  const minute = Math.floor(now / 60);
+  const remaining = 60 - (now % 60);
+  try {
+    // Rotate the identifier each minute and keep IP addresses out of cache keys.
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    );
+    const hash = await crypto.subtle.sign(
+      'HMAC',
+      key,
+      encoder.encode(`algoatlas-feedback:${minute}:${ip}`),
+    );
+    const id = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join(
+      '',
+    );
+    const cache = await caches.open('feedback-limits');
+    const url = new URL('/api/feedback/' + id, request.url).href;
+    const entry = await cache.match(url);
+    const count = entry ? Number(await entry.text()) : 0;
+    if (count >= 5) return remaining;
+    await cache.put(
+      url,
+      new Response(String(count + 1), {
+        headers: { 'Cache-Control': 'max-age=' + remaining },
+      }),
+    );
+  } catch {
+    // Cache outages must not disable verified feedback. Siteverify is still mandatory.
+    console.warn('Feedback rate limit cache unavailable');
+  }
+  return 0;
 }
 
 function validFeedback(data) {
@@ -92,6 +143,13 @@ export async function onRequest({ request, env }) {
     return reply(400);
   }
   if (!validFeedback(data)) return reply(400);
+
+  const wait = await retryAfter(request, secret);
+  if (wait) {
+    const response = reply(429);
+    response.headers.set('Retry-After', String(wait));
+    return response;
+  }
 
   const verified = await postJson('turnstile', { secret, response: data.token });
   if (!verified) return reply(502);

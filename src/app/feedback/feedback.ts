@@ -1,4 +1,4 @@
-import { Component, computed, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { LucideCheck, LucideMessageSquareText, LucideStar, LucideX } from '@lucide/angular';
 import { FeedbackVerification } from './feedback-verification';
 
@@ -16,12 +16,22 @@ export class Feedback {
   protected readonly rating = signal<number | null>(null);
   protected readonly token = signal('');
   protected readonly sending = signal(false);
+  protected readonly rateLimited = signal(false);
   protected readonly sent = signal(false);
   protected readonly error = signal('');
   protected readonly canSend = computed(
-    () => !!this.token() && !this.sending() && (!!this.message().trim() || !!this.rating()),
+    () =>
+      !!this.token() &&
+      !this.sending() &&
+      !this.rateLimited() &&
+      (!!this.message().trim() || !!this.rating()),
   );
   private lastAttempt?: { content: string; id: string };
+  private retryTimer?: number;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.retryTimer));
+  }
 
   protected close() {
     this.open.set(false);
@@ -55,6 +65,14 @@ export class Feedback {
         body: JSON.stringify({ ...feedback, id: this.lastAttempt.id, token }),
         signal: AbortSignal.timeout(18000),
       });
+      // Cloudflare can return an HTML 429 before the request reaches the Function.
+      if (response.status === 429) {
+        const seconds = Number(response.headers.get('Retry-After'));
+        const wait = Number.isInteger(seconds) && seconds > 0 && seconds <= 60 ? seconds : 60;
+        this.rateLimited.set(true);
+        this.retryTimer = window.setTimeout(() => this.rateLimited.set(false), wait * 1000);
+        return;
+      }
       if (!response.ok || (await response.json()).ok !== true) {
         throw new Error('Feedback was not confirmed');
       }
@@ -63,7 +81,7 @@ export class Feedback {
       this.message.set('');
       this.rating.set(null);
     } catch {
-      this.error.set('We couldn’t confirm your submission. Please try again.');
+      this.error.set('Submission couldn’t be confirmed. Please try again.');
       // A Turnstile token can only be verified once, even if email delivery failed.
       void this.verification()?.verify();
     } finally {

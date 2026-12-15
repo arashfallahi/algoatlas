@@ -117,6 +117,32 @@ describe('Feedback', () => {
     expect(send.disabled).toBe(true);
   });
 
+  it('keeps the draft and waits for Retry-After before requesting another token', async () => {
+    vi.useFakeTimers();
+    const { fixture, open, dialog, render, request, enter, comment, send } = setup();
+    await open();
+    enter('Keep my comment');
+    request.mockResolvedValueOnce(
+      new Response('<html>Rate limited</html>', { status: 429, headers: { 'Retry-After': '8' } }),
+    );
+    send.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(dialog.textContent).toContain('Too many attempts');
+    });
+    vi.advanceTimersByTime(7000);
+    fixture.detectChanges();
+    expect(send.disabled).toBe(true);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(comment.value).toBe('Keep my comment');
+    vi.advanceTimersByTime(1000);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+    expect(request.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+  });
+
   it('preserves the draft, refreshes the token and reuses the request ID after a failure', async () => {
     const { fixture, open, dialog, request, render, remove, stars, enter, comment, send } = setup();
     await open();
