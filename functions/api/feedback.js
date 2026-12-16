@@ -1,5 +1,3 @@
-import pkg from '../../package.json' with { type: 'json' };
-
 const maxBytes = 16 * 1024;
 const providers = {
   turnstile: 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
@@ -181,7 +179,8 @@ export async function onRequest({ request, env }) {
     },
     {
       Authorization: `Bearer ${apiKey}`,
-      'User-Agent': `AlgoAtlas/${pkg.version}`,
+      // Pages rejects JSON import attributes. The Node tests check this against package.json.
+      'User-Agent': 'AlgoAtlas/1.1.0',
       'Idempotency-Key': `algoatlas-feedback/${data.id}`,
     },
   );

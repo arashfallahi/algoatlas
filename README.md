@@ -62,6 +62,8 @@ Connect the [public GitHub repository](https://github.com/arashfallahi/algoatlas
 
 Pages reads [.node-version](.node-version) for the build. Remove any conflicting dashboard Node override. Keep [functions/](functions/) at the repository root. Angular copies [_routes.json](public/_routes.json) into the published directory. It selects only `/api/feedback` for Functions. Pages serves the Angular shell for [client routes](src/app/app.routes.ts) through its [native SPA fallback](https://developers.cloudflare.com/pages/configuration/serving-pages/). No catch-all Function or redirect is needed.
 
+After `npm run build`, Pages bundles the Function with its own version of Wrangler. The build checks the Function for ES2022 syntax because Wrangler 3.114.17 rejects JSON import attributes. Check the Cloudflare Pages preview on the pull request before merging.
+
 After deployment, open `/lessons/bubble-sort` and refresh it directly. Check that `/api/feedback` returns JSON with the public site key when configured, or HTTP 503 without credentials. Lessons and the playground remain available in either case. Configure production and preview credentials separately. Never put secrets in Angular files or the build output.
 
 Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.1.0 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
@@ -132,8 +134,8 @@ AlgoAtlas follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Th
 To prepare a release, start a branch from the latest `main`. Find the previous release with `git describe --tags --abbrev=0 --match "v[0-9]*"`. Review `git log --no-merges <tag>..HEAD` with that tag and choose the largest applicable version change.
 
 1. Run `npm version patch --no-git-tag-version`, substituting `minor` or `major` as appropriate. This updates `package.json` and `package-lock.json` together.
-2. Update the release badge and changelog, then run `npm run verify`.
-3. Commit both package files and the documentation together. Open a pull request and merge it after verification passes.
+2. Update the release badge, changelog and Resend `User-Agent` in [the feedback Function](functions/api/feedback.js). Run `npm run verify` to check that the header matches the package version and the build passes.
+3. Commit both package files, the feedback Function and the documentation together. Open a pull request and merge it after verification and the Pages preview pass.
 4. Create an annotated Git tag on the merged release commit using `v` followed by the version in `package.json`. Push it with `git push origin <tag>`, replacing `<tag>` with the new tag name.
 
 ## License and reuse

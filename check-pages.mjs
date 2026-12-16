@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { parse } from 'acorn';
 import { onRequest } from './functions/api/feedback.js';
 
 const output = 'dist/angular-algorithm/browser';
@@ -40,6 +41,13 @@ for (const path of ['404.html', '_worker.js']) {
 for (const path of readdirSync(output, { recursive: true })) {
   assert(!/^\.(env|dev\.vars)/i.test(basename(path)), 'Environment file in Pages output: ' + path);
 }
+
+// Pages bundles Functions separately with an older Wrangler that rejects import attributes.
+const feedbackSource = readFileSync('functions/api/feedback.js', 'utf8');
+assert.doesNotThrow(
+  () => parse(feedbackSource, { ecmaVersion: 2022, sourceType: 'module' }),
+  'Check functions/api/feedback.js for syntax incompatible with the Pages bundler',
+);
 
 // Exercise configuration discovery without contacting Turnstile or Resend.
 const request = new Request('https://example.org/api/feedback');

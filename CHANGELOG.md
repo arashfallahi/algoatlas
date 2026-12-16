@@ -14,6 +14,7 @@
 - The Pages Function limits feedback to five attempts per minute per IP address at each Cloudflare location. See [submission limits](FEEDBACK.md#submission-limits) for how the temporary counter works.
 - The feedback endpoint reports malformed sender and recipient settings before a visitor submits the form. Version 1.0.0 deployments with valid settings need no changes.
 - Static pages and the feedback endpoint now send security headers. The production build checks the content security policy and rejects environment files anywhere in the published directory.
+- The build checks the feedback Function for syntax that Cloudflare Pages rejected during the 1.1.0 preview, including JSON import attributes.
 - Local development uses a pinned version of Wrangler. GitHub Actions runs the verification suite on pull requests, merge groups and pushes to `main`.
 
 ## [1.0.0](https://github.com/arashfallahi/algoatlas/tree/v1.0.0) - 2026-12-15
