@@ -1,6 +1,6 @@
 # Set up feedback email on Cloudflare Pages
 
-**Upgrading an existing deployment?** Add `FEEDBACK_FROM_EMAIL` and `FEEDBACK_TO_EMAIL` in [step 3](#3-set-the-pages-variables-and-secrets), then redeploy. The Function has no fallback addresses. Missing settings disable feedback while the study app remains available.
+**Upgrading from 1.0.0?** Keep the same five settings. Check that the sender and recipient are bare email addresses, then [verify the deployment](#4-deploy-and-verify). If an older deployment lacks `FEEDBACK_FROM_EMAIL` or `FEEDBACK_TO_EMAIL`, add them in [step 3](#3-set-the-pages-variables-and-secrets) and redeploy. Missing settings disable feedback while the study app remains available.
 
 The [Pages Function](functions/api/feedback.js) runs whenever the dialog submits a `POST /api/feedback` request. It [validates the Turnstile token](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) and immediately calls [Resend’s email API](https://resend.com/docs/api-reference/emails/send-email). This request is the trigger. You can run the feature without a separate Worker, queue, database or webhook.
 
@@ -41,11 +41,15 @@ Configure **Preview** separately if needed. For a preview that exercises Resend 
 3. Open a lesson and select **Feedback**. Submit a distinctive comment and a rating once. A production submission sends a real message. **Feedback sent** means Resend accepted the request.
 4. In [Resend Emails](https://resend.com/emails), look for one message titled **AlgoAtlas feedback**. Check the sender, recipient and delivery status. In the destination inbox, confirm the lesson path, rating and comment. A Resend test recipient simulates delivery and has no inbox to check.
 
-The email excludes search queries, URL fragments, playground code and study progress. On failure the dialog keeps the draft in memory and requests a fresh Turnstile token. Retrying the same draft on the same page reuses a [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) to prevent duplicate emails within 24 hours.
+The email excludes search queries, URL fragments, playground code and study progress. Closing the dialog while it says **Sending…** leaves the request in progress. If it succeeds while closed, the next visit opens an empty form.
+
+On failure the dialog keeps the draft in memory and requests a fresh Turnstile token when online. Reloading the page clears the draft. Retrying the same draft on the same page without reloading reuses a [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) to prevent duplicate emails within 24 hours.
 
 ## Submission limits
 
-The Pages Function counts validly formatted submissions before calling Turnstile or Resend. It allows five attempts per IP address per minute at each Cloudflare location. Additional attempts receive HTTP 429 with a `Retry-After` delay in seconds. Opening the form does not count. The dialog keeps the draft and refreshes verification after the delay. Only the visitor can submit again.
+The Pages Function counts validly formatted submissions before calling Turnstile or Resend. It allows five attempts per IP address per minute at each Cloudflare location. Additional attempts receive HTTP 429 with a `Retry-After` delay in seconds. Opening the form does not count.
+
+An upstream limit can also return HTTP 429 before the request reaches the Function. The dialog accepts a delay in seconds or a GMT date in `Retry-After`. It waits one minute if the header is missing or invalid. After the delay, verification resumes when the dialog is open and the browser is online. The draft stays available and only the visitor can submit again.
 
 The [Cloudflare Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/) stores only a count under a keyed identifier that changes each minute. It expires at the minute boundary. The limit is approximate because concurrent increments can overlap and caches are local to each data center. If the cache or Cloudflare visitor IP is unavailable, the Function still requires a valid Turnstile token. No extra Pages binding is required.
 
@@ -78,7 +82,7 @@ Open the browser’s Network panel and start [streaming the Pages Function logs]
 | Symptom | What to check |
 | --- | --- |
 | `GET /api/feedback` returns HTML or 404 | Confirm Pages deployed the root `functions/` directory and the output includes `_routes.json`. |
-| HTTP 503 | Check all five values in the active environment. Empty settings and malformed addresses disable the endpoint. Redeploy after saving. |
+| HTTP 503 | Check all five values in the active environment. Remove surrounding quotes, display names and port numbers from email addresses. Look for missing or repeated dots in the domain. Redeploy after saving. |
 | The security check is taking longer than usual | After 20 seconds the dialog offers **Try again**. A slow check can still finish until you restart it. Restarting keeps the draft. |
 | The security check fails | Check the browser console for a [Turnstile error code](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/). `110200` means the hostname is unauthorized. For `200500`, check whether scripts and frames from `challenges.cloudflare.com` can load. |
 | Repeated `300xxx` or `600xxx` errors, including `600010` | Turnstile retries the challenge once. If it keeps failing, try a different browser or network. For recurring failures with Invisible mode, consider switching the dashboard widget to Managed. Automated browsers can trigger these errors with real keys. |

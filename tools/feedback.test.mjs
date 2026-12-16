@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { onRequest } from '../functions/api/feedback.js';
+import pkg from '../package.json' with { type: 'json' };
 
 const origin = 'https://algoatlas.pages.dev';
 const endpoint = origin + '/api/feedback';
@@ -112,6 +113,13 @@ test('requires all bindings and one bare address per email setting', async () =>
     'missing-domain',
     'Owner <owner@example.org>',
     'two words@example.org',
+    '"owner@example.org"',
+    'owner..alias@example.org',
+    'owner@.example.org',
+    'owner@example..org',
+    'owner@example-.org',
+    'owner@example.org.',
+    'owner@example.org:443',
     'one@example.org,two@example.org',
     'one@example.org\r\nBcc: two@example.org',
   ];
@@ -121,12 +129,22 @@ test('requires all bindings and one bare address per email setting', async () =>
     for (const value of invalid) {
       const bindings = { ...env, [key]: value };
       const response = await onRequest({ request: new Request(endpoint), env: bindings });
-      assert.equal(response.status, 503, key);
+      assert.equal(response.status, 503, `${key} = ${value}`);
       assert.deepEqual(await response.json(), { ok: false });
       assert.equal((await post(feedback, {}, bindings)).status, 503, key);
     }
   }
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('allows aliases, subdomains and internationalized domains in dashboard addresses', async () => {
+  for (const address of ['team.owner+feedback@mail.example-site.org', 'owner@example.भारत']) {
+    const response = await onRequest({
+      request: new Request(endpoint),
+      env: { ...env, FEEDBACK_TO_EMAIL: address },
+    });
+    assert.equal(response.status, 200, address);
+  }
 });
 
 test('rejects invalid requests before contacting either provider', async () => {
@@ -203,7 +221,7 @@ test('verifies first and sends plain text using only the trimmed dashboard addre
   assert.equal(mailUrl, 'https://api.resend.com/emails');
   assert.equal(mail.method, 'POST');
   assert.equal(mail.redirect, 'manual');
-  assert.equal(mail.headers['User-Agent'], 'AlgoAtlas/1.0');
+  assert.equal(mail.headers['User-Agent'], `AlgoAtlas/${pkg.version}`);
   assert.equal(mail.headers.Authorization, 'Bearer ' + env.RESEND_API_KEY);
   assert.equal(mail.headers['Idempotency-Key'], 'algoatlas-feedback/' + feedback.id);
   assert.deepEqual(JSON.parse(mail.body), {
