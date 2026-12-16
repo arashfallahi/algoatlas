@@ -4,13 +4,18 @@ import { Feedback } from './feedback';
 
 interface WidgetOptions {
   callback: (token: string) => void;
+  'error-callback': (code: string) => boolean;
   'expired-callback': () => void;
+  'before-interactive-callback': () => void;
+  'after-interactive-callback': () => void;
+  'timeout-callback': () => void;
   'unsupported-callback': () => void;
 }
 
 describe('Feedback', () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     localStorage.clear();
   });
@@ -41,13 +46,16 @@ describe('Feedback', () => {
       comment.dispatchEvent(new Event('input'));
       fixture.detectChanges();
     };
-    const open = async () => {
+    const show = () => {
       trigger.click();
       fixture.detectChanges();
+    };
+    const open = async () => {
+      show();
       await vi.waitFor(() => expect(render).toHaveBeenCalledOnce());
       fixture.detectChanges();
     };
-    return { fixture, dialog, open, send, stars, comment, enter, request, render, remove };
+    return { fixture, dialog, show, open, send, stars, comment, enter, request, render, remove };
   }
 
   it('shows progress from the site key request until verification finishes', async () => {
@@ -104,9 +112,10 @@ describe('Feedback', () => {
       sitekey: 'public',
       action: 'feedback',
       'response-field': false,
+      appearance: 'interaction-only',
+      size: 'compact',
+      retry: 'auto',
     });
-    expect(options).not.toHaveProperty('size');
-    expect(options).not.toHaveProperty('appearance');
     expect(dialog.querySelector('a[href="/privacy"]')?.getAttribute('target')).toBe('_blank');
     expect(stars).toHaveLength(5);
     enter('  ');
@@ -127,6 +136,150 @@ describe('Feedback', () => {
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
     expect(send.textContent).toContain('Send feedback');
+  });
+
+  it('accepts a slow security check until the visitor starts a new attempt', async () => {
+    vi.useFakeTimers();
+    const { fixture, open, dialog, render, enter, send } = setup();
+    render.mockImplementationOnce(() => 'slow');
+    await open();
+    enter('A suggestion');
+    vi.advanceTimersByTime(21000);
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('taking longer');
+    expect(send.disabled).toBe(true);
+    render.mock.calls[0][1].callback('late-token');
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+    expect(dialog.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('lets Turnstile recover from a transient failure without submitting automatically', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { fixture, open, dialog, render, enter, request, send } = setup();
+    render.mockImplementationOnce(() => 'retrying');
+    await open();
+    enter('Keep my feedback');
+    const widget = render.mock.calls[0][1];
+    expect(widget['error-callback']('600010')).toBe(false);
+    fixture.detectChanges();
+    expect(send.disabled).toBe(true);
+    expect(send.textContent).toContain('Running security check');
+    expect(dialog.querySelector('[role="alert"]')).toBeNull();
+    widget.callback('recovered-token');
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+    expect(request).toHaveBeenCalledOnce();
+    send.click();
+    expect(JSON.parse(String(request.mock.calls[1][1]?.body))).toMatchObject({
+      token: 'recovered-token',
+      message: 'Keep my feedback',
+    });
+  });
+
+  it('stops repeated widget failures and ignores callbacks from the removed widget', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { fixture, open, dialog, render, remove, enter, send } = setup();
+    await open();
+    enter('A comment');
+    const widget = render.mock.calls[0][1];
+    expect(widget['error-callback']('200500')).toBe(false);
+    fixture.detectChanges();
+    expect(send.disabled).toBe(true);
+    expect(widget['error-callback']('200500')).toBe(true);
+    widget.callback('stale-token');
+    fixture.detectChanges();
+    expect(remove).toHaveBeenCalledOnce();
+    expect(dialog.textContent).toContain('challenges.cloudflare.com');
+    expect(send.disabled).toBe(true);
+  });
+
+  it('reports an unauthorized hostname without waiting for a retry', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { fixture, open, dialog, render, enter, send } = setup();
+    await open();
+    enter('A comment');
+    expect(render.mock.calls[0][1]['error-callback']('110200')).toBe(true);
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('isn’t configured for this site');
+    expect(send.disabled).toBe(true);
+  });
+
+  it('gives a managed challenge room and time to complete', async () => {
+    vi.useFakeTimers();
+    const { fixture, open, dialog, render, enter, send } = setup();
+    render.mockImplementationOnce(() => 'managed');
+    await open();
+    enter('A comment');
+    const widget = render.mock.calls[0][1];
+    widget['before-interactive-callback']();
+    vi.advanceTimersByTime(30000);
+    fixture.detectChanges();
+    expect(dialog.querySelector('app-feedback-verification > div')?.classList).not.toContain(
+      'absolute',
+    );
+    expect(dialog.querySelector('[role="alert"]')).toBeNull();
+    expect(send.textContent).toContain('Complete security check');
+    expect(send.disabled).toBe(true);
+    widget['after-interactive-callback']();
+    widget.callback('valid-token');
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+  });
+
+  it('offers another check for a blank token instead of waiting indefinitely', async () => {
+    const { fixture, open, dialog, render, enter, send } = setup();
+    render.mockImplementationOnce(() => 'invalid');
+    await open();
+    enter('A comment');
+    render.mock.calls[0][1].callback('  ');
+    fixture.detectChanges();
+    expect(send.disabled).toBe(true);
+    expect(dialog.textContent).toContain('Try again');
+    expect(send.textContent).not.toContain('Running security check');
+  });
+
+  it('distinguishes a missing feedback endpoint from a widget error and can retry', async () => {
+    const { fixture, show, dialog, request, render, enter, send } = setup();
+    request.mockResolvedValueOnce(new Response('<html>App shell</html>'));
+    show();
+    enter('My feedback');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(dialog.textContent).toContain('feedback service is unavailable');
+    });
+    expect(render).not.toHaveBeenCalled();
+    expect(send.disabled).toBe(true);
+    dialog.querySelector<HTMLButtonElement>('app-feedback-verification button')!.click();
+    await vi.waitFor(() => expect(render).toHaveBeenCalledOnce());
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+  });
+
+  it('can reload a blocked Turnstile script and verify the existing draft', async () => {
+    const { fixture, show, dialog, render, remove, enter, send } = setup();
+    vi.stubGlobal('turnstile', undefined);
+    show();
+    enter('A comment');
+    const script = await vi.waitFor(() => {
+      const tag = document.querySelector<HTMLScriptElement>(
+        'script[src*="challenges.cloudflare.com"]',
+      );
+      expect(tag).toBeTruthy();
+      return tag!;
+    });
+    script.dispatchEvent(new Event('error'));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(dialog.textContent).toContain('challenges.cloudflare.com');
+    });
+    expect(script.isConnected).toBe(false);
+    expect(send.disabled).toBe(true);
+    vi.stubGlobal('turnstile', { render, remove });
+    dialog.querySelector<HTMLButtonElement>('app-feedback-verification button')!.click();
+    await vi.waitFor(() => expect(render).toHaveBeenCalledOnce());
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
   });
 
   it('replaces progress with a retry if the iframe never responds', async () => {
@@ -194,6 +347,27 @@ describe('Feedback', () => {
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
     expect(request.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+  });
+
+  it('keeps the new check when a previous submission fails after reconnecting', async () => {
+    const { fixture, open, dialog, request, render, enter, send } = setup();
+    await open();
+    enter('My feedback');
+    let finishPost!: (response: Response) => void;
+    request.mockReturnValueOnce(new Promise((resolve) => (finishPost = resolve)));
+    send.click();
+    window.dispatchEvent(new Event('offline'));
+    fixture.detectChanges();
+    window.dispatchEvent(new Event('online'));
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    finishPost(Response.json({ ok: false }, { status: 403 }));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(dialog.querySelector('[role="alert"]')).toBeTruthy();
+    });
+    expect(request).toHaveBeenCalledTimes(3);
+    expect(send.disabled).toBe(false);
   });
 
   it('preserves the draft, refreshes the token and reuses the request ID after a failure', async () => {
