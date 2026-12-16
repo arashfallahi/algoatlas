@@ -42,7 +42,7 @@ For static hosting, serve the contents of the browser directory and configure an
 
 ## Feedback on Cloudflare Pages
 
-The **Feedback** button opens a dialog on every page. Visitors can send a comment of up to 2,000 characters, a rating from 1 to 5 stars, or both. Opening the dialog requests the public Turnstile site key from `GET /api/feedback` and loads Cloudflare’s Invisible widget in the background. The footer and dialog link to the [privacy policy](src/app/privacy/privacy.html) at `/privacy`, including Cloudflare’s Turnstile Privacy Addendum.
+The **Feedback** button opens a dialog on every page. Visitors can send a comment of up to 2,000 characters, a rating from 1 to 5 stars, or both. Opening the dialog requests the public Turnstile site key from `GET /api/feedback` and starts verification in the background. Managed widgets can also show a checkbox when Cloudflare requires interaction. The footer and dialog link to the [privacy policy](src/app/privacy/privacy.html) at `/privacy`, including Cloudflare’s Turnstile Privacy Addendum.
 
 Each submission triggers [a Pages Function](functions/api/feedback.js) that verifies the Turnstile token and sends the page path, rating and comment through Resend. The app keeps no feedback database.
 

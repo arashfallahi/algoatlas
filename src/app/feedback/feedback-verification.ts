@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { StudyState } from '../study/study-state';
 
 interface Turnstile {
   render(
@@ -16,9 +17,16 @@ interface Turnstile {
       sitekey: string;
       action: string;
       'response-field': false;
-      retry: 'never';
+      appearance: 'interaction-only';
+      size: 'compact';
+      theme: 'light' | 'dark';
+      retry: 'auto';
+      'retry-interval': number;
       callback: (token: string) => void;
       'expired-callback': () => void;
+      'before-interactive-callback': () => void;
+      'after-interactive-callback': () => void;
+      'timeout-callback': () => void;
       'error-callback': (code: string) => boolean;
       'unsupported-callback': () => void;
     },
@@ -26,7 +34,32 @@ interface Turnstile {
   remove(id: string): void;
 }
 
+type VerificationState =
+  | { status: 'checking' | 'interactive' }
+  | { status: 'ready'; token: string }
+  | { status: 'error'; message: string };
+
+const loadError =
+  'Couldn’t load the security check. Allow challenges.cloudflare.com and try again.';
+const checkError = 'The security check failed. Try again or use a different browser or network.';
+const configurationError = 'The security check isn’t configured for this site.';
 let script: Promise<Turnstile> | undefined;
+
+async function loadSiteKey() {
+  try {
+    const response = await fetch('/api/feedback', { signal: AbortSignal.timeout(8000) });
+    if (response.status === 503) return { error: 'Feedback isn’t configured on this site.' };
+    if (response.ok) {
+      const data = await response.json().catch(() => null);
+      const siteKey: unknown = data?.siteKey;
+      if (typeof siteKey === 'string' && siteKey.trim()) return { siteKey: siteKey.trim() };
+      return { error: 'The feedback service is unavailable on this site.' };
+    }
+  } catch {
+    // Network failures and timeouts can be retried from the dialog.
+  }
+  return { error: 'Couldn’t reach the feedback service. Please try again.' };
+}
 
 function loadTurnstile(): Promise<Turnstile> {
   const browser = window as Window & { turnstile?: Turnstile };
@@ -35,6 +68,7 @@ function loadTurnstile(): Promise<Turnstile> {
     const tag = document.createElement('script');
     const fail = () => {
       clearTimeout(timer);
+      tag.onerror = tag.onload = null;
       tag.remove();
       script = undefined;
       reject(new Error('Turnstile failed to load'));
@@ -55,21 +89,25 @@ function loadTurnstile(): Promise<Turnstile> {
   selector: 'app-feedback-verification',
   host: { class: 'contents' },
   template: `
-    <div #widget class="absolute"></div>
-    @if (unavailable()) {
-      <div class="text-sm text-muted text-center">
-        <p role="alert">Feedback is temporarily unavailable.</p>
+    @let check = state();
+    <div
+      #widget
+      class="flex justify-center"
+      [class.absolute]="check.status !== 'interactive'"
+    ></div>
+    @if (check.status === 'error') {
+      <div class="text-sm text-muted text-center wrap-anywhere">
+        <p role="alert">{{ check.message }}</p>
         <button type="button" class="text-brand underline p-1" (click)="verify()">Try again</button>
       </div>
     }
   `,
 })
 export class FeedbackVerification {
-  private readonly token = signal('');
-  protected readonly unavailable = signal(false);
-  readonly checking = computed(() => !this.token() && !this.unavailable());
-  readonly ready = computed(() => !!this.token());
+  protected readonly state = signal<VerificationState>({ status: 'checking' });
+  readonly status = computed(() => this.state().status);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('widget');
+  private readonly study = inject(StudyState);
   private readonly destroyRef = inject(DestroyRef);
   private dispose?: () => void;
 
@@ -79,66 +117,99 @@ export class FeedbackVerification {
   }
 
   takeToken() {
-    const token = this.token();
-    this.token.set('');
-    return token;
+    const check = this.state();
+    if (check.status !== 'ready') return '';
+    this.dispose?.();
+    this.state.set({ status: 'checking' });
+    return check.token;
   }
 
   async verify() {
     this.dispose?.();
-    this.unavailable.set(false);
+    this.state.set({ status: 'checking' });
     let active = true;
+    let retried = false;
     let timer: number | undefined;
     let removeWidget: (() => void) | undefined;
     this.dispose = () => {
+      if (!active) return;
       active = false;
       clearTimeout(timer);
       removeWidget?.();
     };
-    const fail = () => {
+    const fail = (message: string) => {
       if (!active) return;
-      active = false;
-      clearTimeout(timer);
-      this.token.set('');
-      this.unavailable.set(true);
+      this.state.set({ status: 'error', message });
+      this.dispose?.();
     };
-    // A blocked iframe may never call back, even after the script has loaded.
+
+    const config = await loadSiteKey();
+    if (!active) return;
+    if (config.siteKey === undefined) return fail(config.error);
+    const turnstile = await loadTurnstile().catch(() => null);
+    if (!active) return;
+    if (!turnstile) return fail(loadError);
+
+    // Let visitors restart a stalled check without discarding a slow, valid response.
     const waitForToken = () => {
       if (!active) return;
       clearTimeout(timer);
-      this.token.set('');
-      timer = window.setTimeout(fail, 20000);
+      this.state.set({ status: 'checking' });
+      timer = window.setTimeout(() => {
+        this.state.set({
+          status: 'error',
+          message: 'The security check is taking longer than usual.',
+        });
+      }, 20000);
     };
     try {
-      const response = await fetch('/api/feedback', { signal: AbortSignal.timeout(8000) });
-      if (!response.ok) throw new Error('Feedback unavailable');
-      const { siteKey } = await response.json();
-      if (typeof siteKey !== 'string' || !siteKey) throw new Error('Missing site key');
-      if (!active) return;
-      const turnstile = await loadTurnstile();
-      if (!active) return;
       waitForToken();
       const id = turnstile.render(this.container().nativeElement, {
-        sitekey: siteKey,
+        sitekey: config.siteKey,
         action: 'feedback',
         'response-field': false,
-        retry: 'never',
+        appearance: 'interaction-only',
+        size: 'compact',
+        theme: this.study.dark() ? 'dark' : 'light',
+        retry: 'auto',
+        'retry-interval': 3000,
         callback: (token) => {
           if (!active) return;
+          if (!token?.trim()) return fail(checkError);
           clearTimeout(timer);
-          this.token.set(token);
+          retried = false;
+          this.state.set({ status: 'ready', token });
         },
         'expired-callback': waitForToken,
-        'unsupported-callback': fail,
+        'before-interactive-callback': () => {
+          if (!active) return;
+          clearTimeout(timer);
+          this.state.set({ status: 'interactive' });
+        },
+        'after-interactive-callback': () => {
+          if (this.status() === 'interactive') waitForToken();
+        },
+        'timeout-callback': () => fail('The security check timed out. Please try again.'),
+        'unsupported-callback': () =>
+          fail('Please use a browser that supports the security check.'),
         'error-callback': (code) => {
+          if (!active) return true;
           console.warn('Feedback Turnstile error', code);
-          fail();
+          // Give Turnstile one automatic retry for transient challenge and iframe errors.
+          if (!retried && /^(110600|110620|200500|300\d{3}|600\d{3})$/.test(code)) {
+            retried = true;
+            waitForToken();
+            return false;
+          }
+          if (/^(110100|110110|110200|400020|400021|400070)$/.test(code)) fail(configurationError);
+          else fail(code === '200500' ? loadError : checkError);
           return true;
         },
       });
       removeWidget = () => turnstile.remove(id);
+      if (!active) removeWidget();
     } catch {
-      fail();
+      fail(checkError);
     }
   }
 }

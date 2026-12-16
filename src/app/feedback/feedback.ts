@@ -40,13 +40,15 @@ export class Feedback {
     if (this.sending()) return 'Sending…';
     if (!this.open() || this.rateLimited()) return '';
     if (!this.online()) return 'Waiting for connection…';
-    if (this.verification()?.checking()) return 'Running security check…';
+    const status = this.verification()?.status();
+    if (status === 'interactive') return 'Complete security check';
+    if (status === 'checking') return 'Running security check…';
     return '';
   });
   protected readonly canSend = computed(
     () =>
       this.online() &&
-      !!this.verification()?.ready() &&
+      this.verification()?.status() === 'ready' &&
       !this.sending() &&
       !this.rateLimited() &&
       (!!this.message().trim() || !!this.rating()),
@@ -66,7 +68,8 @@ export class Feedback {
 
   protected async send(event: SubmitEvent) {
     event.preventDefault();
-    if (!this.canSend()) return;
+    const verification = this.verification();
+    if (!verification || !this.canSend()) return;
 
     const feedback = {
       message: this.message().trim(),
@@ -78,7 +81,7 @@ export class Feedback {
     if (this.lastAttempt?.content !== content) {
       this.lastAttempt = { content, id: crypto.randomUUID() };
     }
-    const token = this.verification()?.takeToken();
+    const token = verification.takeToken();
     this.sending.set(true);
     this.error.set('');
     try {
@@ -105,8 +108,8 @@ export class Feedback {
       this.rating.set(null);
     } catch {
       this.error.set('Submission couldn’t be confirmed. Please try again.');
-      // A Turnstile token can only be verified once, even if email delivery failed.
-      void this.verification()?.verify();
+      // Reopening the dialog or reconnecting may have already created a fresh widget.
+      if (this.verification() === verification) void verification.verify();
     } finally {
       this.sending.set(false);
     }
