@@ -72,3 +72,8 @@ textarea {
 [role='alert'] {
   color: var(--danger);
 }
+.waiting {
+  background: var(--tint);
+  color: var(--brand);
+  opacity: 1;
+}
