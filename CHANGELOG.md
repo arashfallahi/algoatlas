@@ -1,10 +1,21 @@
 # AlgoAtlas changelog
 
-## Unreleased
+## [1.1.0](https://github.com/arashfallahi/algoatlas/tree/v1.1.0) - 2026-12-16
 
-- Limit repeated feedback attempts at the Cloudflare edge and keep drafts available during cooldowns.
-- Add browser security headers, exclude environment files throughout the published directory and pin the local Wrangler dependency.
-- Run the project verification suite on GitHub for pull requests, merge groups and pushes to `main`.
+### Feedback
+
+- The send button shows when the form is checking security, waiting for a connection or sending feedback. The indicator respects reduced motion.
+- Turnstile retries transient errors once. After 20 seconds, you can restart a slow check or wait for it to finish. Managed widgets can show a compact checkbox.
+- The form keeps your draft through connection loss, verification failures and rate limits. It waits for the server’s retry time before requesting a fresh token. You choose when to submit again.
+- If you close the dialog and the submission succeeds, the next visit opens an empty form.
+
+### Deployment and verification
+
+- The Pages Function limits feedback to five attempts per minute per IP address at each Cloudflare location. See [submission limits](FEEDBACK.md#submission-limits) for how the temporary counter works.
+- The feedback endpoint reports malformed sender and recipient settings before a visitor submits the form. Version 1.0.0 deployments with valid settings need no changes.
+- Static pages and the feedback endpoint now send security headers. The production build checks the content security policy and rejects environment files anywhere in the published directory.
+- The build checks the feedback Function for syntax that Cloudflare Pages rejected during the 1.1.0 preview, including JSON import attributes.
+- Local development uses a pinned version of Wrangler. GitHub Actions runs the verification suite on pull requests, merge groups and pushes to `main`.
 
 ## [1.0.0](https://github.com/arashfallahi/algoatlas/tree/v1.0.0) - 2026-12-15
 

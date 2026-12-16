@@ -8,6 +8,18 @@ import {
 } from '@lucide/angular';
 import { FeedbackVerification } from './feedback-verification';
 
+function retryDelay(value: string | null) {
+  // The Function sends seconds. An upstream rate limiter can send an HTTP date.
+  let delay = 60000;
+  if (value && /^\d+$/.test(value)) delay = Number(value) * 1000;
+  else if (value?.endsWith(' GMT')) {
+    const deadline = Date.parse(value);
+    if (Number.isFinite(deadline)) delay = Math.max(0, deadline - Date.now());
+  }
+  // Larger values overflow the browser's signed 32-bit timer.
+  return Math.min(delay, 2_147_483_647);
+}
+
 @Component({
   selector: 'app-feedback',
   imports: [
@@ -93,17 +105,20 @@ export class Feedback {
       });
       // Cloudflare can return an HTML 429 before the request reaches the Function.
       if (response.status === 429) {
-        const seconds = Number(response.headers.get('Retry-After'));
-        const wait = Number.isInteger(seconds) && seconds > 0 && seconds <= 60 ? seconds : 60;
+        const delay = retryDelay(response.headers.get('Retry-After'));
         this.rateLimited.set(true);
-        this.retryTimer = window.setTimeout(() => this.rateLimited.set(false), wait * 1000);
+        this.retryTimer = window.setTimeout(() => {
+          this.rateLimited.set(false);
+          // A short delay can elapse before Angular removes the spent widget.
+          if (this.verification() === verification) void verification.verify();
+        }, delay);
         return;
       }
       if (!response.ok || (await response.json()).ok !== true) {
         throw new Error('Feedback was not confirmed');
       }
       this.lastAttempt = undefined;
-      this.sent.set(true);
+      this.sent.set(this.open());
       this.message.set('');
       this.rating.set(null);
     } catch {

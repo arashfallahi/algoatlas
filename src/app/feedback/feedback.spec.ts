@@ -321,32 +321,83 @@ describe('Feedback', () => {
     expect(send.textContent).toContain('Send feedback');
   });
 
-  it('keeps the draft and waits for Retry-After before requesting another token', async () => {
+  it.each([
+    ['8', 8000],
+    ['120', 120000],
+    ['Wed, 16 Dec 2026 00:02:00 GMT', 120000],
+    ['invalid', 60000],
+    [null, 60000],
+  ] as const)('keeps the draft and respects Retry-After %s', async (header, delay) => {
     vi.useFakeTimers();
     const { fixture, open, dialog, render, request, enter, comment, send } = setup();
     await open();
     enter('Keep my comment');
+    vi.setSystemTime(new Date('2026-12-16T00:00:00Z'));
     request.mockResolvedValueOnce(
-      new Response('<html>Rate limited</html>', { status: 429, headers: { 'Retry-After': '8' } }),
+      new Response('<html>Rate limited</html>', {
+        status: 429,
+        headers: header ? { 'Retry-After': header } : {},
+      }),
     );
     send.click();
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(dialog.textContent).toContain('Too many attempts');
-    });
-    vi.advanceTimersByTime(7000);
+    await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
+    expect(dialog.textContent).toContain('Too many attempts');
+    vi.advanceTimersByTime(delay - 1);
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('Too many attempts');
     expect(send.disabled).toBe(true);
     expect(send.textContent).toContain('Send feedback');
     expect(request).toHaveBeenCalledTimes(2);
     expect(comment.value).toBe('Keep my comment');
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(1);
     fixture.detectChanges();
     expect(send.textContent).toContain('Running security check');
     await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
     expect(request.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+  });
+
+  it('refreshes a spent token even if the cooldown ends before the form renders', async () => {
+    vi.useFakeTimers();
+    const { fixture, open, request, render, enter, send } = setup();
+    await open();
+    enter('Keep my feedback');
+    request.mockResolvedValueOnce(
+      new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+    );
+    send.click();
+    await vi.advanceTimersByTimeAsync(1);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
+  it('opens a fresh form if a submission succeeds while the dialog is closed', async () => {
+    const { fixture, open, show, dialog, request, render, enter, send, stars, comment } = setup();
+    await open();
+    stars[2].click();
+    enter('My feedback');
+    let finishPost!: (response: Response) => void;
+    request.mockReturnValueOnce(new Promise((resolve) => (finishPost = resolve)));
+    send.click();
+    dialog.open = false;
+    dialog.dispatchEvent(new Event('close'));
+    fixture.detectChanges();
+    finishPost(Response.json({ ok: true }));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(comment.value).toBe('');
+    });
+    show();
+    expect(dialog.textContent).toContain('Share feedback');
+    expect(stars[2].checked).toBe(false);
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    enter('Another suggestion');
+    expect(send.disabled).toBe(false);
   });
 
   it('keeps the new check when a previous submission fails after reconnecting', async () => {

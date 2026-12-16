@@ -3,8 +3,17 @@ const providers = {
   turnstile: 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
   resend: 'https://api.resend.com/emails',
 };
-const singleAddress = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const domainLabel = /^[\p{L}\p{N}][\p{L}\p{N}\p{M}-]*(?<!-)$/u;
+
+function validAddress(address) {
+  const [local, domain, extra] = address.split('@');
+  if (extra !== undefined || !domain?.includes('.')) return false;
+  return (
+    local.split('.').every((part) => /^[^\s\p{Cc},;<>":()\\[\]]+$/u.test(part)) &&
+    domain.split('.').every((label) => domainLabel.test(label))
+  );
+}
 
 function reply(status, body = { ok: false }) {
   // Pages applies _headers only to static assets.
@@ -110,13 +119,7 @@ export async function onRequest({ request, env }) {
   const apiKey = env.RESEND_API_KEY?.trim();
   const from = env.FEEDBACK_FROM_EMAIL?.trim() ?? '';
   const recipient = env.FEEDBACK_TO_EMAIL?.trim() ?? '';
-  if (
-    !siteKey ||
-    !secret ||
-    !apiKey ||
-    !singleAddress.test(from) ||
-    !singleAddress.test(recipient)
-  ) {
+  if (!siteKey || !secret || !apiKey || !validAddress(from) || !validAddress(recipient)) {
     return reply(503);
   }
   if (request.method === 'GET') return reply(200, { siteKey });
@@ -176,7 +179,8 @@ export async function onRequest({ request, env }) {
     },
     {
       Authorization: `Bearer ${apiKey}`,
-      'User-Agent': 'AlgoAtlas/1.0',
+      // Pages rejects JSON import attributes. The Node tests check this against package.json.
+      'User-Agent': 'AlgoAtlas/1.1.0',
       'Idempotency-Key': `algoatlas-feedback/${data.id}`,
     },
   );
