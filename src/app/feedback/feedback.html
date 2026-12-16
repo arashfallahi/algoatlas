@@ -81,11 +81,27 @@
       } @else if (error()) {
         <p role="alert" class="text-sm">{{ error() }}</p>
       }
-      @if (open() && !rateLimited()) {
-        <app-feedback-verification (verified)="token.set($event)" />
+      @if (open() && online() && !rateLimited()) {
+        <app-feedback-verification />
       }
-      <button class="btn primary" type="submit" [disabled]="!canSend()" aria-live="polite">
-        {{ sending() ? 'Sending…' : 'Send feedback' }}
+      <button
+        class="btn primary"
+        type="submit"
+        [disabled]="!canSend()"
+        [class.waiting]="submitStatus()"
+        aria-live="polite"
+      >
+        @if (submitStatus(); as status) {
+          <svg
+            lucideLoaderCircle
+            size="16"
+            class="motion-safe:animate-spin"
+            aria-hidden="true"
+          ></svg>
+          {{ status }}
+        } @else {
+          Send feedback
+        }
       </button>
       <a
         class="justify-self-center text-sm text-brand underline underline-offset-2"

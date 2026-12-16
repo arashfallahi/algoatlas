@@ -1,27 +1,52 @@
 import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
-import { LucideCheck, LucideMessageSquareText, LucideStar, LucideX } from '@lucide/angular';
+import {
+  LucideCheck,
+  LucideLoaderCircle,
+  LucideMessageSquareText,
+  LucideStar,
+  LucideX,
+} from '@lucide/angular';
 import { FeedbackVerification } from './feedback-verification';
 
 @Component({
   selector: 'app-feedback',
-  imports: [FeedbackVerification, LucideCheck, LucideMessageSquareText, LucideStar, LucideX],
+  imports: [
+    FeedbackVerification,
+    LucideCheck,
+    LucideLoaderCircle,
+    LucideMessageSquareText,
+    LucideStar,
+    LucideX,
+  ],
   templateUrl: './feedback.html',
   styleUrl: './feedback.scss',
+  host: {
+    '(window:offline)': 'online.set(false)',
+    '(window:online)': 'online.set(true)',
+  },
 })
 export class Feedback {
   private readonly verification = viewChild(FeedbackVerification);
   protected readonly stars = [1, 2, 3, 4, 5];
   protected readonly open = signal(false);
+  protected readonly online = signal(navigator.onLine);
   protected readonly message = signal('');
   protected readonly rating = signal<number | null>(null);
-  protected readonly token = signal('');
   protected readonly sending = signal(false);
   protected readonly rateLimited = signal(false);
   protected readonly sent = signal(false);
   protected readonly error = signal('');
+  protected readonly submitStatus = computed(() => {
+    if (this.sending()) return 'Sending…';
+    if (!this.open() || this.rateLimited()) return '';
+    if (!this.online()) return 'Waiting for connection…';
+    if (this.verification()?.checking()) return 'Running security check…';
+    return '';
+  });
   protected readonly canSend = computed(
     () =>
-      !!this.token() &&
+      this.online() &&
+      !!this.verification()?.ready() &&
       !this.sending() &&
       !this.rateLimited() &&
       (!!this.message().trim() || !!this.rating()),
@@ -35,7 +60,6 @@ export class Feedback {
 
   protected close() {
     this.open.set(false);
-    this.token.set('');
     this.sent.set(false);
     this.error.set('');
   }
@@ -54,8 +78,7 @@ export class Feedback {
     if (this.lastAttempt?.content !== content) {
       this.lastAttempt = { content, id: crypto.randomUUID() };
     }
-    const token = this.token();
-    this.token.set('');
+    const token = this.verification()?.takeToken();
     this.sending.set(true);
     this.error.set('');
     try {

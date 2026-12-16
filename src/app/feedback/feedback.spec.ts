@@ -50,6 +50,51 @@ describe('Feedback', () => {
     return { fixture, dialog, open, send, stars, comment, enter, request, render, remove };
   }
 
+  it('shows progress from the site key request until verification finishes', async () => {
+    const { open, send, render } = setup();
+    const opening = open();
+    expect(render).not.toHaveBeenCalled();
+    expect(send.disabled).toBe(true);
+    expect(send.textContent).toContain('Running security check');
+    expect(send.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    await opening;
+    expect(send.textContent).toContain('Send feedback');
+    expect(send.querySelector('svg')).toBeNull();
+    expect(send.disabled).toBe(true);
+  });
+
+  it('keeps the draft offline and checks again when the connection returns', async () => {
+    const { fixture, open, send, enter, comment, render, remove } = setup();
+    await open();
+    enter('Keep my draft');
+    expect(send.disabled).toBe(false);
+    window.dispatchEvent(new Event('offline'));
+    fixture.detectChanges();
+    expect(remove).toHaveBeenCalledWith('widget');
+    expect(send.disabled).toBe(true);
+    expect(send.textContent).toContain('Waiting for connection');
+    window.dispatchEvent(new Event('online'));
+    fixture.detectChanges();
+    expect(send.textContent).toContain('Running security check');
+    expect(send.disabled).toBe(true);
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    fixture.detectChanges();
+    expect(comment.value).toBe('Keep my draft');
+    expect(send.disabled).toBe(false);
+    expect(send.textContent).toContain('Send feedback');
+  });
+
+  it('keeps a valid check if the connection returns before the widget is removed', async () => {
+    const { fixture, open, send, enter } = setup();
+    await open();
+    enter('Keep my draft');
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+    fixture.detectChanges();
+    expect(send.disabled).toBe(false);
+    expect(send.textContent).toContain('Send feedback');
+  });
+
   it('loads verification on demand and accepts a comment or a rating', async () => {
     const { fixture, dialog, open, send, stars, enter, request, render } = setup();
     expect(request).not.toHaveBeenCalled();
@@ -77,23 +122,28 @@ describe('Feedback', () => {
     options['expired-callback']();
     fixture.detectChanges();
     expect(send.disabled).toBe(true);
+    expect(send.textContent).toContain('Running security check');
     options.callback('refreshed-token');
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
+    expect(send.textContent).toContain('Send feedback');
   });
 
-  it('keeps verification silent and offers a retry if the iframe never responds', async () => {
+  it('replaces progress with a retry if the iframe never responds', async () => {
     vi.useFakeTimers();
     const { fixture, open, dialog, render, remove, enter, comment, send } = setup();
     render.mockImplementationOnce(() => 'stalled');
     await open();
     enter('Keep this draft');
     expect(send.disabled).toBe(true);
-    expect(dialog.querySelector('app-feedback-verification')?.textContent?.trim()).toBe('');
+    expect(send.textContent).toContain('Running security check');
     vi.advanceTimersByTime(20000);
     fixture.detectChanges();
     expect(dialog.querySelector('[role="alert"]')).toBeTruthy();
+    expect(send.textContent).toContain('Send feedback');
     dialog.querySelector<HTMLButtonElement>('app-feedback-verification button')!.click();
+    fixture.detectChanges();
+    expect(send.textContent).toContain('Running security check');
     await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
     fixture.detectChanges();
     expect(remove).toHaveBeenCalledWith('stalled');
@@ -115,6 +165,7 @@ describe('Feedback', () => {
     fixture.detectChanges();
     expect(dialog.querySelector('[role="alert"]')).toBeTruthy();
     expect(send.disabled).toBe(true);
+    expect(send.textContent).toContain('Send feedback');
   });
 
   it('keeps the draft and waits for Retry-After before requesting another token', async () => {
@@ -133,10 +184,12 @@ describe('Feedback', () => {
     vi.advanceTimersByTime(7000);
     fixture.detectChanges();
     expect(send.disabled).toBe(true);
+    expect(send.textContent).toContain('Send feedback');
     expect(request).toHaveBeenCalledTimes(2);
     expect(comment.value).toBe('Keep my comment');
     vi.advanceTimersByTime(1000);
     fixture.detectChanges();
+    expect(send.textContent).toContain('Running security check');
     await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
@@ -151,6 +204,8 @@ describe('Feedback', () => {
     request.mockRejectedValueOnce(new Error('Lost response'));
     send.click();
     send.click();
+    fixture.detectChanges();
+    expect(send.textContent).toContain('Sending…');
     await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
     fixture.detectChanges();
     expect(dialog.querySelector('[role="alert"]')).toBeTruthy();

@@ -1,10 +1,10 @@
 import {
   afterNextRender,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   inject,
-  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -65,8 +65,10 @@ function loadTurnstile(): Promise<Turnstile> {
   `,
 })
 export class FeedbackVerification {
-  readonly verified = output<string>();
+  private readonly token = signal('');
   protected readonly unavailable = signal(false);
+  readonly checking = computed(() => !this.token() && !this.unavailable());
+  readonly ready = computed(() => !!this.token());
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('widget');
   private readonly destroyRef = inject(DestroyRef);
   private dispose?: () => void;
@@ -74,6 +76,12 @@ export class FeedbackVerification {
   constructor() {
     afterNextRender(() => void this.verify());
     this.destroyRef.onDestroy(() => this.dispose?.());
+  }
+
+  takeToken() {
+    const token = this.token();
+    this.token.set('');
+    return token;
   }
 
   async verify() {
@@ -91,14 +99,14 @@ export class FeedbackVerification {
       if (!active) return;
       active = false;
       clearTimeout(timer);
-      this.verified.emit('');
+      this.token.set('');
       this.unavailable.set(true);
     };
     // A blocked iframe may never call back, even after the script has loaded.
     const waitForToken = () => {
       if (!active) return;
       clearTimeout(timer);
-      this.verified.emit('');
+      this.token.set('');
       timer = window.setTimeout(fail, 20000);
     };
     try {
@@ -118,7 +126,7 @@ export class FeedbackVerification {
         callback: (token) => {
           if (!active) return;
           clearTimeout(timer);
-          this.verified.emit(token);
+          this.token.set(token);
         },
         'expired-callback': waitForToken,
         'unsupported-callback': fail,
