@@ -1,0 +1,81 @@
+article {
+  color: var(--text);
+}
+h1,
+h2 {
+  color: var(--ink);
+}
+.puzzle {
+  background: var(--demo-field);
+  color: white;
+  border-radius: var(--panel-radius);
+  h2 {
+    color: inherit;
+  }
+  summary,
+  a {
+    color: var(--demo-line);
+    &:focus-visible {
+      outline-color: currentColor;
+    }
+  }
+}
+.cards {
+  container-type: inline-size;
+  gap: 2.5%;
+  padding-block: 1rem;
+  span {
+    display: grid;
+    place-items: center;
+    width: 17cqw;
+    aspect-ratio: 2 / 3;
+    border-radius: 2cqw;
+    font: 700 8cqw var(--type-body);
+    background: var(--demo-violet);
+    color: transparent;
+    position: relative;
+    box-shadow: 0 1.5cqw 3cqw #10122b55;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 1.2cqw;
+      border: 1px solid #ffffff80;
+      border-radius: 1.2cqw;
+      background: url('/mark.svg') center / 60% no-repeat;
+      filter: brightness(0) invert(1);
+      opacity: 0.8;
+    }
+    &:nth-child(1) {
+      transform: translateY(12%) rotate(-9deg);
+    }
+    &:nth-child(2) {
+      transform: rotate(-5deg);
+    }
+    &:nth-child(4) {
+      transform: rotate(5deg);
+    }
+    &:nth-child(5) {
+      transform: translateY(12%) rotate(9deg);
+    }
+  }
+  .middle,
+  .puzzle:has(details[open]) & span {
+    color: var(--demo-ink);
+    background: white;
+    &::before {
+      display: none;
+    }
+  }
+  .middle {
+    transform: translateY(-12%);
+  }
+  .puzzle:has(details[open]) & span:nth-child(4) {
+    background: var(--demo-active);
+    text-decoration: underline;
+  }
+}
+@container (width >= 700px) {
+  .puzzle {
+    grid-template-columns: 1fr 1fr;
+  }
+}

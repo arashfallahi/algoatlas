@@ -43,6 +43,28 @@ for (const { width, dark } of [
   });
 }
 
+test('the About puzzle opens by keyboard and leads to the matching lesson', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await footer.getByRole('link', { name: 'About', exact: true }).click();
+  await expect(page).toHaveURL('/about');
+  await expect(page.getByRole('heading', { name: 'About AlgoAtlas' })).toBeVisible();
+  const answer = page.getByText('Check your answer', { exact: true });
+  const lesson = page.getByRole('link', { name: 'See the full lesson' });
+  await expect(lesson).toBeHidden();
+  await checkAccessibility(page);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.getByRole('button', { name: 'Use dark theme' }).click();
+  await answer.press('Enter');
+  await expect(page.getByText(/The 8 is fourth/)).toBeVisible();
+  await expect(lesson).toBeVisible();
+  await checkAccessibility(page);
+  await lesson.click();
+  await expect(page).toHaveURL('/lessons/binary-search');
+  await expect(page.getByRole('heading', { name: 'Binary Search', level: 1 })).toBeVisible();
+});
+
 test('a narrow lesson supports keyboard access to the explanation and code', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   const lesson = '/lessons/binary-search-on-answer?q=binary';

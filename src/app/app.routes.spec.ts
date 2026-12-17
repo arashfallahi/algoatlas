@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { within } from '@testing-library/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from './app.routes';
 import { findTopic, loadDetails } from './catalog/catalog';
@@ -59,6 +60,17 @@ describe('App routing', () => {
       );
     },
   );
+
+  it('opens About directly with the owner, email and a way back to the library', async () => {
+    const harness = await RouterTestingHarness.create('/about');
+    const page = within(harness.routeNativeElement!);
+    expect(document.title).toBe('About AlgoAtlas');
+    expect(page.getByRole('heading', { name: 'About AlgoAtlas', level: 1 })).toBeTruthy();
+    const href = (name: string) => page.getByRole('link', { name }).getAttribute('href');
+    expect(href('Arash Fallahi')).toBe('https://arashfallahi.com');
+    expect(href('me@arashfallahi.com')).toBe('mailto:me@arashfallahi.com');
+    expect(href('Explore the library')).toBe('/');
+  });
 
   it('links to Cloudflare’s Turnstile Privacy Addendum from the privacy policy', async () => {
     const harness = await RouterTestingHarness.create('/privacy');
