@@ -43,3 +43,5 @@ Inter is the default typeface. Use JetBrains Mono for implementations, array lab
 The sidebar switches to a modal drawer at 990 px. Card columns follow the available content width, with two columns below 830 px and one below 590 px. Test at 320 px, tablet width, and desktop with the rail both open and closed. Check long titles and complexity expressions. Keep the document free of horizontal overflow.
 
 Check both themes, keyboard-only navigation, focus visibility, empty results and reduced motion. Playback starts on request. Provide pause, step and reset controls. Keep feedback near the initiating action. Follow [Angular accessibility guidance](https://angular.dev/best-practices/a11y) when extending controls.
+
+Run the [browser tests](TESTING.md) for keyboard interaction, narrow layouts and automated axe checks. On a deep link with a search query, activate **Skip to lessons** with Tab and Enter. Confirm that focus moves to the current page’s main content and the URL retains the route and query. Review the changed screen visually as well. Check focus order, readable captions, label clipping and the meaning of diagrams with color removed.

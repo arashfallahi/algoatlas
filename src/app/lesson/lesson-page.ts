@@ -45,11 +45,15 @@ export class LessonPage {
   protected readonly copyLabel = linkedSignal({ source: this.id, computation: () => 'Copy code' });
 
   protected async copy() {
+    const id = this.id();
+    let label: string;
     try {
       await navigator.clipboard.writeText(this.details().code);
-      this.copyLabel.set('Copied');
+      label = 'Copied';
     } catch {
-      this.copyLabel.set('Select code to copy manually');
+      label = 'Select code to copy manually';
     }
+    // The router can reuse this component while the browser asks for permission.
+    if (this.id() === id) this.copyLabel.set(label);
   }
 }

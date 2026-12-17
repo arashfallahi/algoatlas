@@ -1,4 +1,12 @@
-<a href="#content" class="sr-only focus:not-sr-only absolute z-50 bg-paper p-2">Skip to lessons</a>
+<a
+  [routerLink]="[]"
+  queryParamsHandling="preserve"
+  fragment="content"
+  [replaceUrl]="true"
+  (click)="content.focus()"
+  class="sr-only focus:not-sr-only absolute z-50 bg-paper p-2"
+  >Skip to lessons</a
+>
 <ng-template #navigation>
   <a class="brand flex items-center gap-2.5" routerLink="/" (click)="drawer.close()">
     <img width="34" height="34" src="mark.svg" alt="" />AlgoAtlas
@@ -107,7 +115,7 @@
   </button>
   <app-feedback />
 </header>
-<main id="content" tabindex="-1">
+<main #content id="content" tabindex="-1">
   @if (study.temporary()) {
     <p role="status" class="mb-4 text-muted">
       Storage is unavailable. Progress will last until you reload.

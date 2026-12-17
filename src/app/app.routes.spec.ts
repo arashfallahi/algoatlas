@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from './app.routes';
-import { loadDetails } from './catalog/catalog';
+import { findTopic, loadDetails } from './catalog/catalog';
 
 describe('App routing', () => {
   beforeEach(() => {
@@ -11,25 +11,55 @@ describe('App routing', () => {
       providers: [provideRouter(routes, withComponentInputBinding())],
     });
   });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.removeItem('algo-atlas.study.v1');
+    delete document.documentElement.dataset['theme'];
+    document.title = '';
+  });
+
+  it('loads details only when entering a lesson and reuses them for query changes', async () => {
+    // Let the real imports run so the resolver still has to supply usable component inputs.
+    const sorting = vi.spyOn(findTopic('sorting')!, 'load');
+    const graphs = vi.spyOn(findTopic('graphs')!, 'load');
+    const harness = await RouterTestingHarness.create('/topics/sorting');
+    expect(sorting).not.toHaveBeenCalled();
+
+    await harness.navigateByUrl('/lessons/merge-sort');
+    expect(sorting).toHaveBeenCalledOnce();
+    expect(harness.routeNativeElement?.querySelector('pre')?.textContent).toContain('mergeSort');
+
+    await harness.navigateByUrl('/lessons/merge-sort?q=sort');
+    expect(sorting).toHaveBeenCalledOnce();
+    expect(graphs).not.toHaveBeenCalled();
+  });
+
   it('loads topic details on deep links and refreshes the same component on navigation', async () => {
     const harness = await RouterTestingHarness.create('/lessons/bubble-sort');
+    const initialPage = harness.routeNativeElement;
     const tips = () =>
       Array.from(harness.routeNativeElement!.querySelectorAll('aside li'), (li) => li.textContent);
     expect(harness.routeNativeElement?.querySelector('pre')?.textContent).toContain('bubbleSort');
     expect(tips()).toEqual((await loadDetails('bubble-sort')).tips);
     await harness.navigateByUrl('/lessons/breadth-first-search');
+    expect(harness.routeNativeElement).toBe(initialPage);
+    expect(document.title).toBe('Breadth-First Search · AlgoAtlas');
     expect(harness.routeNativeElement?.querySelector('pre')?.textContent).toContain('function bfs');
     expect(tips()).toEqual((await loadDetails('breadth-first-search')).tips);
   });
-  it('returns to the library for missing lessons and topics', async () => {
-    const harness = await RouterTestingHarness.create();
-    for (const url of ['/topics/missing', '/lessons/missing']) {
-      await harness.navigateByUrl(url);
-      expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+
+  it.each(['/topics/missing', '/lessons/missing', '/playground/missing', '/unknown/path'])(
+    'redirects %s to the library',
+    async (url) => {
+      const harness = await RouterTestingHarness.create(url);
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(
         'Algorithm Library',
       );
-    }
-  });
+    },
+  );
+
   it('links to Cloudflare’s Turnstile Privacy Addendum from the privacy policy', async () => {
     const harness = await RouterTestingHarness.create('/privacy');
     const policy = harness.routeNativeElement!;

@@ -21,4 +21,22 @@ describe('Bubble Sort trace', () => {
     expect(bubbleTrace([])).toHaveLength(1);
     expect(bubbleTrace([1])).toHaveLength(1);
   });
+
+  it('finishes every small signed input within the comparison bound', () => {
+    // Exhaust all 364 arrays of length 0..5 over three keys, including duplicates.
+    function check(input: number[]) {
+      const { length: n } = input;
+      const frames = bubbleTrace(Object.freeze(input));
+      const sorted = [...input].sort((a, b) => a - b);
+      const context = JSON.stringify(input);
+      expect(frames.at(-1)?.values, context).toEqual(sorted);
+      expect(frames.length - 1, context).toBeLessThanOrEqual((n * (n - 1)) / 2);
+      for (const { values, sortedFrom } of frames) {
+        expect(values.slice(sortedFrom), context).toEqual(sorted.slice(sortedFrom));
+      }
+      if (n < 5) for (const key of [-1, 0, 1]) check([...input, key]);
+    }
+
+    check([]);
+  });
 });

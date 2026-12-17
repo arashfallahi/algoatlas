@@ -55,7 +55,11 @@ The [Cloudflare Cache API](https://developers.cloudflare.com/workers/runtime-api
 
 ## Local checks
 
-Run `npm run test:feedback` for automated Function tests with simulated providers. These tests require no credentials and send no email.
+The [testing lab](TESTING.md) covers three boundaries without credentials or email delivery.
+
+- Run `npm test -- --watch=false --include=src/app/feedback` to exercise the Angular dialog and Turnstile lifecycle, including retries, delayed callbacks and cleanup.
+- Run `npm run test:feedback` to send requests to the Pages Function in Node with simulated providers and an in-memory cache.
+- Run `npm run test:e2e` to exercise the built dialog with Playwright. The browser test intercepts the endpoint and widget script. Follow step 4 separately to confirm real delivery.
 
 For a browser test with [Wrangler](https://developers.cloudflare.com/pages/functions/local-development/), create an ignored `.dev.vars` file in the repository root. Replace the sample values with development credentials and a sender on your verified domain. Keep the test recipient to simulate delivery through Resend.
 

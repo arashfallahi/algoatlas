@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { StudyState } from '../study/study-state';
 
-interface Turnstile {
+export interface Turnstile {
   render(
     container: HTMLElement,
     options: {

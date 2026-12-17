@@ -5,6 +5,10 @@ import angular from 'angular-eslint';
 
 export default defineConfig(
   {
+    files: ['e2e/**/*.ts', 'playwright.config.ts', 'vitest-base.config.ts'],
+    extends: [js.configs.recommended, ts.configs.recommended],
+  },
+  {
     files: ['src/**/*.ts'],
     extends: [js.configs.recommended, ts.configs.recommended, angular.configs.tsRecommended],
     processor: angular.createProcessor(),

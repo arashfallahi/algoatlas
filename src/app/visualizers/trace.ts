@@ -75,7 +75,13 @@ export function bars(
   done: readonly number[] = [],
   swap?: Pair,
 ): Bars {
-  return { kind: 'bars', label, values: [...values], ...marks(active, done), swap };
+  return {
+    kind: 'bars',
+    label,
+    values: [...values],
+    ...marks(active, done),
+    swap: swap && [...swap],
+  };
 }
 
 /** Grid marks use row-major indices. */

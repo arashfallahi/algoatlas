@@ -1,27 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StudyState } from '../study/study-state';
 import { Feedback } from './feedback';
-
-interface WidgetOptions {
-  callback: (token: string) => void;
-  'error-callback': (code: string) => boolean;
-  'expired-callback': () => void;
-  'before-interactive-callback': () => void;
-  'after-interactive-callback': () => void;
-  'timeout-callback': () => void;
-  'unsupported-callback': () => void;
-}
+import type { Turnstile } from './feedback-verification';
 
 describe('Feedback', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    localStorage.clear();
   });
 
   function setup() {
-    const render = vi.fn((_element: HTMLElement, options: WidgetOptions) => {
+    TestBed.overrideProvider(StudyState, { useValue: { dark: () => false } });
+    const render = vi.fn<Turnstile['render']>((_element, options) => {
       options.callback(crypto.randomUUID());
       return 'widget';
     });
@@ -30,6 +22,10 @@ describe('Feedback', () => {
     const request = vi.fn(async (_url: string, init?: RequestInit) =>
       init?.method === 'POST' ? Response.json({ ok: true }) : Response.json({ siteKey: 'public' }),
     );
+    const submissions = () =>
+      request.mock.calls
+        .filter(([, init]) => init?.method === 'POST')
+        .map(([, init]) => JSON.parse(String(init?.body)));
     vi.stubGlobal('fetch', request);
     const fixture = TestBed.createComponent(Feedback);
     fixture.detectChanges();
@@ -55,7 +51,20 @@ describe('Feedback', () => {
       await vi.waitFor(() => expect(render).toHaveBeenCalledOnce());
       fixture.detectChanges();
     };
-    return { fixture, dialog, show, open, send, stars, comment, enter, request, render, remove };
+    return {
+      fixture,
+      dialog,
+      show,
+      open,
+      send,
+      stars,
+      comment,
+      enter,
+      request,
+      render,
+      remove,
+      submissions,
+    };
   }
 
   it('shows progress from the site key request until verification finishes', async () => {
@@ -156,7 +165,7 @@ describe('Feedback', () => {
 
   it('lets Turnstile recover from a transient failure without submitting automatically', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { fixture, open, dialog, render, enter, request, send } = setup();
+    const { fixture, open, dialog, render, enter, submissions, send } = setup();
     render.mockImplementationOnce(() => 'retrying');
     await open();
     enter('Keep my feedback');
@@ -169,9 +178,9 @@ describe('Feedback', () => {
     widget.callback('recovered-token');
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
-    expect(request).toHaveBeenCalledOnce();
+    expect(submissions()).toHaveLength(0);
     send.click();
-    expect(JSON.parse(String(request.mock.calls[1][1]?.body))).toMatchObject({
+    expect(submissions()[0]).toMatchObject({
       token: 'recovered-token',
       message: 'Keep my feedback',
     });
@@ -329,7 +338,7 @@ describe('Feedback', () => {
     [null, 60000],
   ] as const)('keeps the draft and respects Retry-After %s', async (header, delay) => {
     vi.useFakeTimers();
-    const { fixture, open, dialog, render, request, enter, comment, send } = setup();
+    const { fixture, open, dialog, render, request, enter, comment, send, submissions } = setup();
     await open();
     enter('Keep my comment');
     vi.setSystemTime(new Date('2026-12-16T00:00:00Z'));
@@ -356,7 +365,7 @@ describe('Feedback', () => {
     await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
-    expect(request.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+    expect(submissions()).toHaveLength(1);
   });
 
   it('refreshes a spent token even if the cooldown ends before the form renders', async () => {
@@ -374,6 +383,41 @@ describe('Feedback', () => {
     fixture.detectChanges();
     expect(send.disabled).toBe(false);
     expect(request).toHaveBeenCalledTimes(3);
+  });
+
+  it('waits for an open, online dialog to verify again after a cooldown', async () => {
+    vi.useFakeTimers();
+    const { fixture, open, show, dialog, request, render, enter, comment, send, submissions } =
+      setup();
+    await open();
+    enter('Keep my feedback');
+    request.mockResolvedValueOnce(
+      new Response(null, { status: 429, headers: { 'Retry-After': '8' } }),
+    );
+    send.click();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(dialog.textContent).toContain('Too many attempts');
+
+    dialog.open = false;
+    dialog.dispatchEvent(new Event('close'));
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(8000);
+    fixture.detectChanges();
+    expect(request).toHaveBeenCalledTimes(2);
+    window.dispatchEvent(new Event('offline'));
+    show();
+    expect(send.textContent).toContain('Waiting for connection');
+    expect(request).toHaveBeenCalledTimes(2);
+
+    window.dispatchEvent(new Event('online'));
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(render).toHaveBeenCalledTimes(2);
+    expect(comment.value).toBe('Keep my feedback');
+    expect(send.disabled).toBe(false);
+    expect(submissions()).toHaveLength(1);
   });
 
   it('opens a fresh form if a submission succeeds while the dialog is closed', async () => {
@@ -421,8 +465,59 @@ describe('Feedback', () => {
     expect(send.disabled).toBe(false);
   });
 
+  it('creates a new request ID when the visitor edits an unconfirmed submission', async () => {
+    const { fixture, open, dialog, request, render, enter, send, submissions } = setup();
+    await open();
+    enter('Original draft');
+    request.mockResolvedValueOnce(Response.json({ ok: false }));
+    send.click();
+    await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+    fixture.detectChanges();
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toContain('couldn’t be confirmed');
+
+    enter('Edited draft');
+    send.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(dialog.textContent).toContain('Feedback sent');
+    });
+    const [original, edited] = submissions();
+    expect(edited.message).toBe('Edited draft');
+    expect(edited.id).not.toBe(original.id);
+  });
+
+  it.each([
+    ['a network error', () => Promise.reject(new Error('Lost connection'))],
+    ['a rate limit', async () => new Response(null, { status: 429 })],
+  ] as const)(
+    'does not restart verification if %s arrives after destruction',
+    async (_reason, response) => {
+      vi.useFakeTimers();
+      const { fixture, open, request, enter, send } = setup();
+      await open();
+      enter('A suggestion');
+      request.mockImplementationOnce(response);
+      send.click();
+      fixture.destroy();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(request).toHaveBeenCalledTimes(2);
+    },
+  );
+
   it('preserves the draft, refreshes the token and reuses the request ID after a failure', async () => {
-    const { fixture, open, dialog, request, render, remove, stars, enter, comment, send } = setup();
+    const {
+      fixture,
+      open,
+      dialog,
+      request,
+      render,
+      remove,
+      stars,
+      enter,
+      comment,
+      send,
+      submissions,
+    } = setup();
     await open();
     stars[2].click();
     enter('  More examples, please.  ');
@@ -443,9 +538,7 @@ describe('Feedback', () => {
       fixture.detectChanges();
       expect(dialog.textContent).toContain('Feedback sent');
     });
-    const posts = request.mock.calls
-      .filter(([, init]) => init?.method === 'POST')
-      .map(([, init]) => JSON.parse(String(init?.body)));
+    const posts = submissions();
     expect(posts).toHaveLength(2);
     expect(posts[0]).toMatchObject({
       rating: 3,

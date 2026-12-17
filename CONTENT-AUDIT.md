@@ -19,7 +19,7 @@ Reviewed on 15 December 2026. The review covered 100 lessons across 12 topics, t
 | Backtracking | 6 | Used the same Word Search board and Sudoku clues in the walkthroughs and playground. Explained the failed first Sudoku guess and labeled zero-based queen placements. Distinguished loose upper bounds from measured search work. |
 | Math & Bits | 9 | Corrected the two-step GCD argument to track the divisor. Clarified why sieving starts at the prime’s square, how odd exponents are handled and which values fit an unsigned 32-bit word. |
 
-## Verification results
+## Verification results on 15 December 2026
 
 `npm run verify` passed. Lint and the production build succeeded. Strict TypeScript compilation covered all 100 displayed implementations together with their sample expressions and benchmark factories. All **510 tests across 17 files** passed.
 
@@ -30,7 +30,9 @@ Reviewed on 15 December 2026. The review covered 100 lessons across 12 topics, t
 
 ## Browser checks
 
-The browser pass used the production build in headless Chrome. It covered all 100 cards, 100 lesson routes, 100 playgrounds and 926 demo frames. The checks found no remaining page overflow, missing diagrams, missing captions or playback errors. These checks are separate from `npm run verify`.
+The original browser pass used the production build in headless Chrome. It covered all 100 cards, 100 lesson routes, 100 playgrounds and 926 demo frames. The checks found no remaining page overflow, missing diagrams, missing captions or playback errors.
+
+The [testing lab](TESTING.md) describes the current automated suite. Run `npm run test:e2e` for a representative set of browser journeys and accessibility scans. The full visual review above was a separate, one-time audit. Repeat the checks below for changed lessons and controls.
 
 To repeat the main checks locally, run `npm start` and open [the library](http://localhost:4200).
 

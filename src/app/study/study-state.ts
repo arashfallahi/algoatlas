@@ -33,6 +33,7 @@ export class StudyState {
       };
       try {
         localStorage.setItem(key, JSON.stringify(data));
+        this.temporary.set(false);
       } catch {
         this.temporary.set(true);
       }
