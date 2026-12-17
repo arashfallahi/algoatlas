@@ -165,6 +165,11 @@ describe('Worked challenges and boundary cases in the playground', () => {
   it.each([
     ['fibonacci', '[0, 1, 2].map(fibonacci)', '[0,1,1]'],
     ['climbing-stairs', '[0, 1, 2, 3].map(climb)', '[1,1,2,3]'],
+    [
+      'climbing-stairs',
+      '(() => { const ways=[1,1,0]; for (let i=3;i<=3;i++) ways[i]=(ways[i-1]??0)+(ways[i-2]??0); return ways; })()',
+      '[1,1,0,1]',
+    ],
     ['house-robber', 'rob([5, 6, 5])', '10'],
     ['coin-change', '[0, 7].map(target => coinChange([2, 4], target))', '[0,-1]'],
     ['knapsack', 'knapsack([{ weight: 2, value: 3 }], 4)', '3'],

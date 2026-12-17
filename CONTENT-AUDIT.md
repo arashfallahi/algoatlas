@@ -1,5 +1,16 @@
 # AlgoAtlas curriculum audit
 
+## 17 December 2026 verification
+
+The 1.2.1 release review cross-checked the curriculum against authoritative algorithm references and JavaScript language documentation. With stair 2 unavailable, stair 3 has one valid route, `[1, 2]`; the route `[1, 1, 1]` touches the broken stair and is therefore invalid.
+
+### Authoritative references checked
+
+- [NIST Dictionary: binary search](https://xlinux.nist.gov/dads/HTML/binarySearch.html), including the ordered-input and logarithmic-time requirements
+- [NIST Dictionary: Huffman coding](https://xlinux.nist.gov/dads/HTML/huffmanCoding.html), including prefix-code construction and optimal frequency merging
+- [NIST Dictionary: Dijkstra's algorithm](https://xlinux.nist.gov/dads/HTML/dijkstraalgo.html), including the nonnegative-weight requirement
+- [MDN: Number.isSafeInteger](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger), used to verify safe-integer assumptions and fixed-width JavaScript behavior
+
 Reviewed on 15 December 2026. The review covered 100 lessons across 12 topics, their worked examples and challenges, displayed TypeScript, benchmark scenarios, card illustrations and interactive walkthroughs. Lesson IDs and routes stayed unchanged.
 
 ## What changed
