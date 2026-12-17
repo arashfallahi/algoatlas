@@ -2,13 +2,20 @@ import { describe, it, expect } from 'vitest';
 import { entries, topics, findLesson, loadDetails } from './catalog';
 
 describe('Catalog', () => {
-  it('uses unique, stable URLs for lessons and topics', () => {
+  it('uses unique URL slugs for lessons and topics', () => {
     for (const collection of [entries, topics]) {
       const ids = collection.map((entry) => entry.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     }
     for (const entry of entries) expect(findLesson(entry.id)).toBe(entry);
+  });
+
+  it.each(topics)('keeps the lazy details and demos in sync with $name', async (topic) => {
+    const [{ details }, { traces }] = await Promise.all([topic.load(), topic.loadTraces()]);
+    const ids = topic.lessons.map(({ id }) => id).sort();
+    expect(Object.keys(details).sort()).toEqual(ids);
+    expect(Object.keys(traces).sort()).toEqual(ids);
   });
 
   it.each(topics)('provides complete lessons for $name', async (topic) => {

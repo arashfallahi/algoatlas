@@ -63,7 +63,7 @@ function stubCaches(t, open) {
   });
 }
 
-test('limits valid POSTs per IP and minute without caching feedback or blocking configuration', async (t) => {
+test('limits well-formed attempts per IP and minute without caching feedback or blocking configuration', async (t) => {
   const entries = new Map();
   const client = { 'CF-Connecting-IP': '192.0.2.1' };
   let now = Date.UTC(2026, 11, 15, 11, 0, 15);
@@ -75,15 +75,19 @@ test('limits valid POSTs per IP and minute without caching feedback or blocking 
   stubCaches(t, async () => cache);
   assert.equal((await post(null, client)).status, 400);
   assert.equal(entries.size, 0);
-  for (let i = 0; i < 5; i++) {
+  // The quota counts attempts even if a provider rejects the challenge.
+  fetch.mock.mockImplementationOnce(async () => Response.json({ success: false }));
+  assert.equal((await post(feedback, client)).status, 403);
+  for (let i = 0; i < 4; i++) {
     assert.equal((await post({ ...feedback, id: crypto.randomUUID() }, client)).status, 200);
   }
+  const callsBeforeLimit = fetch.mock.callCount();
   const result = await post(feedback, client);
   assert.equal(result.status, 429);
   assert.equal(result.headers.get('Retry-After'), '45');
   assert.equal(result.headers.get('Cache-Control'), 'no-store');
   assert.deepEqual(await result.json(), { ok: false });
-  assert.equal(fetch.mock.callCount(), 10);
+  assert.equal(fetch.mock.callCount(), callsBeforeLimit);
   assert.equal(entries.size, 1);
   const [[url, value]] = entries;
   assert.match(url, /^https:\/\/algoatlas\.pages\.dev\/api\/feedback\/[a-f0-9]{64}$/);
@@ -97,15 +101,18 @@ test('limits valid POSTs per IP and minute without caching feedback or blocking 
   assert.equal(entries.size, 3);
 });
 
-test('still requires Turnstile during a rate limit cache outage', async (t) => {
+test('still verifies and delivers valid feedback during a rate limit cache outage', async (t) => {
   stubCaches(t, async () => {
     throw new Error('Cache unavailable');
   });
+  const client = { 'CF-Connecting-IP': '192.0.2.1' };
   fetch.mock.mockImplementationOnce(async () => Response.json({ success: false }));
-  const response = await post(feedback, { 'CF-Connecting-IP': '192.0.2.1' });
-  assert.equal(response.status, 403);
+  assert.equal((await post(feedback, client)).status, 403);
   assert.equal(fetch.mock.callCount(), 1);
   assert.equal(console.warn.mock.callCount(), 1);
+
+  assert.equal((await post(feedback, client)).status, 200);
+  assert.equal(fetch.mock.callCount(), 3);
 });
 
 test('requires all bindings and one bare address per email setting', async () => {
@@ -147,21 +154,55 @@ test('allows aliases, subdomains and internationalized domains in dashboard addr
   }
 });
 
-test('rejects invalid requests before contacting either provider', async () => {
+test('advertises supported methods and rejects invalid POST headers before contacting providers', async () => {
   const request = new Request(endpoint, { method: 'DELETE' });
-  assert.equal((await onRequest({ request, env })).status, 405);
+  const response = await onRequest({ request, env });
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('Allow'), 'GET, POST');
   assert.equal((await post(feedback, { Origin: 'https://example.com' })).status, 403);
   assert.equal((await post(feedback, { 'Content-Type': 'text/plain' })).status, 415);
   assert.equal((await post(feedback, { 'Content-Length': '20000' })).status, 413);
-  const chunks = new ReadableStream({
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+function stream(...chunks) {
+  return new ReadableStream({
     start(controller) {
-      controller.enqueue(new Uint8Array(10000));
-      controller.enqueue(new Uint8Array(10000));
+      for (const chunk of chunks) controller.enqueue(chunk);
       controller.close();
     },
   });
-  assert.equal((await post(chunks)).status, 413);
+}
+
+test('counts actual bytes across chunks and accepts a split UTF-8 character at the size limit', async () => {
+  const json = JSON.stringify({ ...feedback, message: '💡' });
+  const bytes = new TextEncoder().encode(json);
+  const padding = new Uint8Array(16 * 1024 - bytes.length).fill(0x20);
+  const split = bytes.indexOf(0xf0) + 1;
+  const chunks = [bytes.slice(0, split), bytes.slice(split), padding];
+  assert.equal((await post(stream(...chunks, Uint8Array.of(0x20)))).status, 413);
+  assert.equal(fetch.mock.callCount(), 0);
+
+  assert.equal((await post(stream(...chunks))).status, 200);
+  const email = JSON.parse(fetch.mock.calls[1].arguments[1].body);
+  assert.ok(email.text.endsWith('💡'));
+});
+
+test('rejects missing data, malformed JSON and invalid UTF-8 before contacting providers', async () => {
+  const request = new Request(endpoint, {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+  });
+  assert.equal((await onRequest({ request, env })).status, 400);
   assert.equal((await post(new Blob(['{']).stream())).status, 400);
+  // A permissive decoder would replace the bad byte and send a corrupted but valid comment.
+  const bytes = new TextEncoder().encode(JSON.stringify({ ...feedback, message: '~' }));
+  bytes[bytes.indexOf(0x7e)] = 0xff;
+  assert.equal((await post(stream(bytes))).status, 400);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('rejects invalid feedback fields before contacting either provider', async () => {
   assert.equal((await post(null)).status, 400);
   for (const invalid of [
     { rating: null, message: '  ' },
@@ -170,21 +211,33 @@ test('rejects invalid requests before contacting either provider', async () => {
     { message: 42 },
     { page: '/?q=private' },
     { page: '//bad.example' },
+    { page: '/' + 'a'.repeat(160) },
     { id: 'invalid' },
     { token: ' ' },
     { token: 'x'.repeat(2049) },
   ]) {
-    assert.equal((await post({ ...feedback, ...invalid })).status, 400);
+    assert.equal(
+      (await post({ ...feedback, ...invalid })).status,
+      400,
+      Object.keys(invalid).join(', '),
+    );
   }
   assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('requires a successful challenge for this hostname and action', async () => {
-  for (const invalid of [{ success: false }, { hostname: 'example.com' }, { action: 'contact' }]) {
+  const invalidChecks = [
+    { success: false },
+    { success: 'true' },
+    { hostname: 'example.com' },
+    { action: 'contact' },
+    { action: undefined },
+  ];
+  for (const invalid of invalidChecks) {
     fetch.mock.mockImplementationOnce(async () => Response.json({ ...verified, ...invalid }));
-    assert.equal((await post()).status, 403);
+    assert.equal((await post()).status, 403, JSON.stringify(invalid));
   }
-  assert.equal(fetch.mock.callCount(), 3);
+  assert.equal(fetch.mock.callCount(), invalidChecks.length);
 });
 
 test('reports an invalid Turnstile secret only in the Function logs', async () => {
@@ -250,24 +303,55 @@ test('rejects redirects from either provider without following them or exposing 
   }
 });
 
-test('accepts a rating or comment alone', async () => {
+test('delivers a comment alone at the inclusive field limits', async () => {
+  const page = '/' + 'a'.repeat(159);
+  const token = 'x'.repeat(2048);
+  const message = 'م'.repeat(2000);
+  const response = await post({ ...feedback, rating: null, message, page, token });
+  assert.equal(response.status, 200);
+  const [verification, email] = fetch.mock.calls.map((call) => JSON.parse(call.arguments[1].body));
+  assert.equal(verification.response, token);
+  assert.equal(email.text, `Page · ${page}\nUnrated\n\n${message}`);
+});
+
+test('delivers the rating alone when the comment is empty or blank', async () => {
   for (const input of [
     { rating: 1, message: '' },
     { rating: 5, message: ' ' },
-    { rating: null, message: 'م'.repeat(2000) },
   ]) {
     const response = await post({ ...feedback, id: crypto.randomUUID(), page: '/', ...input });
     assert.equal(response.status, 200);
+    const email = JSON.parse(fetch.mock.calls.at(-1).arguments[1].body);
+    assert.equal(email.text, `Page · /\n${input.rating}/5 stars\n\nNo comment`);
   }
 });
 
-test('fails safely on network errors, provider rejection or missing email confirmation', async () => {
-  fetch.mock.mockImplementationOnce(async () => {
-    throw new Error('Timed out');
-  });
-  assert.equal((await post()).status, 502);
-  assert.equal(fetch.mock.callCount(), 1);
-  for (const response of [new Response('private error', { status: 429 }), Response.json({})]) {
+for (const provider of ['turnstile', 'resend']) {
+  for (const stage of ['fetch', 'decode']) {
+    test(`keeps private data out of responses and logs when ${provider} fails at ${stage}`, async () => {
+      const index = provider === 'turnstile' ? 0 : 1;
+      fetch.mock.mockImplementationOnce(async () => {
+        if (stage === 'fetch') throw new Error('Private provider error');
+        return new Response('Private non-JSON response');
+      }, index);
+      const response = await post();
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), { ok: false });
+      assert.equal(fetch.mock.callCount(), index + 1);
+      assert.deepEqual(
+        console.error.mock.calls.map((call) => call.arguments),
+        [['Feedback provider failed', { provider, stage }]],
+      );
+    });
+  }
+}
+
+test('requires a nonblank email ID before confirming delivery', async () => {
+  for (const response of [
+    new Response('private error', { status: 429 }),
+    Response.json({}),
+    Response.json({ id: ' ' }),
+  ]) {
     fetch.mock.mockImplementationOnce(async () => response, fetch.mock.callCount() + 1);
     const result = await post();
     assert.equal(result.status, 502);

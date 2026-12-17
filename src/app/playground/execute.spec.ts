@@ -15,6 +15,13 @@ function run(program: Program) {
   return events;
 }
 
+function measurements(result: RunResult) {
+  // Keep the guest's diagnostic in the failure report, including any deadline violation.
+  if (result.kind === 'error') throw new Error(`${result.section} failed (${result.text})`);
+  if (result.kind !== 'measurements') throw new Error('Missing measurements');
+  return result.values;
+}
+
 // Independent answers for the worked examples, in curriculum order. Check the
 // actual printed result so a successful run with a wrong answer also fails.
 const answers: Record<string, unknown> = {
@@ -149,14 +156,13 @@ describe('Playground runtime', () => {
   it('counts the character checks on every colliding Rabin–Karp window', async () => {
     const details = await loadDetails('rabin-karp');
     const [, benchmark] = run(details);
-    if (benchmark.kind !== 'measurements') throw new Error('Missing measurements');
     // One function entry, m initialization iterations, then one window visit
     // and m - 2 successful comparisons before the mismatch in each window.
     const expected = details.sizes.map((n) => {
       const m = n / 2;
       return 1 + m + (n - m + 1) * (1 + m - 2);
     });
-    expect(benchmark.values.map((point) => point.steps)).toEqual(expected);
+    expect(measurements(benchmark).map((point) => point.steps)).toEqual(expected);
   });
 
   it.each(entries)('runs the $id example and all six sizes', async ({ id }) => {
@@ -167,11 +173,11 @@ describe('Playground runtime', () => {
       kind: 'output',
       text: typeof answer === 'string' ? answer : JSON.stringify(answer),
     });
-    expect(benchmark).toMatchObject({ kind: 'measurements' });
-    if (benchmark.kind !== 'measurements') return;
-    expect(benchmark.values.map((point) => point.n)).toEqual(details.sizes);
-    for (const point of benchmark.values) {
+    const values = measurements(benchmark);
+    expect(values.map((point) => point.n)).toEqual(details.sizes);
+    for (const point of values) {
       expect(point.steps).toBeGreaterThan(0);
+      expect(Number.isFinite(point.ms)).toBe(true);
       expect(point.ms).toBeGreaterThanOrEqual(0);
     }
   });
@@ -201,6 +207,59 @@ describe('Playground runtime', () => {
     });
     expect(out).toEqual({ kind: 'output', text: 'undefined undefined undefined undefined\n42' });
   });
+
+  it('prints collections, cycles and special numeric values without losing the example', () => {
+    const [output] = run({
+      code: `
+        const node: { next?: unknown } = {};
+        node.next = node;
+        const counts = new Map([['a', 2n]]);
+        const values = new Set([Infinity, -Infinity, NaN]);
+      `,
+      sample: '({ node, counts, values })',
+      benchmark: '() => () => {}',
+      sizes: [],
+    });
+    expect(output).toEqual({
+      kind: 'output',
+      text: JSON.stringify({
+        node: { next: '[Repeated reference]' },
+        counts: [['a', '2n']],
+        values: ['Infinity', '-Infinity', 'NaN'],
+      }),
+    });
+  });
+
+  it('prepares fresh mutable inputs without counting setup work from the implementation', () => {
+    const events = run({
+      code: `
+        function prepare(n: number) {
+          return Array.from({ length: n }, (_, i) => i);
+        }
+        function consume(items: number[]) {
+          if (!items.length) throw Error('Input already consumed');
+          let sum = 0;
+          while (items.length) sum += items.pop()!;
+          return sum;
+        }
+      `,
+      sample: 'consume(prepare(4))',
+      benchmark: '(n: number) => { const items = prepare(n); return () => consume(items); }',
+      sizes: [2, 4],
+    });
+    // The counted call contains one function entry and one iteration per item.
+    expect(events).toMatchObject([
+      { kind: 'output', text: '6' },
+      {
+        kind: 'measurements',
+        values: [
+          { n: 2, steps: 3 },
+          { n: 4, steps: 5 },
+        ],
+      },
+    ]);
+  });
+
   it('reports sample and benchmark errors separately', () => {
     const events = run({ code: '', sample: 'missing()', benchmark: 'n=>n', sizes: [1] });
     expect(events).toMatchObject([
@@ -208,6 +267,45 @@ describe('Playground runtime', () => {
       { kind: 'error', section: 'Benchmark', text: expect.stringContaining('return a function') },
     ]);
   });
+
+  it('rejects asynchronous results independently in the example and benchmark', () => {
+    const events = run({
+      code: 'async function later(n: number) { return n; }',
+      sample: 'later(3)',
+      benchmark: '(n: number) => () => later(n)',
+      sizes: [1],
+    });
+    expect(events).toMatchObject([
+      { kind: 'error', section: 'Example', text: expect.stringContaining('synchronous') },
+      { kind: 'error', section: 'Benchmark', text: expect.stringContaining('synchronous') },
+    ]);
+  });
+
+  it('stops before evaluating the example when the implementation exceeds the editor limit', () => {
+    const events = run({
+      code: ' '.repeat(50_001),
+      sample: '42',
+      benchmark: 'n => () => n',
+      sizes: [1],
+    });
+    expect(events).toEqual([
+      { kind: 'error', section: 'Implementation', text: expect.stringContaining('50,000') },
+    ]);
+  });
+
+  it('bounds displayed output without truncating the benchmark run', () => {
+    const events = run({
+      code: '',
+      sample: '"a".repeat(8001)',
+      benchmark: 'n => () => n',
+      sizes: [2, 4],
+    });
+    expect(events).toMatchObject([
+      { kind: 'output', text: 'a'.repeat(8000) + '…' },
+      { kind: 'measurements', values: [{ n: 2 }, { n: 4 }] },
+    ]);
+  });
+
   it('interrupts runaway examples and still profiles a valid benchmark', () => {
     const events = run({
       code: '',

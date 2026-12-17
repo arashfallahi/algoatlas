@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadDetails } from '../catalog/catalog';
 import { GrowthChart } from './growth-chart';
 
@@ -18,6 +18,33 @@ async function setup() {
 }
 
 describe('Growth chart', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('maps pointer coordinates to the nearest sample on a scaled chart', async () => {
+    const { el, fixture } = await setup();
+    const chart = el.querySelector('svg')!;
+    // jsdom has no layout. Place the 420-unit viewBox at x=100 at half scale.
+    vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 0, 210, 108));
+    const selector = el.querySelector('input')!;
+    chart.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100 }));
+    await fixture.whenStable();
+    expect(selector.getAttribute('aria-valuetext')).toBe('Size 8, 8 model units');
+    chart.dispatchEvent(new PointerEvent('pointermove', { clientX: 210 }));
+    await fixture.whenStable();
+    expect(selector.getAttribute('aria-valuetext')).toBe('Size 128, 128 model units');
+  });
+
+  it('falls back to the model when a measurement belongs to a different input size', async () => {
+    const { el, fixture } = await setup();
+    const sizes = [8, 16, 32, 64, 128, 512];
+    fixture.componentRef.setInput(
+      'measurements',
+      sizes.map((n) => ({ n, steps: 10, ms: 1 })),
+    );
+    await fixture.whenStable();
+    expect(el.querySelector('output')?.textContent).toContain('256 model units');
+  });
+
   it('identifies a loose search bound and resets the selection on a lesson change', async () => {
     const { el, fixture } = await setup();
     const input = el.querySelector('input')!;

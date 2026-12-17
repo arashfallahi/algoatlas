@@ -4,4 +4,4 @@ Use [DESIGN.md](DESIGN.md) as the design reference for future UI changes. Extend
 
 Follow the feature structure in [README.md](README.md) and the [Angular style guide](https://angular.dev/style-guide). Keep lesson IDs stable because routes, bookmarks and progress reference them. Keep lesson details lazy and algorithm logic independently testable.
 
-`npm run verify` runs linting, type-checks displayed examples, runs unit tests and builds the app.
+See [TESTING.md](TESTING.md) for examples and focused commands. `npm run verify` lints, type-checks displayed examples and browser specs, runs the Function and Angular suites with separate coverage thresholds, then builds and checks the app. CI also runs `npx playwright test` against that build.

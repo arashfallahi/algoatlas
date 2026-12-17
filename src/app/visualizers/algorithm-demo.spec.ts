@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { within } from '@testing-library/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { findLesson } from '../catalog/catalog';
+import { findLesson, type Topic } from '../catalog/catalog';
 import { AlgorithmDemo } from './algorithm-demo';
 
 async function setup(id?: string) {
@@ -10,19 +11,20 @@ async function setup(id?: string) {
   if (id) fixture.componentRef.setInput('lesson', findLesson(id));
   fixture.detectChanges();
   await fixture.whenStable();
-  function click(selector: string) {
-    el.querySelector<HTMLButtonElement>(selector)!.click();
+  const view = within(el);
+  function click(name: string) {
+    view.getByRole('button', { name }).click();
     fixture.detectChanges();
   }
-  function change(selector: string, value: string, event = 'change') {
-    const control = el.querySelector<HTMLInputElement | HTMLSelectElement>(selector)!;
+  function change(name: string, value: string) {
+    const control = view.getByLabelText<HTMLInputElement | HTMLSelectElement>(name);
     control.value = value;
-    control.dispatchEvent(new Event(event));
+    control.dispatchEvent(new Event(control instanceof HTMLInputElement ? 'input' : 'change'));
     fixture.detectChanges();
   }
-  const position = () => el.querySelector<HTMLInputElement>('input')!.valueAsNumber;
+  const position = () => view.getByLabelText<HTMLInputElement>('Demo step').valueAsNumber;
   const caption = () => el.querySelector('p')!.textContent;
-  return { el, fixture, click, change, position, caption };
+  return { el, view, fixture, click, change, position, caption };
 }
 
 describe('Demo player', () => {
@@ -37,7 +39,7 @@ describe('Demo player', () => {
   it('shows Bubble Sort initially and links to the chosen demo', async () => {
     const { el, fixture, change, position } = await setup();
     expect(el.querySelector('a')?.getAttribute('href')).toBe('/lessons/bubble-sort');
-    change('select[aria-label="Choose demo"]', 'sudoku');
+    change('Choose demo', 'sudoku');
     await fixture.whenStable();
     expect(el.querySelector('a')?.getAttribute('href')).toBe('/lessons/sudoku');
     expect(el.querySelectorAll('.matrix span')).toHaveLength(81);
@@ -45,6 +47,65 @@ describe('Demo player', () => {
     expect(board).toContain('Row 1.');
     expect(board).toContain('Row 9.');
     expect(position()).toBe(0);
+  });
+
+  it('lets the reader retry a failed lazy import and starts the recovered demo paused', async () => {
+    const entry = findLesson('binary-search')!;
+    const loadTraces = vi
+      .fn<Topic['loadTraces']>()
+      .mockRejectedValueOnce(new Error('Chunk unavailable'))
+      .mockImplementation(entry.topic.loadTraces);
+    // Override just this input. Other tests share the catalog and its real dynamic imports.
+    const fixture = TestBed.createComponent(AlgorithmDemo);
+    fixture.componentRef.setInput('lesson', {
+      ...entry,
+      topic: { ...entry.topic, loadTraces },
+    });
+    const view = within(fixture.nativeElement);
+    fixture.detectChanges();
+    expect(view.getByRole('status').textContent).toContain('Loading demo');
+    await fixture.whenStable();
+    expect(view.getByRole('alert').textContent).toContain('couldn’t load');
+    expect(view.queryByRole('slider')).toBeNull();
+
+    view.getByRole('button', { name: 'Try again' }).click();
+    await fixture.whenStable();
+    expect(loadTraces).toHaveBeenCalledTimes(2);
+    expect(view.queryByRole('alert')).toBeNull();
+    expect(view.getByRole('slider', { name: 'Demo step' }).getAttribute('aria-valuetext')).toMatch(
+      /^Step 1 of /,
+    );
+    expect(view.getByRole('button', { name: 'Play demo' })).toBeTruthy();
+  });
+
+  it('keeps the selected walkthrough when an earlier topic finishes loading late', async () => {
+    const first = findLesson('binary-search')!;
+    let release!: () => void;
+    const waiting = new Promise<void>((resolve) => (release = resolve));
+    const lateTopic = waiting.then(() => first.topic.loadTraces());
+    const loadTraces = vi.fn(() => lateTopic);
+    const fixture = TestBed.createComponent(AlgorithmDemo);
+    fixture.componentRef.setInput('lesson', {
+      ...first,
+      topic: { ...first.topic, loadTraces },
+    });
+    fixture.detectChanges();
+    expect(loadTraces).toHaveBeenCalledOnce();
+
+    // Changing the resource params must let the new demo render independently.
+    fixture.componentRef.setInput('lesson', findLesson('dijkstra'));
+    await fixture.whenStable();
+    const view = within(fixture.nativeElement);
+    view.getByRole('button', { name: 'Next step' }).click();
+    await fixture.whenStable();
+    expect(view.getByText(/^Settle A\./)).toBeTruthy();
+
+    release();
+    await lateTopic;
+    await fixture.whenStable();
+    expect(view.getByRole('img', { name: /^Nodes .*Directed links/ })).toBeTruthy();
+    expect(view.getByLabelText<HTMLInputElement>('Demo step').valueAsNumber).toBe(1);
+    expect(view.getByText(/^Settle A\./)).toBeTruthy();
   });
 
   it('draws proportional histogram bars, including the zero sentinel', async () => {
@@ -58,7 +119,7 @@ describe('Demo player', () => {
 
   it('describes the highlighted directed edge and its weight', async () => {
     const { el, change } = await setup('dijkstra');
-    change('input', '2', 'input');
+    change('Demo step', '2');
     const graph = el.querySelector('app-trace-graph [role="img"]');
     expect(graph?.getAttribute('aria-label')).toContain(
       'Directed links A to B weight 9 highlighted',
@@ -75,33 +136,33 @@ describe('Demo player', () => {
     };
     tick(5000);
     expect(position()).toBe(0);
-    change('select', '2');
-    click('.primary');
+    change('Playback speed', '2');
+    click('Play demo');
     tick(600);
     expect(position()).toBe(1);
     expect(caption()).not.toBe(start);
-    click('.primary');
+    click('Pause');
     tick(3000);
     expect(position()).toBe(1);
-    click('[aria-label="Previous step"]');
+    click('Previous step');
     expect(caption()).toBe(start);
-    click('[aria-label="Next step"]');
+    click('Next step');
     expect(position()).toBe(1);
-    click('.primary');
-    change('input', '2', 'input');
+    click('Resume');
+    change('Demo step', '2');
     tick(3000);
     expect(position()).toBe(2);
-    click('[aria-label="Reset demo"]');
+    click('Reset demo');
     expect(position()).toBe(0);
   });
 
   it('stops at the end, replays, and cancels playback when switching lessons or leaving', async () => {
-    const { click, fixture, el, position } = await setup('middle-node');
-    click('.primary');
+    const { click, fixture, view, position } = await setup('middle-node');
+    click('Play demo');
     vi.advanceTimersByTime(6000);
     fixture.detectChanges();
-    expect(el.querySelector('.primary')?.textContent).toContain('Replay');
-    click('.primary');
+    expect(view.getByRole<HTMLButtonElement>('button', { name: 'Next step' }).disabled).toBe(true);
+    click('Replay');
     expect(position()).toBe(0);
     fixture.componentRef.setInput('lesson', findLesson('breadth-first-search'));
     fixture.detectChanges();
@@ -109,10 +170,27 @@ describe('Demo player', () => {
     vi.advanceTimersByTime(6000);
     fixture.detectChanges();
     expect(position()).toBe(0);
-    expect(el.querySelector('app-trace-graph')).toBeTruthy();
+    expect(view.getByRole('img', { name: /^Nodes / })).toBeTruthy();
     expect(vi.getTimerCount()).toBe(0);
-    click('.primary');
+    click('Play demo');
+    expect(vi.getTimerCount()).toBe(1);
     fixture.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('replaces the running interval when the reader changes playback speed', async () => {
+    const { click, change, fixture, position } = await setup('bubble-sort');
+    click('Play demo');
+    vi.advanceTimersByTime(600);
+    change('Playback speed', '0.5');
+    // Cross the old deadline but stop just short of the new 2400 ms interval.
+    vi.advanceTimersByTime(2399);
+    fixture.detectChanges();
+    expect(position()).toBe(0);
+    vi.advanceTimersByTime(1);
+    fixture.detectChanges();
+    expect(position()).toBe(1);
+    click('Pause');
     expect(vi.getTimerCount()).toBe(0);
   });
 });

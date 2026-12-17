@@ -66,9 +66,16 @@ export class Playground {
   }
 
   protected async copy(){
-    try{
-      await navigator.clipboard.writeText(this.source()[this.tab()]);
-      this.copyLabel.set('Copied');
-    }catch{this.copyLabel.set('Copy unavailable');}
+    const source = this.source();
+    const tab = this.tab();
+    let label: string;
+    try {
+      await navigator.clipboard.writeText(source[tab]);
+      label = 'Copied';
+    } catch {
+      label = 'Copy unavailable';
+    }
+    // The active editor or its text can change during a clipboard permission prompt.
+    if (this.source() === source && this.tab() === tab) this.copyLabel.set(label);
   }
 }

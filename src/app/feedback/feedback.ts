@@ -38,6 +38,7 @@ function retryDelay(value: string | null) {
   },
 })
 export class Feedback {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly verification = viewChild(FeedbackVerification);
   protected readonly stars = [1, 2, 3, 4, 5];
   protected readonly open = signal(false);
@@ -69,7 +70,7 @@ export class Feedback {
   private retryTimer?: number;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.retryTimer));
+    this.destroyRef.onDestroy(() => clearTimeout(this.retryTimer));
   }
 
   protected close() {
@@ -103,6 +104,7 @@ export class Feedback {
         body: JSON.stringify({ ...feedback, id: this.lastAttempt.id, token }),
         signal: AbortSignal.timeout(18000),
       });
+      if (this.destroyRef.destroyed) return;
       // Cloudflare can return an HTML 429 before the request reaches the Function.
       if (response.status === 429) {
         const delay = retryDelay(response.headers.get('Retry-After'));
@@ -122,6 +124,7 @@ export class Feedback {
       this.message.set('');
       this.rating.set(null);
     } catch {
+      if (this.destroyRef.destroyed) return;
       this.error.set('Submission couldn’t be confirmed. Please try again.');
       // Reopening the dialog or reconnecting may have already created a fresh widget.
       if (this.verification() === verification) void verification.verify();

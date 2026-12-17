@@ -1,5 +1,23 @@
 # AlgoAtlas changelog
 
+## [1.1.1](https://github.com/arashfallahi/algoatlas/tree/v1.1.1) - 2026-12-17
+
+### Fixes
+
+- The keyboard skip link focuses the current page’s main content and preserves the route and search query.
+- The temporary storage warning clears when a later change successfully saves the session, including previously unsaved progress.
+- Copy status stays with the lesson or playground editor that requested it when the clipboard responds after navigation or an edit.
+- A late feedback response can no longer start a cooldown or verification retry after Angular destroys the form.
+- Demo frames retain their original swap indices when a trace generator reuses the pair for another step.
+
+### Testing and learning
+
+- The [Angular testing lab](TESTING.md) maps the suite to application risks and includes eight exercises, focused commands and debugging instructions.
+- New and expanded tests cover route reuse, bookmarks, progress, storage failures, clipboard permissions, demo playback, editor drafts, worker cancellation and the feedback request lifecycle.
+- Verification now checks browser spec types and enforces separate Angular and Pages Function coverage thresholds. CI exercises the built app in Chromium with Playwright, including keyboard, narrow layout, theme and axe accessibility checks. It retains browser failure traces and screenshots for seven days.
+
+Lesson URLs, saved study data, feedback requests and deployment settings remain compatible with 1.1.0.
+
 ## [1.1.0](https://github.com/arashfallahi/algoatlas/tree/v1.1.0) - 2026-12-16
 
 ### Feedback

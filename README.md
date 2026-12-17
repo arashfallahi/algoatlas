@@ -1,12 +1,12 @@
 # AlgoAtlas
 
-[![AlgoAtlas v1.1.0](https://img.shields.io/badge/release-v1.1.0-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
+[![AlgoAtlas v1.1.1](https://img.shields.io/badge/release-v1.1.1-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
 
 **AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and three interview tips.
 
 [Arash Fallahi](https://arashfallahi.com) wrote the prompts and handled deployment. AI generated all application code and lesson content. See [License and reuse](#license-and-reuse) for reuse terms.
 
-The [curriculum audit](CONTENT-AUDIT.md) records the corrections, verification results and remaining assumptions for all 12 topics.
+The [Angular testing lab](TESTING.md) includes a coverage assessment and eight hands-on exercises. Follow a bookmark from a signal to a browser reload, test two-way binding with a host component, reproduce a route change during a clipboard request and debug a keyboard regression. The [curriculum audit](CONTENT-AUDIT.md) records the corrections, verification results and remaining assumptions for all 12 topics.
 
 ## Technology stack
 
@@ -14,7 +14,7 @@ The [curriculum audit](CONTENT-AUDIT.md) records the corrections, verification r
 | --- | --- |
 | Interface | Angular 22, TypeScript 6, Tailwind CSS 4 and SCSS |
 | Playground | CodeMirror, Sucrase and QuickJS in a Web Worker |
-| Testing | Vitest and the Node.js test runner |
+| Testing | Angular TestBed, Vitest, jsdom, Testing Library, the Node.js test runner, Playwright and axe-core |
 | Hosting | Cloudflare Pages, one Pages Function, Turnstile and Resend |
 
 ## Architecture overview
@@ -29,14 +29,19 @@ Use the Node.js version in [.node-version](.node-version) and npm. Use the local
 
 | Command | Purpose |
 | --- | --- |
-| `npm run verify` | Lint, type-check lesson examples, run the Function and Angular tests once and create the production build |
+| `npm run verify` | Lint, type-check lesson examples and browser specs, run Function tests and Angular tests with coverage thresholds, then build and check production assets |
 | `npm run lint` | Check Angular, TypeScript and template accessibility conventions |
 | `npm run format` | Format application sources and tools with Prettier |
 | `npm run check:examples` | Type-check each displayed implementation, sample expression and benchmark factory together in isolation |
-| `npm test` | Run Angular unit tests with Vitest in watch mode |
-| `npm run test:feedback` | Test the Pages Function with simulated Turnstile and Resend responses, without credentials or email delivery |
+| `npm test` | Run Vitest through Angular CLI in watch mode in a terminal. Add `-- --watch=false` for one run |
+| `npm run test:coverage` | Run the Angular suite once and produce HTML, JSON summary and terminal coverage reports |
+| `npm run test:feedback` | Test the Pages Function and enforce its own coverage thresholds with simulated Turnstile and Resend responses |
+| `npm run check:e2e` | Type-check Playwright configuration and specs without starting a browser |
+| `npm run test:e2e` | Build and test the production app in Chromium. Install the browser once with `npx playwright install chromium --only-shell` |
 | `npm run build` | Build into `dist/angular-algorithm/browser` and check the notices, security headers, asset exclusions, routing and Function configuration |
 | `npm run pages:dev` | Build and serve the static app and Function locally with the project's pinned Wrangler version |
+
+To repeat CI locally, install the browser once, run `npm run verify`, then `npx playwright test` to reuse the build. If the browser download is unavailable, you can [use an installed Chrome](TESTING.md#browser-setup). See [the testing guide](TESTING.md) for focused runs, debugging and how to interpret coverage.
 
 For static hosting, serve the contents of the browser directory and configure an index.html fallback for client routes. Fonts and icons are packaged locally. All study features work without an account or a backend. Feedback requires the Pages Function described below. The dialog reports that feedback is unavailable on the Angular dev server or a static-only host.
 
@@ -66,13 +71,13 @@ After `npm run build`, Pages bundles the Function with its own version of Wrangl
 
 After deployment, open `/lessons/bubble-sort` and refresh it directly. Check that `/api/feedback` returns JSON with the public site key when configured, or HTTP 503 without credentials. Lessons and the playground remain available in either case. Configure production and preview credentials separately. Never put secrets in Angular files or the build output.
 
-Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.1.0 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
+Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.1.1 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
 
 ### Security controls
 
 - [Static response headers](public/_headers) prevent framing and restrict scripts, workers and connections. The policy allows Turnstile scripts and frames, WebAssembly for QuickJS and inline styles for Angular and the editor. The build disables critical CSS inlining to avoid an inline script loader. Pages Functions set their own response headers.
 - Keep secrets in Pages settings or an ignored local `.dev.vars` file. Angular excludes `.env*` and `.dev.vars*` from copied assets. The build checks the entire published directory for those files. The [feedback limit](FEEDBACK.md#submission-limits) uses a temporary counter at the Cloudflare edge.
-- Submit changes to `main` through pull requests. The [verification workflow](.github/workflows/verify.yml) runs `npm ci` and `npm run verify` with read-only repository access. The required check is **AlgoAtlas verification**. Keep force pushes and branch deletion disabled on `main`.
+- Submit changes to `main` through pull requests. The [verification workflow](.github/workflows/verify.yml) runs `npm ci`, `npm run verify` and Playwright against the resulting build with read-only repository access. The required check is **AlgoAtlas verification**. Keep force pushes and branch deletion disabled on `main`.
 - Git records the commit email in public history. To keep your address private, configure your [GitHub noreply address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address) with `git config --local user.email` before committing.
 
 ## Using the library
@@ -81,7 +86,7 @@ Press `/` to focus global search and Escape to clear it. Search accepts titles, 
 
 The library opens with Bubble Sort. Select the algorithm name in the demo to switch examples, or open any lesson to see its walkthrough. Press **Play demo** to start. Pause, step backward or forward, drag the timeline, change playback speed, or reset to the first step. The timeline also supports arrow keys, Home and End. Each walkthrough uses a fixed example. Use **Open playground** on a lesson to edit the code and run your own inputs.
 
-Bookmarks, completion, theme and view mode live in browser local storage under `algo-atlas.study.v1`. Clearing site data removes them. If storage is blocked, the session still works in memory.
+Bookmarks, completion, theme and view mode live in browser local storage under `algo-atlas.study.v1`. Clearing site data removes them. If storage is blocked, the session still works in memory. Once storage is available again, the next change saves the entire session and clears the warning.
 
 ## Running and comparing examples
 
@@ -117,7 +122,7 @@ The library, bookmarks, progress and topic routes share a browsing component. A 
 3. For a new topic, register its icon, metadata and dynamic imports for lesson content and demos in `catalog/catalog.ts`. Topic navigation and counts derive from this registry. Choose its diagram and palette in `library/diagram.*`.
 4. Add the ID to `visualizers/traces/<topic>.ts`. Write a pure function that records an initial example, intermediate steps and the final result. Use `frame`, `row`, `bars`, `grid` and `graph` from `visualizers/trace.ts` to snapshot state as the algorithm runs. Add a test for the intermediate decisions and the result. The demo player loads only the selected topic and handles playback for both the library and the lesson.
 5. Add an independently worked answer to `playground/execute.spec.ts`. Use `runExample` from `playground/example-testing.ts` in tests for boundary inputs. Check that the diagram, caption, worked example and playground describe consistent decisions and results.
-6. Run `npm run verify`. The type check compiles the examples. The tests execute them in QuickJS, compare their printed answers and exercise every benchmark size. Follow the [browser checks](CONTENT-AUDIT.md#browser-checks) for rendering and interaction.
+6. Run `npm run verify`. The type check compiles the examples. The tests execute them in QuickJS, compare their printed answers and exercise every benchmark size. Run `npx playwright test` and follow the [browser checks](CONTENT-AUDIT.md#browser-checks) for the new lesson.
 
 See [DESIGN.md](DESIGN.md) for styling, accessibility and responsive conventions.
 
@@ -134,7 +139,7 @@ AlgoAtlas follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Th
 To prepare a release, start a branch from the latest `main`. Find the previous release with `git describe --tags --abbrev=0 --match "v[0-9]*"`. Review `git log --no-merges <tag>..HEAD` with that tag and choose the largest applicable version change.
 
 1. Run `npm version patch --no-git-tag-version`, substituting `minor` or `major` as appropriate. This updates `package.json` and `package-lock.json` together.
-2. Update the release badge, changelog and Resend `User-Agent` in [the feedback Function](functions/api/feedback.js). Run `npm run verify` to check that the header matches the package version and the build passes.
+2. Update the release badge, changelog and Resend `User-Agent` in [the feedback Function](functions/api/feedback.js). Run `npm run verify` to check the version header and build. Run `npx playwright test` against those assets.
 3. Commit both package files, the feedback Function and the documentation together. Open a pull request and merge it after verification and the Pages preview pass.
 4. Create an annotated Git tag on the merged release commit using `v` followed by the version in `package.json`. Push it with `git push origin <tag>`, replacing `<tag>` with the new tag name.
 
