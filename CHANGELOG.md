@@ -1,5 +1,16 @@
 # AlgoAtlas changelog
 
+## [1.2.1](https://github.com/arashfallahi/algoatlas/tree/v1.2.1) - 2026-12-17
+
+### Curriculum correction
+
+- Corrected the broken-stair example in Climbing Stairs. When stair 2 is unavailable, stair 3 is reached by `[1, 2]`; `[1, 1, 1]` touches the broken stair and is invalid.
+- Reviewed the Word Search and Dynamic Programming challenges against their worked boards and recurrence assumptions.
+- Cross-checked the curriculum against authoritative references, including NIST for binary search, Huffman coding and Dijkstra's algorithm, and MDN for JavaScript safe integers.
+- Added a regression test for the broken-stair recurrence boundary.
+
+Lesson links, saved study data, playground examples and feedback settings remain compatible with 1.2.0.
+
 ## [1.2.0](https://github.com/arashfallahi/algoatlas/tree/v1.2.0) - 2026-12-17
 
 - The new [About page](https://algoatlas.arashfallahi.com/about) introduces AlgoAtlas with a five-card puzzle that leads to the Binary Search lesson. The footer links to the page and readers can email Arash Fallahi directly.

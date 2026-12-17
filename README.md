@@ -1,6 +1,6 @@
 # AlgoAtlas
 
-[![AlgoAtlas v1.2.0](https://img.shields.io/badge/release-v1.2.0-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
+[![AlgoAtlas v1.2.1](https://img.shields.io/badge/release-v1.2.1-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
 
 **AlgoAtlas is a hands-on study lab for modern Angular and Angular testing.** Explore a working Angular 22 application, trace a feature from its template to its tests, then change the behavior and see which test catches it.
 
@@ -95,7 +95,7 @@ After `npm run build`, Pages bundles the Function with its own version of Wrangl
 
 After deployment, open `/lessons/bubble-sort` and refresh it directly. Check that `/api/feedback` returns JSON with the public site key when configured, or HTTP 503 without credentials. Lessons and the playground remain available in either case. Configure production and preview credentials separately. Never put secrets in Angular files or the build output.
 
-Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.2.0 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
+Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.2.1 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
 
 ### Security controls
 

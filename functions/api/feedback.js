@@ -180,7 +180,7 @@ export async function onRequest({ request, env }) {
     {
       Authorization: `Bearer ${apiKey}`,
       // Pages rejects JSON import attributes. The Node tests check this against package.json.
-      'User-Agent': 'AlgoAtlas/1.2.0',
+      'User-Agent': 'AlgoAtlas/1.2.1',
       'Idempotency-Key': `algoatlas-feedback/${data.id}`,
     },
   );

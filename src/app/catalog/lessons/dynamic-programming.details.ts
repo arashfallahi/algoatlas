@@ -64,7 +64,7 @@ export const details = {
     tips: [
       'Counting the empty sequence once makes the recurrence work at step two. With more allowed step sizes, sum the counts from all valid predecessors.',
       'Ask whether order matters. For three stairs, this recurrence counts [1, 2] and [2, 1] as separate routes.',
-      'For a broken stair, set its count to zero and keep the previous count. If stair 2 is broken, the only way to reach stair 3 is [1, 2].',
+      'For a broken stair, set its count to zero and keep the previous counts. If stair 2 is broken, stair 3 is reached by the single remaining route [1, 2]: reach stair 1, then jump two steps. [1, 1, 1] touches the broken stair 2.',
     ],
   },
   'house-robber': {
