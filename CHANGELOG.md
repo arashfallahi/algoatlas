@@ -1,5 +1,13 @@
 # AlgoAtlas changelog
 
+## [1.2.0](https://github.com/arashfallahi/algoatlas/tree/v1.2.0) - 2026-12-17
+
+- The new [About page](https://algoatlas.arashfallahi.com/about) introduces AlgoAtlas with a five-card puzzle that leads to the Binary Search lesson. The footer links to the page and readers can email Arash Fallahi directly.
+- The [Angular study guide](README.md#study-angular-through-real-features) pairs examples of signals, lazy routing, zoneless rendering and component testing with the specs that exercise them.
+- New route and browser tests cover the contact links, keyboard access to the puzzle, navigation to the full lesson and accessibility in both themes.
+
+Existing lesson links, saved progress and deployment settings remain compatible with 1.1.1.
+
 ## [1.1.1](https://github.com/arashfallahi/algoatlas/tree/v1.1.1) - 2026-12-17
 
 ### Fixes

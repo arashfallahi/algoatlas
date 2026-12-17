@@ -1,0 +1,66 @@
+<article class="mx-auto max-w-4xl space-y-8 leading-relaxed">
+  <header>
+    <h1>About AlgoAtlas</h1>
+    <p class="mt-3 max-w-2xl text-lg">
+      How do you find a name in a long list or pick the shortest route home? An algorithm is a set
+      of steps for solving a problem like that. AlgoAtlas helps you see why each step works.
+    </p>
+  </header>
+
+  <section class="puzzle grid items-center gap-6 p-5 sm:p-8">
+    <div>
+      <h2>Where could the 8 be?</h2>
+      <p class="my-3">
+        Five cards are in order from smallest to largest. You turn over the middle card and see a 6.
+        Which cards would you check next to find the 8?
+      </p>
+      <details>
+        <summary class="w-fit font-semibold">Check your answer</summary>
+        <p class="mt-2">
+          Only the two cards on the right can hold the 8. The cards on the left are smaller than 6.
+          Turn them all over and you’ll see 1, 4, 6, 8 and 9. The 8 is fourth.
+        </p>
+        <a
+          class="mt-3 inline-flex items-center gap-2 font-semibold underline underline-offset-4"
+          routerLink="/lessons/binary-search"
+        >
+          See the full lesson <svg lucideArrowRight size="16"></svg>
+        </a>
+      </details>
+    </div>
+    <div class="cards flex items-center justify-center" aria-hidden="true">
+      @for (value of [1, 4, 6, 8, 9]; track value) {
+        <span [class.middle]="value === 6">{{ value }}</span>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>Learn at your own pace</h2>
+    <p class="mt-3 max-w-2xl">
+      Explore 100 free lessons across 12 topics. Pick a question that interests you, pause the
+      walkthrough and predict the next move. If you’re preparing for an interview, try explaining
+      your choice out loud. You can save a lesson and come back to it without an account.
+    </p>
+    <a class="btn primary mt-4" routerLink="/">
+      Explore the library <svg lucideArrowRight size="16"></svg>
+    </a>
+  </section>
+
+  <section class="border-t border-line pt-6">
+    <h2>Behind AlgoAtlas</h2>
+    <p class="mt-3 max-w-2xl">
+      <a class="text-brand underline underline-offset-2" href="https://arashfallahi.com"
+        >Arash Fallahi</a
+      >
+      created AlgoAtlas with the help of AI. If a step seems wrong or an explanation leaves you
+      wondering why, please share the lesson name and the part that puzzled you.
+    </p>
+    <a
+      class="mt-3 inline-flex items-center gap-2 font-medium text-brand underline underline-offset-4"
+      href="mailto:me@arashfallahi.com"
+    >
+      <svg lucideMail size="18"></svg>me&#64;arashfallahi.com
+    </a>
+  </section>
+</article>

@@ -69,6 +69,12 @@ Start a regression test with the event that caused the bug. Arrange only its pre
 
 See [Angular’s zoneless testing guidance](https://angular.dev/guide/zoneless#testing-and-debugging). The [Vitest configuration](vitest-base.config.ts) requires at least one assertion per test. When a callback is the only place an assertion could run, also await its completion or check that it was invoked.
 
+### Follow a small feature from a route to a browser test
+
+The [About page](src/app/about/about.html) uses a native disclosure to reveal a puzzle answer. The [router spec](src/app/app.routes.spec.ts) starts directly at `/about` and checks the title, heading, email destination and library link. Run it with `npm test -- --watch=false --include=src/app/app.routes.spec.ts --filter="opens About"`.
+
+The [browser test](e2e/accessibility.spec.ts) starts in the library, follows the footer link and presses Enter to reveal the answer. It checks accessibility before and after the reveal, then follows the link to Binary Search. After a build, run `npx playwright test e2e/accessibility.spec.ts -g "About puzzle"`. The two starting points matter. A passing deep-link test could still leave a reader with no way to discover the page.
+
 ## What the assessment found
 
 The 1.1.0 suite had 534 Angular CLI tests in 18 files and 12 Node tests. Repeating checks across 100 lessons gave it broad algorithm coverage. Yet the Angular run executed no lines in the shell, CodeMirror adapter, drafts service, playground component, runner or worker entry point. The per-file report and a review of user journeys guided the additions below.

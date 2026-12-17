@@ -1,12 +1,36 @@
 # AlgoAtlas
 
-[![AlgoAtlas v1.1.1](https://img.shields.io/badge/release-v1.1.1-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
+[![AlgoAtlas v1.2.0](https://img.shields.io/badge/release-v1.2.0-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
 
-**AlgoAtlas** is an Angular study app for software engineering interviews. Browse 100 lessons across 12 topics, compare time and space costs, and step through an interactive demo for every algorithm. Every lesson has a worked example, an explanation, a TypeScript implementation and three interview tips.
+**AlgoAtlas is a hands-on study lab for modern Angular and Angular testing.** Explore a working Angular 22 application, trace a feature from its template to its tests, then change the behavior and see which test catches it.
 
-[Arash Fallahi](https://arashfallahi.com) wrote the prompts and handled deployment. AI generated all application code and lesson content. See [License and reuse](#license-and-reuse) for reuse terms.
+[Open AlgoAtlas](https://algoatlas.arashfallahi.com/) · [Start the testing lab](TESTING.md) · [Run locally](#run-locally)
 
-The [Angular testing lab](TESTING.md) includes a coverage assessment and eight hands-on exercises. Follow a bookmark from a signal to a browser reload, test two-way binding with a host component, reproduce a route change during a clipboard request and debug a keyboard regression. The [curriculum audit](CONTENT-AUDIT.md) records the corrections, verification results and remaining assumptions for all 12 topics.
+The app teaches **100 algorithms across 12 topics**. Try the [five-card puzzle](https://algoatlas.arashfallahi.com/about), step through a worked example, run TypeScript in the playground and compare how the work grows with input size. Each lesson includes interview tips and a practice challenge.
+
+## Study Angular through real features
+
+Start with a bookmark. What has to happen between clicking the bookmark button and finding the same lesson after a reload? Follow the [bookmark control](src/app/shared/bookmark.ts) into [StudyState](src/app/study/study-state.ts). Then compare the [service test](src/app/study/study-state.spec.ts), [routed component test](src/app/library/library.spec.ts) and [browser journey](e2e/study.spec.ts). Each catches a different way a reader could lose their place.
+
+| What to learn | Implementation | What the test demonstrates |
+| --- | --- | --- |
+| Signals, computed values and effects | [Study progress](src/app/study/study-state.ts) | [Use TestBed to distinguish an immediate signal change from a scheduled storage write](src/app/study/study-state.spec.ts) |
+| Standalone components, lazy routes and resolved inputs | [Lesson routes](src/app/app.routes.ts) | [Navigate with RouterTestingHarness and verify that a reused component displays the next lesson](src/app/app.routes.spec.ts) |
+| Zoneless rendering, signal inputs and `@for` | [Diagram rendering](src/app/visualizers/trace-scene.html) | [Update inputs and check that duplicate values keep their identities during a swap](src/app/visualizers/trace-scene.spec.ts) |
+| `resource`, `linkedSignal` and effect cleanup | [Demo player](src/app/visualizers/algorithm-demo.ts) | [Control a delayed import and a playback clock to catch stale results and leaked intervals](src/app/visualizers/algorithm-demo.spec.ts) |
+| Two-way binding and component-scoped dependency injection | [Code editor](src/app/playground/code-editor.ts) and [playground](src/app/playground/playground.ts) | [Test a real editor with a host component](src/app/playground/code-editor.spec.ts), then [replace the editor and runner to isolate draft behavior](src/app/playground/playground.spec.ts) |
+
+The [testing lab](TESTING.md) has eight exercises with focused commands and debugging tips. In one exercise you let a clipboard request finish after navigation. In another you use a Playwright trace to find out why a keyboard shortcut took a reader to the wrong page.
+
+## How the tests protect the app and its lessons
+
+A correct final answer can hide a misleading explanation. For example, a sorting demo could point to the wrong pair of bars and still finish in the right order. The [walkthrough tests](src/app/visualizers/trace.spec.ts) check that each announced swap produces the very next frame. The [example checker](tools/check-examples.mjs) type-checks every displayed implementation, and the [execution suite](src/app/playground/execute.spec.ts) runs all 100 examples against independently worked answers and exercises six benchmark sizes per lesson.
+
+For the app itself, Vitest and Angular TestBed reproduce failures such as blocked storage and slow responses. Playwright checks the production build with a real browser, including keyboard navigation, reloads and accessibility scans. The [verification workflow](.github/workflows/verify.yml) runs these checks on pull requests so a fix for one feature is less likely to break another.
+
+The goal is a nearly flawless experience for learners, from the first click to the last step of a solution. Each bug we turn into a regression test gives future changes another check to pass. Even a passing suite can miss a misleading explanation, so we also [review the lessons and their assumptions](CONTENT-AUDIT.md) and invite readers to flag anything unclear.
+
+[Arash Fallahi](https://arashfallahi.com) wrote the prompts and handled deployment. AI generated the application code and lesson content. See [License and reuse](#license-and-reuse) for reuse terms.
 
 ## Technology stack
 
@@ -71,7 +95,7 @@ After `npm run build`, Pages bundles the Function with its own version of Wrangl
 
 After deployment, open `/lessons/bubble-sort` and refresh it directly. Check that `/api/feedback` returns JSON with the public site key when configured, or HTTP 503 without credentials. Lessons and the playground remain available in either case. Configure production and preview credentials separately. Never put secrets in Angular files or the build output.
 
-Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.1.1 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
+Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.2.0 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
 
 ### Security controls
 
@@ -103,6 +127,7 @@ The standalone, zoneless application uses strict template checks, signal inputs 
 | Path under `src/app` | Responsibility |
 | --- | --- |
 | `app.*` | Navigation shell, routes, application providers and deep-link tests |
+| `about/` | Reader introduction, five-card puzzle and contact links |
 | `catalog/` | Lesson interfaces, topic registry, searchable metadata and lazy lesson content |
 | `feedback/` | Feedback dialog, star rating and on-demand Turnstile verification |
 | `privacy/` | Privacy policy for local study data and feedback |
