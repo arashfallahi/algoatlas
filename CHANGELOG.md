@@ -1,5 +1,10 @@
 # AlgoAtlas changelog
 
+## [1.2.2](https://github.com/arashfallahi/algoatlas/tree/v1.2.2) - 2026-12-19
+
+- Clarified the project's AI-assisted educational purpose and the limits of its pre-1.0.0 version history.
+- Updated the project version and current release references.
+
 ## [1.2.1](https://github.com/arashfallahi/algoatlas/tree/v1.2.1) - 2026-12-17
 
 ### Curriculum correction

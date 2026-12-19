@@ -1,6 +1,6 @@
 # AlgoAtlas
 
-[![AlgoAtlas v1.2.1](https://img.shields.io/badge/release-v1.2.1-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
+[![AlgoAtlas v1.2.2](https://img.shields.io/badge/release-v1.2.2-6741d9)](CHANGELOG.md) [![Angular 22](https://img.shields.io/badge/Angular-22-bc1142)](https://angular.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-087e99)](https://tailwindcss.com/) [![MIT License](https://img.shields.io/badge/License-MIT-24734b)](LICENSE)
 
 **AlgoAtlas is a hands-on study lab for modern Angular and Angular testing.** Explore a working Angular 22 application, trace a feature from its template to its tests, then change the behavior and see which test catches it.
 
@@ -30,7 +30,7 @@ For the app itself, Vitest and Angular TestBed reproduce failures such as blocke
 
 The goal is a nearly flawless experience for learners, from the first click to the last step of a solution. Each bug we turn into a regression test gives future changes another check to pass. Even a passing suite can miss a misleading explanation, so we also [review the lessons and their assumptions](CONTENT-AUDIT.md) and invite readers to flag anything unclear.
 
-[Arash Fallahi](https://arashfallahi.com) wrote the prompts and handled deployment. AI generated the application code and lesson content. See [License and reuse](#license-and-reuse) for reuse terms.
+AlgoAtlas is an educational project developed with AI assistance. [Arash Fallahi](https://arashfallahi.com) wrote the prompts and handled deployment; AI generated the application code and lesson content. See [License and reuse](#license-and-reuse) for reuse terms.
 
 ## Technology stack
 
@@ -95,7 +95,7 @@ After `npm run build`, Pages bundles the Function with its own version of Wrangl
 
 After deployment, open `/lessons/bubble-sort` and refresh it directly. Check that `/api/feedback` returns JSON with the public site key when configured, or HTTP 503 without credentials. Lessons and the playground remain available in either case. Configure production and preview credentials separately. Never put secrets in Angular files or the build output.
 
-Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.2.1 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
+Follow the [feedback email setup guide](FEEDBACK.md) to configure Cloudflare Pages, Turnstile and Resend, then test delivery. Version 1.2.2 uses the same five settings as 1.0.0. Existing Invisible widgets still work. Choose Managed mode to let visitors complete a checkbox when needed.
 
 ### Security controls
 
@@ -154,6 +154,8 @@ See [DESIGN.md](DESIGN.md) for styling, accessibility and responsive conventions
 ## Releases
 
 AlgoAtlas follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The [changelog](CHANGELOG.md) lists changes by release. Compatibility covers lesson and playground links, saved bookmarks and progress, and the documented feedback API and deployment settings.
+
+Formal versioning began with the public 1.0.0 release. Pre-1.0.0 version history was not recorded in this repository, so early version numbers may not represent a complete historical changelog.
 
 | Version change | When to use it | Example |
 | --- | --- | --- |
