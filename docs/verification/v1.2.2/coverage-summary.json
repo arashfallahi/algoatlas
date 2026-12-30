@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "version": "1.2.2",
+  "source": {
+    "repository": "arashfallahi/algoatlas",
+    "commit": "fbea87ccde0bb208374d55c772ad09c33d3d4ef7",
+    "branch": "main",
+    "workflow": "Verification",
+    "workflowPath": ".github/workflows/verify.yml",
+    "runId": 50508682645,
+    "runNumber": 16,
+    "runAttempt": 1,
+    "jobId": 155847863124,
+    "jobName": "AlgoAtlas verification",
+    "sourceUrl": "https://github.com/arashfallahi/algoatlas/actions/runs/50508682645/job/155847863124",
+    "startedAt": "2026-12-19T16:04:39Z",
+    "completedRecordUpdatedAt": "2026-12-19T16:06:20Z",
+    "event": "push",
+    "conclusion": "success"
+  },
+  "environment": {
+    "runner": "ubuntu-latest (Ubuntu 26.04.1 LTS)",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "vitest": "5.1.2",
+    "playwrightBrowser": "Chromium Headless Shell 160.0.8195.19"
+  },
+  "tests": {
+    "angular": {
+      "passed": 636,
+      "specFiles": 27,
+      "bySpecFile": [
+        {
+          "path": "src/app/feedback/feedback.spec.ts",
+          "passed": 27
+        },
+        {
+          "path": "src/app/visualizers/traces/network-traces.spec.ts",
+          "passed": 23
+        },
+        {
+          "path": "src/app/visualizers/traces/optimization-traces.spec.ts",
+          "passed": 36
+        },
+        {
+          "path": "src/app/playground/execute.spec.ts",
+          "passed": 111
+        },
+        {
+          "path": "src/app/visualizers/algorithm-demo.spec.ts",
+          "passed": 8
+        },
+        {
+          "path": "src/app/visualizers/traces/sequence-traces.spec.ts",
+          "passed": 18
+        },
+        {
+          "path": "src/app/playground/runner.spec.ts",
+          "passed": 12
+        },
+        {
+          "path": "src/app/feedback/feedback-verification.spec.ts",
+          "passed": 11
+        },
+        {
+          "path": "src/app/playground/playground.spec.ts",
+          "passed": 8
+        },
+        {
+          "path": "src/app/visualizers/trace-scene.spec.ts",
+          "passed": 5
+        },
+        {
+          "path": "src/app/visualizers/trace.spec.ts",
+          "passed": 102
+        },
+        {
+          "path": "src/app/visualizers/traces/searching.spec.ts",
+          "passed": 15
+        },
+        {
+          "path": "src/app/playground/growth-chart.spec.ts",
+          "passed": 5
+        },
+        {
+          "path": "src/app/library/library.spec.ts",
+          "passed": 7
+        },
+        {
+          "path": "src/app/lesson/lesson-page.spec.ts",
+          "passed": 5
+        },
+        {
+          "path": "src/app/study/study-state.spec.ts",
+          "passed": 8
+        },
+        {
+          "path": "src/app/visualizers/traces/math.spec.ts",
+          "passed": 10
+        },
+        {
+          "path": "src/app/app.routes.spec.ts",
+          "passed": 8
+        },
+        {
+          "path": "src/app/catalog/lessons/sequence-examples.spec.ts",
+          "passed": 35
+        },
+        {
+          "path": "src/app/visualizers/traces/sorting.spec.ts",
+          "passed": 19
+        },
+        {
+          "path": "src/app/playground/code-editor.spec.ts",
+          "passed": 3
+        },
+        {
+          "path": "src/app/catalog/catalog.spec.ts",
+          "passed": 125
+        },
+        {
+          "path": "src/app/library/browse.spec.ts",
+          "passed": 6
+        },
+        {
+          "path": "src/app/app.spec.ts",
+          "passed": 4
+        },
+        {
+          "path": "src/app/playground/runner.worker.spec.ts",
+          "passed": 2
+        },
+        {
+          "path": "src/app/library/diagram.spec.ts",
+          "passed": 20
+        },
+        {
+          "path": "src/app/visualizers/bubble-sort/trace.spec.ts",
+          "passed": 3
+        }
+      ]
+    },
+    "nodeFeedback": {
+      "passed": 20,
+      "failed": 0
+    },
+    "playwright": {
+      "passed": 11
+    },
+    "totalPassed": 667
+  },
+  "coverage": {
+    "angular": {
+      "provider": "V8 (Angular CLI / Vitest)",
+      "metrics": {
+        "statements": {
+          "covered": 3073,
+          "total": 3103,
+          "percent": 99.03
+        },
+        "branches": {
+          "covered": 1233,
+          "total": 1282,
+          "percent": 96.17
+        },
+        "functions": {
+          "covered": 691,
+          "total": 694,
+          "percent": 99.56
+        },
+        "lines": {
+          "covered": 2704,
+          "total": 2714,
+          "percent": 99.63
+        }
+      }
+    },
+    "nodeFeedback": {
+      "scope": "functions/api/feedback.js",
+      "linesPercent": 100,
+      "branchesPercent": 100,
+      "functionsPercent": 100
+    }
+  },
+  "checks": {
+    "lint": "success",
+    "lessonExampleTypeCheck": {
+      "conclusion": "success",
+      "lessonCount": 100
+    },
+    "e2eTypeCheck": "success",
+    "build": "success",
+    "pagesPrerequisites": "success"
+  },
+  "jobSteps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "name": "Run npm ci",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "name": "Run npm run verify",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "name": "Run npx playwright install --with-deps chromium --only-shell",
+      "conclusion": "success"
+    },
+    {
+      "number": 7,
+      "name": "Run npx playwright test",
+      "conclusion": "success"
+    },
+    {
+      "number": 8,
+      "name": "Save Playwright failure details",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 15,
+      "name": "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "conclusion": "success"
+    },
+    {
+      "number": 16,
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "conclusion": "success"
+    },
+    {
+      "number": 17,
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "archive": {
+    "date": "2026-12-30",
+    "method": "Extracted from the original GitHub Actions job log and workflow metadata; no tests rerun. ANSI escapes and BOM removed, temporary runner UUIDs redacted. This JSON is a derived summary, not a native CI artifact."
+  }
+}
