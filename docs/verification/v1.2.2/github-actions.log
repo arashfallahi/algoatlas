@@ -1,0 +1,675 @@
+2026-12-19T16:04:45.4168041Z Current runner version: '2.338.2'
+2026-12-19T16:04:45.4195891Z ##[group]Runner Image Provisioner
+2026-12-19T16:04:45.4198283Z Hosted Compute Agent
+2026-12-19T16:04:45.4198624Z Version: 20261207.648
+2026-12-19T16:04:45.4200406Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-19T16:04:45.4201691Z Build Date: 2026-12-07T12:11:09Z
+2026-12-19T16:04:45.4203031Z Worker ID: {[redacted-runner-id]}
+2026-12-19T16:04:45.4203762Z Region: centralus
+2026-12-19T16:04:45.4204094Z Cloud: Azure
+2026-12-19T16:04:45.4204452Z ##[endgroup]
+2026-12-19T16:04:45.4207184Z ##[group]Operating System
+2026-12-19T16:04:45.4207613Z Ubuntu
+2026-12-19T16:04:45.4209459Z 26.04.1
+2026-12-19T16:04:45.4210081Z LTS
+2026-12-19T16:04:45.4210434Z ##[endgroup]
+2026-12-19T16:04:45.4210797Z ##[group]Runner Image
+2026-12-19T16:04:45.4211445Z Image: ubuntu-26.04
+2026-12-19T16:04:45.4211861Z Version: 20261214.36.1
+2026-12-19T16:04:45.4214872Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-19T16:04:45.4215802Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-19T16:04:45.4216525Z ##[endgroup]
+2026-12-19T16:04:45.4217268Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T16:04:45.4218460Z Contents: read
+2026-12-19T16:04:45.4218898Z Metadata: read
+2026-12-19T16:04:45.4219240Z ##[endgroup]
+2026-12-19T16:04:45.4220814Z Secret source: Actions
+2026-12-19T16:04:45.4221345Z Cache mode: write
+2026-12-19T16:04:45.4221834Z Prepare workflow directory
+2026-12-19T16:04:45.4468026Z Prepare all required actions
+2026-12-19T16:04:45.4515388Z Getting action download info
+2026-12-19T16:04:45.8108841Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-19T16:04:45.9112365Z Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-19T16:04:46.4013942Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-19T16:04:46.5114164Z Complete job name: AlgoAtlas verification
+2026-12-19T16:04:46.5688231Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-19T16:04:46.5688798Z with:
+2026-12-19T16:04:46.5689065Z   persist-credentials: false
+2026-12-19T16:04:46.5689387Z   repository: arashfallahi/algoatlas
+2026-12-19T16:04:46.5691591Z   token: ***
+2026-12-19T16:04:46.5691842Z   ssh-strict: true
+2026-12-19T16:04:46.5692109Z   ssh-user: git
+2026-12-19T16:04:46.5692360Z   clean: true
+2026-12-19T16:04:46.5692626Z   sparse-checkout-cone-mode: true
+2026-12-19T16:04:46.5692937Z   fetch-depth: 1
+2026-12-19T16:04:46.5693195Z   fetch-tags: false
+2026-12-19T16:04:46.5693467Z   show-progress: true
+2026-12-19T16:04:46.5693735Z   lfs: false
+2026-12-19T16:04:46.5693991Z   submodules: false
+2026-12-19T16:04:46.5694263Z   set-safe-directory: true
+2026-12-19T16:04:46.5694568Z   allow-unsafe-pr-checkout: false
+2026-12-19T16:04:46.5694976Z ##[endgroup]
+2026-12-19T16:04:46.6384227Z Syncing repository: arashfallahi/algoatlas
+2026-12-19T16:04:46.6387002Z ##[group]Getting Git version info
+2026-12-19T16:04:46.6387749Z Working directory is '/home/runner/work/algoatlas/algoatlas'
+2026-12-19T16:04:46.6388796Z [command]/usr/bin/git version
+2026-12-19T16:04:46.6424599Z git version 2.56.1
+2026-12-19T16:04:46.6437530Z ##[endgroup]
+2026-12-19T16:04:46.6447200Z Temporarily overriding HOME='/home/runner/work/_temp/[redacted-runner-id]' before making global git config changes
+2026-12-19T16:04:46.6448698Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T16:04:46.6477566Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/algoatlas/algoatlas
+2026-12-19T16:04:46.6516653Z Deleting the contents of '/home/runner/work/algoatlas/algoatlas'
+2026-12-19T16:04:46.6518772Z ##[group]Determining repository object format
+2026-12-19T16:04:46.6520068Z ##[endgroup]
+2026-12-19T16:04:46.6521181Z ##[group]Initializing the repository
+2026-12-19T16:04:46.6522943Z [command]/usr/bin/git init /home/runner/work/algoatlas/algoatlas
+2026-12-19T16:04:46.6619989Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T16:04:46.6621235Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T16:04:46.6622252Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T16:04:46.6623012Z hint: call:
+2026-12-19T16:04:46.6623449Z hint:
+2026-12-19T16:04:46.6624116Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T16:04:46.6624746Z hint:
+2026-12-19T16:04:46.6625289Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T16:04:46.6626165Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T16:04:46.6627167Z hint:
+2026-12-19T16:04:46.6627689Z hint: 	git branch -m <name>
+2026-12-19T16:04:46.6628055Z hint:
+2026-12-19T16:04:46.6628538Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T16:04:46.6639174Z Initialized empty Git repository in /home/runner/work/algoatlas/algoatlas/.git/
+2026-12-19T16:04:46.6648411Z [command]/usr/bin/git remote add origin https://github.com/arashfallahi/algoatlas
+2026-12-19T16:04:46.6708512Z ##[endgroup]
+2026-12-19T16:04:46.6709312Z ##[group]Disabling automatic garbage collection
+2026-12-19T16:04:46.6710012Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T16:04:46.6737908Z ##[endgroup]
+2026-12-19T16:04:46.6738361Z ##[group]Setting up auth
+2026-12-19T16:04:46.6738683Z Removing SSH command configuration
+2026-12-19T16:04:46.6740980Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T16:04:46.6771284Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T16:04:46.7193090Z Removing HTTP extra header
+2026-12-19T16:04:46.7197140Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T16:04:46.7224700Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T16:04:46.7436716Z Removing includeIf entries pointing to credentials config files
+2026-12-19T16:04:46.7440455Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T16:04:46.7473116Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T16:04:46.7687726Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-[redacted-runner-id].config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T16:04:46.7717180Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/algoatlas/algoatlas/.git.path /home/runner/work/_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:46.7743297Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/algoatlas/algoatlas/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:46.7772658Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:46.7800799Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:46.7825878Z ##[endgroup]
+2026-12-19T16:04:46.7826736Z ##[group]Fetching the repository
+2026-12-19T16:04:46.7830951Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fbea87ccde0bb208374d55c772ad09c33d3d4ef7:refs/remotes/origin/main
+2026-12-19T16:04:47.1520718Z From https://github.com/arashfallahi/algoatlas
+2026-12-19T16:04:47.1522041Z  * [new ref]         fbea87ccde0bb208374d55c772ad09c33d3d4ef7 -> origin/main
+2026-12-19T16:04:47.1529177Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T16:04:47.1552386Z   origin/main
+2026-12-19T16:04:47.1558536Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T16:04:47.1583752Z fbea87ccde0bb208374d55c772ad09c33d3d4ef7
+2026-12-19T16:04:47.1588054Z ##[endgroup]
+2026-12-19T16:04:47.1589351Z ##[group]Determining the checkout info
+2026-12-19T16:04:47.1590763Z ##[endgroup]
+2026-12-19T16:04:47.1591374Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T16:04:47.1949245Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T16:04:47.1976858Z ##[group]Checking out the ref
+2026-12-19T16:04:47.1979558Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T16:04:47.2131512Z Switched to a new branch 'main'
+2026-12-19T16:04:47.2137374Z branch 'main' set up to track 'origin/main'.
+2026-12-19T16:04:47.2143164Z ##[endgroup]
+2026-12-19T16:04:47.2181217Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T16:04:47.2203630Z fbea87ccde0bb208374d55c772ad09c33d3d4ef7
+2026-12-19T16:04:47.2213826Z ##[group]Removing auth
+2026-12-19T16:04:47.2214702Z Removing SSH command configuration
+2026-12-19T16:04:47.2215956Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T16:04:47.2243885Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T16:04:47.2466891Z Removing HTTP extra header
+2026-12-19T16:04:47.2468322Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T16:04:47.2494333Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T16:04:47.2705958Z Removing includeIf entries pointing to credentials config files
+2026-12-19T16:04:47.2708283Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T16:04:47.2730063Z includeif.gitdir:/home/runner/work/algoatlas/algoatlas/.git.path
+2026-12-19T16:04:47.2732159Z includeif.gitdir:/home/runner/work/algoatlas/algoatlas/.git/worktrees/*.path
+2026-12-19T16:04:47.2733929Z includeif.gitdir:/github/workspace/.git.path
+2026-12-19T16:04:47.2735390Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T16:04:47.2739002Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/algoatlas/algoatlas/.git.path
+2026-12-19T16:04:47.2759218Z /home/runner/work/_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:47.2767448Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/algoatlas/algoatlas/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-[redacted-runner-id]\.config
+2026-12-19T16:04:47.2801771Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/algoatlas/algoatlas/.git/worktrees/*.path
+2026-12-19T16:04:47.2821410Z /home/runner/work/_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:47.2828390Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/algoatlas/algoatlas/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-[redacted-runner-id]\.config
+2026-12-19T16:04:47.2855783Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-19T16:04:47.2878075Z /github/runner_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:47.2883125Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-[redacted-runner-id]\.config
+2026-12-19T16:04:47.2910020Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T16:04:47.2929709Z /github/runner_temp/git-credentials-[redacted-runner-id].config
+2026-12-19T16:04:47.2936247Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-[redacted-runner-id]\.config
+2026-12-19T16:04:47.2966650Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T16:04:47.3179921Z Removing credentials config '/home/runner/work/_temp/git-credentials-[redacted-runner-id].config'
+2026-12-19T16:04:47.3186946Z ##[endgroup]
+2026-12-19T16:04:47.3484534Z ##[group]Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+2026-12-19T16:04:47.3485459Z with:
+2026-12-19T16:04:47.3485990Z   node-version-file: .node-version
+2026-12-19T16:04:47.3486835Z   package-manager-cache: false
+2026-12-19T16:04:47.3487477Z   check-latest: false
+2026-12-19T16:04:47.3488043Z   allow-alpha: false
+2026-12-19T16:04:47.3492843Z   token: ***
+2026-12-19T16:04:47.3493355Z ##[endgroup]
+2026-12-19T16:04:47.4349724Z Node version file is not JSON file
+2026-12-19T16:04:47.4352348Z Node version file is not TOML file
+2026-12-19T16:04:47.4353325Z Resolved .node-version as 24.24.0
+2026-12-19T16:04:47.4376663Z Found in cache @ /opt/hostedtoolcache/node/24.24.0/x64
+2026-12-19T16:04:47.5266161Z ##[group]Environment details
+2026-12-19T16:04:47.8199652Z node: v24.24.0
+2026-12-19T16:04:47.8200679Z npm: 11.21.3
+2026-12-19T16:04:47.8201401Z yarn: 1.22.22
+2026-12-19T16:04:47.8202905Z ##[endgroup]
+2026-12-19T16:04:47.8348757Z ##[group]Run npm ci
+2026-12-19T16:04:47.8349366Z npm ci
+2026-12-19T16:04:47.8392965Z shell: /usr/bin/bash -e {0}
+2026-12-19T16:04:47.8393570Z ##[endgroup]
+2026-12-19T16:04:50.8294866Z npm warn deprecated dts-resolver@3.0.0: Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration
+2026-12-19T16:04:51.4504593Z npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-12-19T16:04:58.1003119Z 
+2026-12-19T16:04:58.1004081Z added 546 packages, and audited 553 packages in 10s
+2026-12-19T16:04:58.1004470Z 
+2026-12-19T16:04:58.1004888Z 145 packages are looking for funding
+2026-12-19T16:04:58.1005266Z   run `npm fund` for details
+2026-12-19T16:04:58.1011647Z 
+2026-12-19T16:04:58.1012239Z found 0 vulnerabilities
+2026-12-19T16:04:58.1019318Z npm warn install-scripts 5 packages have install scripts not yet covered by allowScripts:
+2026-12-19T16:04:58.1020175Z npm warn install-scripts   @parcel/watcher@2.6.0 (install: node scripts/build-from-source.js)
+2026-12-19T16:04:58.1020872Z npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+2026-12-19T16:04:58.1021501Z npm warn install-scripts   lmdb@3.5.9 (install: node-gyp-build-optional-packages)
+2026-12-19T16:04:58.1022205Z npm warn install-scripts   msgpackr-extract@3.0.7 (install: node-gyp-build-optional-packages)
+2026-12-19T16:04:58.1022965Z npm warn install-scripts   workerd@1.20261208.1 (postinstall: node install.js)
+2026-12-19T16:04:58.1023431Z npm warn install-scripts
+2026-12-19T16:04:58.1024088Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-19T16:04:58.1751375Z ##[group]Run npm run verify
+2026-12-19T16:04:58.1751582Z npm run verify
+2026-12-19T16:04:58.1784300Z shell: /usr/bin/bash -e {0}
+2026-12-19T16:04:58.1784457Z ##[endgroup]
+2026-12-19T16:04:58.2512891Z 
+2026-12-19T16:04:58.2513580Z > angular-algorithm@1.2.2 verify
+2026-12-19T16:04:58.2514375Z > npm run lint && npm run check:examples && npm run check:e2e && npm run test:feedback && npm run test:coverage && npm run build
+2026-12-19T16:04:58.2515192Z 
+2026-12-19T16:04:58.3176267Z 
+2026-12-19T16:04:58.3177234Z > angular-algorithm@1.2.2 lint
+2026-12-19T16:04:58.3177616Z > ng lint
+2026-12-19T16:04:58.3177741Z 
+2026-12-19T16:04:58.5425967Z 
+2026-12-19T16:04:58.5426762Z Linting "angular-algorithm"...
+2026-12-19T16:05:00.1009964Z 
+2026-12-19T16:05:00.1010673Z All files pass linting.
+2026-12-19T16:05:00.1010978Z 
+2026-12-19T16:05:00.3386734Z 
+2026-12-19T16:05:00.3387307Z > angular-algorithm@1.2.2 check:examples
+2026-12-19T16:05:00.3387607Z > node tools/check-examples.mjs
+2026-12-19T16:05:00.3387801Z 
+2026-12-19T16:05:01.0798521Z Type-checked 100 lesson examples, samples and benchmarks.
+2026-12-19T16:05:01.1874506Z 
+2026-12-19T16:05:01.1875233Z > angular-algorithm@1.2.2 check:e2e
+2026-12-19T16:05:01.1875676Z > tsc -p tsconfig.e2e.json --noEmit
+2026-12-19T16:05:01.1875852Z 
+2026-12-19T16:05:02.0132707Z 
+2026-12-19T16:05:02.0133505Z > angular-algorithm@1.2.2 test:feedback
+2026-12-19T16:05:02.0135106Z > node --test --experimental-test-coverage --test-coverage-include=functions/api/feedback.js --test-coverage-lines=95 --test-coverage-branches=92 --test-coverage-functions=95 tools/feedback.test.mjs
+2026-12-19T16:05:02.0135870Z 
+2026-12-19T16:05:02.1051225Z ✔ only exposes the public site key (23.087055ms)
+2026-12-19T16:05:02.1109646Z ✔ limits well-formed attempts per IP and minute without caching feedback or blocking configuration (12.195403ms)
+2026-12-19T16:05:02.1205282Z ✔ still verifies and delivers valid feedback during a rate limit cache outage (1.366366ms)
+2026-12-19T16:05:02.1206679Z ✔ requires all bindings and one bare address per email setting (4.909284ms)
+2026-12-19T16:05:02.1207940Z ✔ allows aliases, subdomains and internationalized domains in dashboard addresses (0.774918ms)
+2026-12-19T16:05:02.1208971Z ✔ advertises supported methods and rejects invalid POST headers before contacting providers (0.897587ms)
+2026-12-19T16:05:02.1209643Z ✔ counts actual bytes across chunks and accepts a split UTF-8 character at the size limit (1.118802ms)
+2026-12-19T16:05:02.1296849Z ✔ rejects missing data, malformed JSON and invalid UTF-8 before contacting providers (1.574962ms)
+2026-12-19T16:05:02.1297656Z ✔ rejects invalid feedback fields before contacting either provider (1.689905ms)
+2026-12-19T16:05:02.1298309Z ✔ requires a successful challenge for this hostname and action (0.900042ms)
+2026-12-19T16:05:02.1298955Z ✔ reports an invalid Turnstile secret only in the Function logs (0.489831ms)
+2026-12-19T16:05:02.1299652Z ✔ verifies first and sends plain text using only the trimmed dashboard addresses (0.457702ms)
+2026-12-19T16:05:02.1300454Z ✔ rejects redirects from either provider without following them or exposing upstream data (0.732408ms)
+2026-12-19T16:05:02.1301115Z ✔ delivers a comment alone at the inclusive field limits (0.417592ms)
+2026-12-19T16:05:02.1303896Z ✔ delivers the rating alone when the comment is empty or blank (0.616512ms)
+2026-12-19T16:05:02.1304857Z ✔ keeps private data out of responses and logs when turnstile fails at fetch (0.405644ms)
+2026-12-19T16:05:02.1305710Z ✔ keeps private data out of responses and logs when turnstile fails at decode (0.378462ms)
+2026-12-19T16:05:02.1306687Z ✔ keeps private data out of responses and logs when resend fails at fetch (0.294626ms)
+2026-12-19T16:05:02.1319948Z ✔ keeps private data out of responses and logs when resend fails at decode (0.321566ms)
+2026-12-19T16:05:02.1320559Z ✔ requires a nonblank email ID before confirming delivery (1.070069ms)
+2026-12-19T16:05:02.1615831Z ℹ tests 20
+2026-12-19T16:05:02.1616077Z ℹ suites 0
+2026-12-19T16:05:02.1616870Z ℹ pass 20
+2026-12-19T16:05:02.1617195Z ℹ fail 0
+2026-12-19T16:05:02.1630627Z ℹ cancelled 0
+2026-12-19T16:05:02.1630872Z ℹ skipped 0
+2026-12-19T16:05:02.1631108Z ℹ todo 0
+2026-12-19T16:05:02.1631350Z ℹ duration_ms 116.168681
+2026-12-19T16:05:02.1631620Z ℹ start of coverage report
+2026-12-19T16:05:02.1632172Z ℹ --------------------------------------------------------------
+2026-12-19T16:05:02.1632914Z ℹ file          | line % | branch % | funcs % | uncovered lines
+2026-12-19T16:05:02.1633369Z ℹ --------------------------------------------------------------
+2026-12-19T16:05:02.1633756Z ℹ functions     |        |          |         | 
+2026-12-19T16:05:02.1634148Z ℹ  api          |        |          |         | 
+2026-12-19T16:05:02.1634584Z ℹ   feedback.js | 100.00 |   100.00 |  100.00 | 
+2026-12-19T16:05:02.1635039Z ℹ --------------------------------------------------------------
+2026-12-19T16:05:02.1635498Z ℹ all files     | 100.00 |   100.00 |  100.00 | 
+2026-12-19T16:05:02.1635983Z ℹ --------------------------------------------------------------
+2026-12-19T16:05:02.1636477Z ℹ end of coverage report
+2026-12-19T16:05:02.2354950Z 
+2026-12-19T16:05:02.2355674Z > angular-algorithm@1.2.2 test:coverage
+2026-12-19T16:05:02.2356098Z > ng test --watch=false --coverage
+2026-12-19T16:05:02.2356273Z 
+2026-12-19T16:05:02.5115681Z Using Vitest configuration file: /home/runner/work/algoatlas/algoatlas/vitest-base.config.ts
+2026-12-19T16:05:02.5156485Z ❯ Building...
+2026-12-19T16:05:05.7620430Z ✔ Building...
+2026-12-19T16:05:05.7643343Z Initial chunk files                                | Names                                           |  Raw size
+2026-12-19T16:05:05.7644034Z chunk-OZACKSK3.js                                  | -                                               |  40.16 kB | 
+2026-12-19T16:05:05.7644586Z chunk-NV3RMARF.js                                  | -                                               |  38.67 kB | 
+2026-12-19T16:05:05.7645183Z spec-app-app.js                                    | spec-app-app                                    |  36.47 kB | 
+2026-12-19T16:05:05.7645755Z chunk-PEOLAVJC.js                                  | -                                               |  31.14 kB | 
+2026-12-19T16:05:05.7646287Z chunk-A4P6LO36.js                                  | -                                               |  27.73 kB | 
+2026-12-19T16:05:05.7649903Z chunk-YLS3I7F3.js                                  | -                                               |  26.75 kB | 
+2026-12-19T16:05:05.7650826Z chunk-WKF5IYJH.js                                  | -                                               |  25.98 kB | 
+2026-12-19T16:05:05.7651367Z styles.css                                         | styles                                          |  22.35 kB | 
+2026-12-19T16:05:05.7651985Z spec-app-feedback-feedback.js                      | spec-app-feedback-feedback                      |  20.84 kB | 
+2026-12-19T16:05:05.7652637Z chunk-YNDV2P6E.js                                  | -                                               |  20.10 kB | 
+2026-12-19T16:05:05.7653185Z chunk-UTJJWZGM.js                                  | -                                               |  12.92 kB | 
+2026-12-19T16:05:05.7653719Z chunk-XOIZ7DFD.js                                  | -                                               |  12.16 kB | 
+2026-12-19T16:05:05.7654287Z chunk-BPZG4IXW.js                                  | -                                               |  11.98 kB | 
+2026-12-19T16:05:05.7654838Z chunk-ZLUPCQYD.js                                  | -                                               |  11.80 kB | 
+2026-12-19T16:05:05.7655391Z chunk-PDTVAGQC.js                                  | -                                               |  11.37 kB | 
+2026-12-19T16:05:05.7655940Z chunk-RJFH7WQ2.js                                  | -                                               |  11.15 kB | 
+2026-12-19T16:05:05.7656952Z chunk-VNLFJ4SJ.js                                  | -                                               |  10.81 kB | 
+2026-12-19T16:05:05.7657602Z spec-app-playground-playground.js                  | spec-app-playground-playground                  |  10.54 kB | 
+2026-12-19T16:05:05.7658247Z chunk-GL5GTVNW.js                                  | -                                               |  10.05 kB | 
+2026-12-19T16:05:05.7659032Z spec-app-playground-execute.js                     | spec-app-playground-execute                     |   9.90 kB | 
+2026-12-19T16:05:05.7659807Z spec-app-visualizers-traces-network-traces.js      | spec-app-visualizers-traces-network-traces      |   9.53 kB | 
+2026-12-19T16:05:05.7660495Z chunk-RV3FXNS2.js                                  | -                                               |   9.42 kB | 
+2026-12-19T16:05:05.7661065Z chunk-VFNVLG2X.js                                  | -                                               |   9.40 kB | 
+2026-12-19T16:05:05.7661641Z chunk-2GRYJWTR.js                                  | -                                               |   9.19 kB | 
+2026-12-19T16:05:05.7662365Z spec-app-visualizers-traces-optimization-traces.js | spec-app-visualizers-traces-optimization-traces |   9.02 kB | 
+2026-12-19T16:05:05.7663086Z chunk-NYIX4W24.js                                  | -                                               |   8.54 kB | 
+2026-12-19T16:05:05.7663746Z spec-app-visualizers-algorithm-demo.js             | spec-app-visualizers-algorithm-demo             |   7.82 kB | 
+2026-12-19T16:05:05.7664415Z chunk-XOFH5D32.js                                  | -                                               |   7.50 kB | 
+2026-12-19T16:05:05.7665111Z spec-app-visualizers-traces-sequence-traces.js     | spec-app-visualizers-traces-sequence-traces     |   7.41 kB | 
+2026-12-19T16:05:05.7665884Z spec-app-playground-runner.js                      | spec-app-playground-runner                      |   6.94 kB | 
+2026-12-19T16:05:05.7666769Z spec-app-feedback-feedback-verification.js         | spec-app-feedback-feedback-verification         |   6.71 kB | 
+2026-12-19T16:05:05.7667446Z chunk-WSTCHE5V.js                                  | -                                               |   6.50 kB | 
+2026-12-19T16:05:05.7668062Z spec-app-library-library.js                        | spec-app-library-library                        |   6.06 kB | 
+2026-12-19T16:05:05.7668779Z spec-app-visualizers-trace-scene.js                | spec-app-visualizers-trace-scene                |   5.13 kB | 
+2026-12-19T16:05:05.7669440Z chunk-RSTWSNOR.js                                  | -                                               |   4.80 kB | 
+2026-12-19T16:05:05.7670070Z spec-app-visualizers-trace.js                      | spec-app-visualizers-trace                      |   4.74 kB | 
+2026-12-19T16:05:05.7670815Z spec-app-visualizers-traces-searching.js           | spec-app-visualizers-traces-searching           |   4.69 kB | 
+2026-12-19T16:05:05.7671492Z chunk-AWWQDYWW.js                                  | -                                               |   4.45 kB | 
+2026-12-19T16:05:05.7672141Z spec-app-playground-growth-chart.js                | spec-app-playground-growth-chart                |   4.29 kB | 
+2026-12-19T16:05:05.7672929Z spec-app-lesson-lesson-page.js                     | spec-app-lesson-lesson-page                     |   4.24 kB | 
+2026-12-19T16:05:05.7673645Z spec-app-app.routes.js                             | spec-app-app.routes                             |   4.16 kB | 
+2026-12-19T16:05:05.7674391Z spec-app-visualizers-traces-math.js                | spec-app-visualizers-traces-math                |   4.16 kB | 
+2026-12-19T16:05:05.7675157Z spec-app-study-study-state.js                      | spec-app-study-study-state                      |   4.13 kB | 
+2026-12-19T16:05:05.7675931Z spec-app-playground-code-editor.js                 | spec-app-playground-code-editor                 |   4.02 kB | 
+2026-12-19T16:05:05.7676899Z spec-app-catalog-lessons-sequence-examples.js      | spec-app-catalog-lessons-sequence-examples      |   3.66 kB | 
+2026-12-19T16:05:05.7677795Z chunk-JDG6TGEY.js                                  | -                                               |   3.44 kB | 
+2026-12-19T16:05:05.7678378Z chunk-6VKHRAF5.js                                  | -                                               |   3.04 kB | 
+2026-12-19T16:05:05.7679081Z spec-app-visualizers-traces-sorting.js             | spec-app-visualizers-traces-sorting             |   2.96 kB | 
+2026-12-19T16:05:05.7680000Z spec-app-catalog-catalog.js                        | spec-app-catalog-catalog                        |   2.61 kB | 
+2026-12-19T16:05:05.7680682Z init-testbed.js                                    | init-testbed                                    |   2.41 kB | 
+2026-12-19T16:05:05.7681295Z chunk-QW65R3HC.js                                  | -                                               |   2.25 kB | 
+2026-12-19T16:05:05.7681953Z spec-app-library-browse.js                         | spec-app-library-browse                         |   2.18 kB | 
+2026-12-19T16:05:05.7682692Z spec-app-library-diagram.js                        | spec-app-library-diagram                        |   1.99 kB | 
+2026-12-19T16:05:05.7683461Z spec-app-playground-runner.worker.js               | spec-app-playground-runner.worker               |   1.95 kB | 
+2026-12-19T16:05:05.7684288Z spec-app-visualizers-bubble-sort-trace.js          | spec-app-visualizers-bubble-sort-trace          |   1.94 kB | 
+2026-12-19T16:05:05.7685016Z chunk-J26H2PZY.js                                  | -                                               |   1.73 kB | 
+2026-12-19T16:05:05.7685604Z chunk-3XSFBV44.js                                  | -                                               |   1.40 kB | 
+2026-12-19T16:05:05.7686303Z vitest-mock-patch.js                               | vitest-mock-patch                               |   1.02 kB | 
+2026-12-19T16:05:05.7687013Z chunk-STXUCBWF.js                                  | -                                               | 984 bytes | 
+2026-12-19T16:05:05.7687607Z chunk-WFE3RSSE.js                                  | -                                               | 890 bytes | 
+2026-12-19T16:05:05.7688220Z init-compiler.js                                   | init-compiler                                   | 166 bytes | 
+2026-12-19T16:05:05.7688542Z 
+2026-12-19T16:05:05.7688788Z                                                    | Initial total                                   | 590.30 kB
+2026-12-19T16:05:05.7689064Z 
+2026-12-19T16:05:05.7689371Z Lazy chunk files                                   | Names                                           |  Raw size
+2026-12-19T16:05:05.7690108Z chunk-6UU2SPZG.js                                  | library                                         |  37.71 kB | 
+2026-12-19T16:05:05.7690795Z chunk-SHFVRI3A.js                                  | linked-lists-details                            |  25.24 kB | 
+2026-12-19T16:05:05.7691454Z chunk-XXOFM3XH.js                                  | trees-details                                   |  24.68 kB | 
+2026-12-19T16:05:05.7692098Z chunk-HZATGQHA.js                                  | graphs-details                                  |  24.56 kB | 
+2026-12-19T16:05:05.7692760Z chunk-WMOEMRKN.js                                  | lesson-page                                     |  24.44 kB | 
+2026-12-19T16:05:05.7693418Z chunk-FPFBJM77.js                                  | arrays-details                                  |  22.67 kB | 
+2026-12-19T16:05:05.7694095Z chunk-4LNFDMFU.js                                  | strings-details                                 |  22.24 kB | 
+2026-12-19T16:05:05.7694764Z chunk-NM2XCCCO.js                                  | stacks-details                                  |  21.91 kB | 
+2026-12-19T16:05:05.7695419Z chunk-SVF4X2GE.js                                  | math-details                                    |  19.23 kB | 
+2026-12-19T16:05:05.7696173Z chunk-AMGUT5U2.js                                  | dynamic-programming-details                     |  18.99 kB | 
+2026-12-19T16:05:05.7696951Z chunk-WS5MARZH.js                                  | searching-details                               |  18.35 kB | 
+2026-12-19T16:05:05.7697570Z chunk-ZVVFVBUV.js                                  | sorting-details                                 |  18.18 kB | 
+2026-12-19T16:05:05.7698215Z chunk-5OLZJHSL.js                                  | backtracking-details                            |  16.58 kB | 
+2026-12-19T16:05:05.7699018Z chunk-UNCPCDRM.js                                  | greedy-details                                  |  15.53 kB | 
+2026-12-19T16:05:05.7699633Z chunk-ZIG7GVVV.js                                  | about                                           |  13.16 kB | 
+2026-12-19T16:05:05.7700346Z ...and 17 more lazy chunks files. Use "--verbose" to show all the files.
+2026-12-19T16:05:05.7700615Z 
+2026-12-19T16:05:05.7700984Z Application bundle generation complete. [3.246 seconds] - 2026-12-19T16:05:05.761Z
+2026-12-19T16:05:05.7701301Z 
+2026-12-19T16:05:06.0285274Z 
+2026-12-19T16:05:06.0286487Z  RUN  v5.1.2 /home/runner/work/algoatlas/algoatlas
+2026-12-19T16:05:06.0286901Z       Coverage enabled with v8
+2026-12-19T16:05:06.0287022Z 
+2026-12-19T16:05:29.5025651Z  ✓  angular-algorithm  src/app/feedback/feedback.spec.ts (27 tests) 2774ms
+2026-12-19T16:05:29.8082841Z  ✓  angular-algorithm  src/app/visualizers/traces/network-traces.spec.ts (23 tests) 121ms
+2026-12-19T16:05:29.9732769Z  ✓  angular-algorithm  src/app/visualizers/traces/optimization-traces.spec.ts (36 tests) 104ms
+2026-12-19T16:05:30.2578389Z  ✓  angular-algorithm  src/app/playground/execute.spec.ts (111 tests) 3180ms
+2026-12-19T16:05:30.2579279Z    ✓ Playground runtime (111)
+2026-12-19T16:05:30.2587672Z      ✓ interrupts runaway examples and still profiles a valid benchmark 802ms
+2026-12-19T16:05:30.9376502Z  ✓  angular-algorithm  src/app/visualizers/algorithm-demo.spec.ts (8 tests) 515ms
+2026-12-19T16:05:31.0153310Z  ✓  angular-algorithm  src/app/visualizers/traces/sequence-traces.spec.ts (18 tests) 9ms
+2026-12-19T16:05:31.0652809Z  ✓  angular-algorithm  src/app/playground/runner.spec.ts (12 tests) 8ms
+2026-12-19T16:05:31.1727469Z  ✓  angular-algorithm  src/app/feedback/feedback-verification.spec.ts (11 tests) 57ms
+2026-12-19T16:05:31.4008621Z  ✓  angular-algorithm  src/app/playground/playground.spec.ts (8 tests) 1083ms
+2026-12-19T16:05:31.4997285Z  ✓  angular-algorithm  src/app/visualizers/trace-scene.spec.ts (5 tests) 51ms
+2026-12-19T16:05:31.7478936Z  ✓  angular-algorithm  src/app/visualizers/trace.spec.ts (102 tests) 189ms
+2026-12-19T16:05:31.8284425Z  ✓  angular-algorithm  src/app/visualizers/traces/searching.spec.ts (15 tests) 34ms
+2026-12-19T16:05:31.9125466Z  ✓  angular-algorithm  src/app/playground/growth-chart.spec.ts (5 tests) 35ms
+2026-12-19T16:05:31.9819815Z  ✓  angular-algorithm  src/app/library/library.spec.ts (7 tests) 714ms
+2026-12-19T16:05:32.2944886Z  ✓  angular-algorithm  src/app/lesson/lesson-page.spec.ts (5 tests) 334ms
+2026-12-19T16:05:32.3595315Z  ✓  angular-algorithm  src/app/study/study-state.spec.ts (8 tests) 12ms
+2026-12-19T16:05:32.4340172Z  ✓  angular-algorithm  src/app/visualizers/traces/math.spec.ts (10 tests) 25ms
+2026-12-19T16:05:32.4717712Z  ✓  angular-algorithm  src/app/app.routes.spec.ts (8 tests) 422ms
+2026-12-19T16:05:32.6734917Z  ✓  angular-algorithm  src/app/catalog/lessons/sequence-examples.spec.ts (35 tests) 150ms
+2026-12-19T16:05:32.7496714Z  ✓  angular-algorithm  src/app/visualizers/traces/sorting.spec.ts (19 tests) 35ms
+2026-12-19T16:05:32.9147279Z  ✓  angular-algorithm  src/app/playground/code-editor.spec.ts (3 tests) 66ms
+2026-12-19T16:05:33.0181923Z  ✓  angular-algorithm  src/app/catalog/catalog.spec.ts (125 tests) 53ms
+2026-12-19T16:05:33.0590166Z  ✓  angular-algorithm  src/app/library/browse.spec.ts (6 tests) 2ms
+2026-12-19T16:05:33.0880958Z  ✓  angular-algorithm  src/app/app.spec.ts (4 tests) 591ms
+2026-12-19T16:05:33.1193673Z  ✓  angular-algorithm  src/app/playground/runner.worker.spec.ts (2 tests) 12ms
+2026-12-19T16:05:33.1799911Z  ✓  angular-algorithm  src/app/library/diagram.spec.ts (20 tests) 49ms
+2026-12-19T16:05:33.1925799Z  ✓  angular-algorithm  src/app/visualizers/bubble-sort/trace.spec.ts (3 tests) 24ms
+2026-12-19T16:05:33.4506139Z 
+2026-12-19T16:05:33.4511248Z  Test Files  27 passed (27)
+2026-12-19T16:05:33.4516972Z       Tests  636 passed (636)
+2026-12-19T16:05:33.4517578Z    Start at  16:05:06
+2026-12-19T16:05:33.4520516Z    Duration  27.41s (import 66%, tests 17%, environment 15%, transform 1%, setup 1%)
+2026-12-19T16:05:33.4528511Z 
+2026-12-19T16:05:33.4549841Z  % Coverage report from v8
+2026-12-19T16:05:33.4574974Z 
+2026-12-19T16:05:33.4575333Z =============================== Coverage summary ===============================
+2026-12-19T16:05:33.4576173Z Statements   : 99.03% ( 3073/3103 )
+2026-12-19T16:05:33.4576696Z Branches     : 96.17% ( 1233/1282 )
+2026-12-19T16:05:33.4577013Z Functions    : 99.56% ( 691/694 )
+2026-12-19T16:05:33.4577333Z Lines        : 99.63% ( 2704/2714 )
+2026-12-19T16:05:33.4577713Z ================================================================================
+2026-12-19T16:05:33.6462782Z 
+2026-12-19T16:05:33.6463420Z > angular-algorithm@1.2.2 build
+2026-12-19T16:05:33.6463833Z > ng build && node tools/package-licenses.mjs && node check-pages.mjs
+2026-12-19T16:05:33.6464010Z 
+2026-12-19T16:05:33.8898314Z ❯ Building...
+2026-12-19T16:05:45.8692419Z ✔ Building...
+2026-12-19T16:05:45.8718231Z Initial chunk files      | Names                              |  Raw size | Estimated transfer size
+2026-12-19T16:05:45.8718852Z main-I7BIA7P5.js         | main                               | 474.68 kB |                89.78 kB
+2026-12-19T16:05:45.8719364Z styles-E2UE3FNE.css      | styles                             |  17.65 kB |                 4.37 kB
+2026-12-19T16:05:45.8720083Z 
+2026-12-19T16:05:45.8720221Z                          | Initial total                      | 492.33 kB |                94.15 kB
+2026-12-19T16:05:45.8720378Z 
+2026-12-19T16:05:45.8720540Z Lazy chunk files         | Names                              |  Raw size | Estimated transfer size
+2026-12-19T16:05:45.8720927Z worker-chunk-ZJCIYR7J.js | emscripten-module-browser-XIKQQPVU | 828.32 kB |               221.30 kB
+2026-12-19T16:05:45.8721445Z chunk-BLCjO5n2.js        | playground                         | 429.47 kB |               123.46 kB
+2026-12-19T16:05:45.8721856Z worker-L5PCYMUD.js       | runner-worker                      | 339.25 kB |                71.39 kB
+2026-12-19T16:05:45.8722384Z worker-chunk-FMJLN7L6.js | -                                  |  34.73 kB |                 8.26 kB
+2026-12-19T16:05:45.8722886Z chunk-D7R2Lnbk.js        | library                            |  24.66 kB |                 7.25 kB
+2026-12-19T16:05:45.8723239Z chunk-CzBJ5-Xe.js        | linked-lists-details               |  23.61 kB |                 6.09 kB
+2026-12-19T16:05:45.8723706Z chunk-BKLtGZ3M.js        | trees-details                      |  22.95 kB |                 6.14 kB
+2026-12-19T16:05:45.8724134Z chunk-CbZnfDMy.js        | graphs-details                     |  22.89 kB |                 6.78 kB
+2026-12-19T16:05:45.8724610Z chunk-BTL6V7n9.js        | -                                  |  21.19 kB |                 6.26 kB
+2026-12-19T16:05:45.8725146Z chunk-5vrgWD-y.js        | arrays-details                     |  20.93 kB |                 6.39 kB
+2026-12-19T16:05:45.8725703Z chunk-B1-hI4ld.js        | strings-details                    |  20.44 kB |                 6.19 kB
+2026-12-19T16:05:45.8726273Z chunk-DQoiDvwI.js        | stacks-details                     |  20.34 kB |                 6.21 kB
+2026-12-19T16:05:45.8726891Z chunk-D87Ue0en.js        | math-details                       |  17.69 kB |                 5.69 kB
+2026-12-19T16:05:45.8727403Z chunk-Dm7OOnfR.js        | dynamic-programming-details        |  17.51 kB |                 5.44 kB
+2026-12-19T16:05:45.8727765Z chunk-Dv2TGp6y.js        | searching-details                  |  16.96 kB |                 4.83 kB
+2026-12-19T16:05:45.8728089Z ...and 26 more lazy chunks files. Use "--verbose" to show all the files.
+2026-12-19T16:05:45.8728243Z 
+2026-12-19T16:05:45.8728434Z Application bundle generation complete. [11.981 seconds] - 2026-12-19T16:05:45.868Z
+2026-12-19T16:05:45.8728623Z 
+2026-12-19T16:05:45.8735591Z Output location: /home/runner/work/algoatlas/algoatlas/dist/angular-algorithm
+2026-12-19T16:05:45.8735952Z 
+2026-12-19T16:05:46.0829407Z Pages assets, SPA fallback prerequisites and feedback route verified.
+2026-12-19T16:05:46.1034836Z ##[group]Run npx playwright install --with-deps chromium --only-shell
+2026-12-19T16:05:46.1035157Z npx playwright install --with-deps chromium --only-shell
+2026-12-19T16:05:46.1067536Z shell: /usr/bin/bash -e {0}
+2026-12-19T16:05:46.1067692Z ##[endgroup]
+2026-12-19T16:05:46.6246796Z Installing dependencies...
+2026-12-19T16:05:46.6365700Z Switching to root user to install dependencies...
+2026-12-19T16:05:46.7828614Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-19T16:05:46.8196735Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-12-19T16:05:46.8410516Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+2026-12-19T16:05:46.8426012Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-12-19T16:05:46.8526493Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-12-19T16:05:46.8605352Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-12-19T16:05:46.8751867Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [234 kB]
+2026-12-19T16:05:46.8975546Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [220 kB]
+2026-12-19T16:05:46.9032020Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1021 kB]
+2026-12-19T16:05:46.9076902Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [228 kB]
+2026-12-19T16:05:46.9087341Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [822 kB]
+2026-12-19T16:05:46.9127349Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+2026-12-19T16:05:46.9131312Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [147 kB]
+2026-12-19T16:05:46.9148269Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+2026-12-19T16:05:46.9158251Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+2026-12-19T16:05:46.9232784Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [864 kB]
+2026-12-19T16:05:46.9269874Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [189 kB]
+2026-12-19T16:05:46.9284663Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+2026-12-19T16:05:46.9786247Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+2026-12-19T16:05:46.9796267Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [144 kB]
+2026-12-19T16:05:46.9807048Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+2026-12-19T16:05:46.9817597Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+2026-12-19T16:05:51.6285494Z Fetched 5320 kB in 0s (14.5 MB/s)
+2026-12-19T16:05:52.2505509Z Reading package lists...
+2026-12-19T16:05:52.2745711Z Reading package lists...
+2026-12-19T16:05:52.4460339Z Building dependency tree...
+2026-12-19T16:05:52.4466198Z Reading state information...
+2026-12-19T16:05:52.4770388Z libasound2t64 is already the newest version (1.2.15.3-1ubuntu1.3).
+2026-12-19T16:05:52.4770823Z libasound2t64 set to manually installed.
+2026-12-19T16:05:52.4771270Z libatk-bridge2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+2026-12-19T16:05:52.4771689Z libatk-bridge2.0-0t64 set to manually installed.
+2026-12-19T16:05:52.4772108Z libatk1.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+2026-12-19T16:05:52.4772516Z libatk1.0-0t64 set to manually installed.
+2026-12-19T16:05:52.4772915Z libatspi2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+2026-12-19T16:05:52.4773190Z libatspi2.0-0t64 set to manually installed.
+2026-12-19T16:05:52.4775907Z libcairo2 is already the newest version (1.18.4-3).
+2026-12-19T16:05:52.4776268Z libcairo2 set to manually installed.
+2026-12-19T16:05:52.4776790Z libcups2t64 is already the newest version (2.4.16-1ubuntu1.6).
+2026-12-19T16:05:52.4777122Z libcups2t64 set to manually installed.
+2026-12-19T16:05:52.4777457Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4.1).
+2026-12-19T16:05:52.4777781Z libdbus-1-3 set to manually installed.
+2026-12-19T16:05:52.4778136Z libdrm2 is already the newest version (2.4.134-3~ubuntu0.26.04.1).
+2026-12-19T16:05:52.4778481Z libdrm2 set to manually installed.
+2026-12-19T16:05:52.4778832Z libgbm1 is already the newest version (26.2.4-1ubuntu1~26.04.1).
+2026-12-19T16:05:52.4779175Z libgbm1 set to manually installed.
+2026-12-19T16:05:52.4779514Z libglib2.0-0t64 is already the newest version (2.88.0-1ubuntu0.1).
+2026-12-19T16:05:52.4779866Z libglib2.0-0t64 set to manually installed.
+2026-12-19T16:05:52.4780163Z libnspr4 is already the newest version (2:4.38.2-1ubuntu1).
+2026-12-19T16:05:52.4780396Z libnspr4 set to manually installed.
+2026-12-19T16:05:52.4780618Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+2026-12-19T16:05:52.4780831Z libnss3 set to manually installed.
+2026-12-19T16:05:52.4781053Z libx11-6 is already the newest version (2:1.8.13-1ubuntu0.1).
+2026-12-19T16:05:52.4781270Z libx11-6 set to manually installed.
+2026-12-19T16:05:52.4781482Z libxcb1 is already the newest version (1.17.0-2ubuntu1).
+2026-12-19T16:05:52.4781695Z libxcb1 set to manually installed.
+2026-12-19T16:05:52.4781922Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+2026-12-19T16:05:52.4782157Z libxcomposite1 set to manually installed.
+2026-12-19T16:05:52.4782378Z libxdamage1 is already the newest version (1:1.1.7-1).
+2026-12-19T16:05:52.4783013Z libxdamage1 set to manually installed.
+2026-12-19T16:05:52.4783235Z libxext6 is already the newest version (2:1.3.4-1build3).
+2026-12-19T16:05:52.4783451Z libxext6 set to manually installed.
+2026-12-19T16:05:52.4783670Z libxfixes3 is already the newest version (1:6.0.0-2build2).
+2026-12-19T16:05:52.4783889Z libxfixes3 set to manually installed.
+2026-12-19T16:05:52.4784105Z libxkbcommon0 is already the newest version (1.13.1-1).
+2026-12-19T16:05:52.4784317Z libxkbcommon0 set to manually installed.
+2026-12-19T16:05:52.4784545Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+2026-12-19T16:05:52.4784759Z libxrandr2 set to manually installed.
+2026-12-19T16:05:52.4784982Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+2026-12-19T16:05:52.4785259Z fonts-noto-color-emoji is already the newest version (2.051-1build1).
+2026-12-19T16:05:52.4785549Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+2026-12-19T16:05:52.4785784Z libfontconfig1 set to manually installed.
+2026-12-19T16:05:52.4786036Z libfreetype6 is already the newest version (2.14.2+dfsg-1ubuntu0.2).
+2026-12-19T16:05:52.4786276Z libfreetype6 set to manually installed.
+2026-12-19T16:05:52.4786712Z fonts-liberation is already the newest version (1:2.1.5-3build1).
+2026-12-19T16:05:52.4786956Z fonts-liberation set to manually installed.
+2026-12-19T16:05:52.5248440Z Solving dependencies...
+2026-12-19T16:05:52.6061049Z The following additional packages will be installed:
+2026-12-19T16:05:52.6067295Z   libpangocairo-1.0-0 libpangoft2-1.0-0 xfonts-encodings xfonts-utils
+2026-12-19T16:05:52.6075605Z Recommended packages:
+2026-12-19T16:05:52.6075870Z   fonts-ipafont-mincho fonts-tlwg-loma
+2026-12-19T16:05:52.6335289Z The following NEW packages will be installed:
+2026-12-19T16:05:52.6335651Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-12-19T16:05:52.6344150Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-12-19T16:05:52.6344434Z   xfonts-utils
+2026-12-19T16:05:52.6349956Z The following packages will be upgraded:
+2026-12-19T16:05:52.6353947Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+2026-12-19T16:05:52.6543142Z 3 upgraded, 9 newly installed, 0 to remove and 48 not upgraded.
+2026-12-19T16:05:52.6543956Z Need to get 22.2 MB of archives.
+2026-12-19T16:05:52.6544329Z After this operation, 80.2 MB of additional disk space will be used.
+2026-12-19T16:05:52.6544777Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-19T16:05:52.7863154Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+2026-12-19T16:05:52.8155017Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+2026-12-19T16:05:52.8915597Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+2026-12-19T16:05:52.8942252Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+2026-12-19T16:05:52.9348472Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+2026-12-19T16:05:53.0569221Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangocairo-1.0-0 amd64 1.57.0-1ubuntu0.1 [29.3 kB]
+2026-12-19T16:05:53.0579707Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangoft2-1.0-0 amd64 1.57.0-1ubuntu0.1 [52.9 kB]
+2026-12-19T16:05:53.0899532Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpango-1.0-0 amd64 1.57.0-1ubuntu0.1 [236 kB]
+2026-12-19T16:05:53.0930790Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+2026-12-19T16:05:53.1003533Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+2026-12-19T16:05:53.1014386Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+2026-12-19T16:05:53.1078171Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+2026-12-19T16:05:53.8463090Z Fetched 22.2 MB in 0s (47.3 MB/s)
+2026-12-19T16:05:53.8734128Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-12-19T16:05:53.9032044Z (Reading database ... 
+2026-12-19T16:05:53.9032306Z (Reading database ... 5%
+2026-12-19T16:05:53.9032484Z (Reading database ... 10%
+2026-12-19T16:05:53.9032634Z (Reading database ... 15%
+2026-12-19T16:05:53.9032789Z (Reading database ... 20%
+2026-12-19T16:05:53.9032934Z (Reading database ... 25%
+2026-12-19T16:05:53.9033074Z (Reading database ... 30%
+2026-12-19T16:05:53.9033219Z (Reading database ... 35%
+2026-12-19T16:05:53.9033358Z (Reading database ... 40%
+2026-12-19T16:05:53.9033495Z (Reading database ... 45%
+2026-12-19T16:05:53.9033640Z (Reading database ... 50%
+2026-12-19T16:05:54.2976085Z (Reading database ... 55%
+2026-12-19T16:05:54.5709796Z (Reading database ... 60%
+2026-12-19T16:05:54.6658570Z (Reading database ... 65%
+2026-12-19T16:05:54.7437525Z (Reading database ... 70%
+2026-12-19T16:05:54.8172480Z (Reading database ... 75%
+2026-12-19T16:05:55.1372443Z (Reading database ... 80%
+2026-12-19T16:05:56.0157355Z (Reading database ... 85%
+2026-12-19T16:05:56.6646537Z (Reading database ... 90%
+2026-12-19T16:05:57.3135307Z (Reading database ... 95%
+2026-12-19T16:05:57.3135648Z (Reading database ... 100%
+2026-12-19T16:05:57.3136036Z (Reading database ... 214874 files and directories currently installed.)
+2026-12-19T16:05:57.3175053Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
+2026-12-19T16:05:57.3263734Z Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
+2026-12-19T16:05:57.4199594Z Selecting previously unselected package fonts-freefont-ttf.
+2026-12-19T16:05:57.4310903Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-4build1_all.deb ...
+2026-12-19T16:05:57.4316642Z Unpacking fonts-freefont-ttf (20211204+svn4273-4build1) ...
+2026-12-19T16:05:57.5188028Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-12-19T16:05:57.5300479Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1build1_all.deb ...
+2026-12-19T16:05:57.5306234Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+2026-12-19T16:05:57.5511561Z Selecting previously unselected package fonts-unifont.
+2026-12-19T16:05:57.5619714Z Preparing to unpack .../03-fonts-unifont_1%3a16.0.04-1build1_all.deb ...
+2026-12-19T16:05:57.5625657Z Unpacking fonts-unifont (1:16.0.04-1build1) ...
+2026-12-19T16:05:57.7571299Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-12-19T16:05:57.7683390Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8build1_all.deb ...
+2026-12-19T16:05:57.8017805Z Unpacking fonts-wqy-zenhei (0.9.45-8build1) ...
+2026-12-19T16:05:57.9575192Z Preparing to unpack .../05-libpangocairo-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+2026-12-19T16:05:57.9604572Z Unpacking libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+2026-12-19T16:05:58.0029343Z Preparing to unpack .../06-libpangoft2-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+2026-12-19T16:05:58.0049940Z Unpacking libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+2026-12-19T16:05:58.0399060Z Preparing to unpack .../07-libpango-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+2026-12-19T16:05:58.0417668Z Unpacking libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+2026-12-19T16:05:58.0704010Z Selecting previously unselected package xfonts-encodings.
+2026-12-19T16:05:58.0819060Z Preparing to unpack .../08-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+2026-12-19T16:05:58.0825340Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+2026-12-19T16:05:58.1075928Z Selecting previously unselected package xfonts-utils.
+2026-12-19T16:05:58.1186654Z Preparing to unpack .../09-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+2026-12-19T16:05:58.1192649Z Unpacking xfonts-utils (1:7.7+7build1) ...
+2026-12-19T16:05:58.2123664Z Selecting previously unselected package xfonts-cyrillic.
+2026-12-19T16:05:58.2238011Z Preparing to unpack .../10-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+2026-12-19T16:05:58.2245516Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+2026-12-19T16:05:58.2529757Z Selecting previously unselected package xfonts-scalable.
+2026-12-19T16:05:58.2645674Z Preparing to unpack .../11-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+2026-12-19T16:05:58.2652064Z Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
+2026-12-19T16:05:58.3174650Z Setting up libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+2026-12-19T16:05:58.3191175Z Setting up fonts-wqy-zenhei (0.9.45-8build1) ...
+2026-12-19T16:05:58.3311109Z Setting up fonts-freefont-ttf (20211204+svn4273-4build1) ...
+2026-12-19T16:05:58.3324970Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+2026-12-19T16:05:58.3339440Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+2026-12-19T16:05:58.3355580Z Setting up fonts-ipafont-gothic (00303-23ubuntu1) ...
+2026-12-19T16:05:58.3406289Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-12-19T16:05:58.3418072Z Setting up libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+2026-12-19T16:05:58.3432822Z Setting up libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+2026-12-19T16:05:58.3447143Z Setting up fonts-unifont (1:16.0.04-1build1) ...
+2026-12-19T16:05:58.3461072Z Setting up xfonts-utils (1:7.7+7build1) ...
+2026-12-19T16:05:58.3507356Z Setting up xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+2026-12-19T16:05:58.4191719Z Setting up xfonts-scalable (1:1.0.3-1.3build1) ...
+2026-12-19T16:05:58.4542230Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+2026-12-19T16:06:00.3226946Z Processing triggers for man-db (2.13.1-1build1) ...
+2026-12-19T16:06:00.3291987Z Not building database; man-db/auto-update is not 'true'.
+2026-12-19T16:06:00.3301848Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+2026-12-19T16:06:01.3566107Z 
+2026-12-19T16:06:01.3566745Z Running kernel seems to be up-to-date.
+2026-12-19T16:06:01.3566929Z 
+2026-12-19T16:06:01.3567005Z Restarting services...
+2026-12-19T16:06:01.3641354Z 
+2026-12-19T16:06:01.3641672Z Service restarts being deferred:
+2026-12-19T16:06:01.3645269Z  systemctl restart hosted-compute-agent.service
+2026-12-19T16:06:01.3645497Z 
+2026-12-19T16:06:01.3645714Z No containers need to be restarted.
+2026-12-19T16:06:01.3645883Z 
+2026-12-19T16:06:01.3646049Z No user sessions are running outdated binaries.
+2026-12-19T16:06:01.3646238Z 
+2026-12-19T16:06:01.3646614Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-19T16:06:02.0913114Z Downloading Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) from https://cdn.playwright.dev/builds/cft/160.0.8195.19/linux64/chrome-headless-shell-linux64.zip
+2026-12-19T16:06:02.4497233Z |                                                                                |   0% of 131.1 MiB
+2026-12-19T16:06:02.6815892Z |■■■■■■■■                                                                        |  10% of 131.1 MiB
+2026-12-19T16:06:02.7182016Z |■■■■■■■■■■■■■■■■                                                                |  20% of 131.1 MiB
+2026-12-19T16:06:02.7733014Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 131.1 MiB
+2026-12-19T16:06:02.8060949Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 131.1 MiB
+2026-12-19T16:06:02.8546080Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 131.1 MiB
+2026-12-19T16:06:02.8832279Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 131.1 MiB
+2026-12-19T16:06:02.9145645Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 131.1 MiB
+2026-12-19T16:06:02.9718934Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 131.1 MiB
+2026-12-19T16:06:03.0283441Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 131.1 MiB
+2026-12-19T16:06:03.0785356Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.1 MiB
+2026-12-19T16:06:04.6111020Z Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1259
+2026-12-19T16:06:04.6114382Z Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip
+2026-12-19T16:06:04.9440812Z |                                                                                |   0% of 2.2 MiB
+2026-12-19T16:06:04.9778929Z |■■■■■■■■                                                                        |  10% of 2.2 MiB
+2026-12-19T16:06:05.0168395Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.2 MiB
+2026-12-19T16:06:05.0254667Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.2 MiB
+2026-12-19T16:06:05.0346734Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.2 MiB
+2026-12-19T16:06:05.0425294Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.2 MiB
+2026-12-19T16:06:05.0460469Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.2 MiB
+2026-12-19T16:06:05.0492487Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.2 MiB
+2026-12-19T16:06:05.0517082Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.2 MiB
+2026-12-19T16:06:05.0551413Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
+2026-12-19T16:06:05.0580542Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
+2026-12-19T16:06:05.0959185Z FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
+2026-12-19T16:06:05.1194297Z ##[group]Run npx playwright test
+2026-12-19T16:06:05.1194628Z npx playwright test
+2026-12-19T16:06:05.1236165Z shell: /usr/bin/bash -e {0}
+2026-12-19T16:06:05.1236604Z ##[endgroup]
+2026-12-19T16:06:07.6186728Z 
+2026-12-19T16:06:07.6187337Z Running 11 tests using 1 worker
+2026-12-19T16:06:17.7772418Z ···········
+2026-12-19T16:06:17.7774839Z   11 passed (12.2s)
+2026-12-19T16:06:17.7798896Z ##[notice]  11 passed (12.2s)
+2026-12-19T16:06:17.8109287Z Post job cleanup.
+2026-12-19T16:06:17.9082670Z Post job cleanup.
+2026-12-19T16:06:17.9740989Z [command]/usr/bin/git version
+2026-12-19T16:06:17.9785092Z git version 2.56.1
+2026-12-19T16:06:17.9812633Z Temporarily overriding HOME='/home/runner/work/_temp/[redacted-runner-id]' before making global git config changes
+2026-12-19T16:06:17.9817116Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T16:06:17.9817754Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/algoatlas/algoatlas
+2026-12-19T16:06:17.9858109Z Removing SSH command configuration
+2026-12-19T16:06:17.9864100Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T16:06:17.9904989Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T16:06:18.0213038Z Removing HTTP extra header
+2026-12-19T16:06:18.0219545Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T16:06:18.0256898Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T16:06:18.0532302Z Removing includeIf entries pointing to credentials config files
+2026-12-19T16:06:18.0538685Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T16:06:18.0572286Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T16:06:18.0968856Z Cleaning up orphan processes
